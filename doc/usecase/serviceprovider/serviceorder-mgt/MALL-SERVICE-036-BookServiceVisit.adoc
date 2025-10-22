@@ -1,0 +1,122 @@
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-SERVICE-036
+! 用例名称：预约上门 (Book Service Visit)
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 服务商-服务单管理 (Service Provider - Manage Service Orders)
+! 参与者：维修师傅 (Maintenance Worker)
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述：维修师傅确认客户选择的上门服务时间 (Maintenance worker confirms the home visit time selected by customer)
+! 触发事件：维修师傅收到客户提交的上门服务预约 (Maintenance worker receives home visit appointment submitted by customer)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 系统显示预约上门服务的服务单列表
+! 服务单号、服务类型、服务地址、商品名称、型号、客户选择的上门服务时间
+
+! 2
+! 维修师傅选择某一预约上门服务的服务单
+!
+
+! 3
+! 系统显示服务单预约详情
+! 服务单号、服务类型、服务地址、商品名称、型号、客户选择的上门服务时间、客户姓名、联系方式、故障描述
+
+! 4
+! 维修师傅与客户联系，确认预约时间无误后接受预约
+! 客户联系方式、预约时间
+
+! 5
+! 系统更新服务单状态为已确认预约
+!
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+
+!===
+! 步骤 ! 描述 ! 信息
+
+! 4a
+! 预约时间有误或冲突
+!
+
+! 4a.1
+! 维修师傅与客户联系，客户修改预约时间
+! 客户联系方式、旧预约时间、新预约时间
+
+! 4a.2
+! 系统更新服务单中的预约时间 
+! 新预约时间
+
+! 4a.3
+! 维修师傅接受修改后的预约
+!
+
+! 4a.4
+! 系统更新服务单状态为已确认预约
+!
+
+! 4b
+! 客户取消预约
+!
+
+! 4b.1
+! 维修师傅与客户联系，客户取消预约
+! 客户联系方式、预约时间
+
+! 4b.2
+! 系统更新服务单状态为预约取消
+!
+
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
