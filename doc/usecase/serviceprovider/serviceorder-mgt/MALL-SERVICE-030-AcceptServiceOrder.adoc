@@ -1,0 +1,94 @@
+吴王韬
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-SERVICE-030
+! 用例名称：接受服务单(Accept Service Order)
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 服务商-管理服务单
+! 参与者：服务商
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述：服务商接受服务单(Service Provider Accepts Service Orders)
+! 触发事件:服务商接受服务单(Service Provider Accepts Service Orders)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 系统按提交时间顺序显示所有未接受的服务单
+! 商品名称、服务描述、地区
+
+! 2
+! 服务商选择接受服务单
+!
+
+! 3
+! 系统更新服务单状态为"已接受"
+!
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+
+!===
+! 步骤 ! 描述 ! 信息
+
+! 2a
+! 服务商拒绝接受服务单
+!
+
+! 2a.1
+! 服务商拒绝服务单，填写拒绝原因
+!
+
+! 2a.2
+! 系统更新服务单状态为"已拒绝"，通知商户
+!
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
