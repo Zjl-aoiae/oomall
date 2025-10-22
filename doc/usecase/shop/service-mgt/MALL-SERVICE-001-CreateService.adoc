@@ -28,8 +28,8 @@
 [frame="none"]
 [cols="1"]
 !===
-! 描述：商户新增商品服务 (Merchant adds a new service for products)
-! 触发事件: 商户提出新增商品服务请求 (Merchant requests to add a new service for products)
+! 描述：商户为若干商品新增商品服务 (Merchant adds new product services for certain products)
+! 触发事件: 商户新增商品服务 (Merchant initiates the addition of a new product service)
 !===
 
 |
