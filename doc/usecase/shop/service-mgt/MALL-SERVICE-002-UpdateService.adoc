@@ -58,7 +58,7 @@
 !服务名称、服务类型、服务描述、服务价格、预计耗时、服务范围(Service name, service type, service description, service price, estimated time required, service scope)
 
 !4
-!商户修改服务信息并提交
+!商户修改可更改的服务信息并提交
 !
 
 !5
