@@ -55,20 +55,18 @@
 
 
 ! 3
-!系统验证商品状态并返回商品详情
-!商品分类、商品名称、商品状态（ product category, product name,product status）
+!系统验证所选商品状态
+!商品状态（product status）
 
 ! 4
 ! 商户填写服务信息并提交,包括：服务名称、服务类型（如：安装、维修、清洁等）、服务描述、服务价格、预计耗时、服务范围等。
 !服务名称、服务类型、服务描述、服务价格、预计耗时、服务范围(Service name, service type, service description, service price, estimated time required, service scope)
 
 !5
-!系统验证输入信息的完整性和有效性
+!系统验证输入信息的完整性和有效性，并保存新服务，并将其与所选商品关联。
 !
 
-!6
-!系统保存新服务，并将其与所选商品关联。
-!
+
 !===
 
 
