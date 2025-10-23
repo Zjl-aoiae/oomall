@@ -6,7 +6,7 @@ Author: 刘建超
 [frame="none"]
 [cols="1,1"]
 !===
-! 用例编号：MALL-SHOP-012
+! 用例编号：MALL-SHOP-070
 ! 用例名称：查询员工账号 (Query Staff Account)
 !===
 
