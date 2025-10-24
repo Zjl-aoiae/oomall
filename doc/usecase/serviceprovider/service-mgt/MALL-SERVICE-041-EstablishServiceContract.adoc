@@ -1,0 +1,101 @@
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-SERVICE-041
+! 用例名称：订立服务合同 (Establish Service Contract)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 服务商-管理服务 (Service Provider - Manage Service)
+! 参与者：服务商 (Service Provider)
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述： 服务商与商户订立新的服务合同 (Service provider establishes a new service contract with a merchant)
+! 触发事件: 服务商发起订立服务合同操作 (Service provider initiates the establishment of a service contract)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 服务商进入“管理服务”模块，选择“订立服务合同”
+! 
+
+! 2
+! 系统显示可订立的商户与服务信息
+! 商户名称、服务类型、服务周期
+
+! 3
+! 服务商选择目标商户并填写合同信息
+! 服务起止日期、服务内容、服务价格、条款
+
+! 4
+! 系统生成合同草稿并显示预览
+! 合同预览内容
+
+! 5
+! 服务商确认提交合同
+! 
+
+! 6
+! 系统记录合同信息并提交至平台待审核
+! 合同编号、提交时间
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 3a
+! 服务商输入信息不完整或格式错误
+! 系统提示填写错误项
+
+! 5a
+! 服务商取消提交操作
+! 合同草稿自动保存，可稍后编辑
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
