@@ -1,3 +1,4 @@
+Author：胡瀚文
 [cols="1a"]
 |===
 
@@ -6,7 +7,7 @@
 [cols="1,1"]
 !===
 ! 用例编号：MALL-SERVICE-MAINTENANCE-Offline-003
-! 用例名称：维修师傅处理设备维修申请（线下上门服务） (Handle Equipment Maintenance Application)
+! 用例名称：维修师傅处理上门类设备维修申请（线下上门服务） (Handle Equipment Maintenance Application)
 !===
 
 |
@@ -29,7 +30,7 @@
 [cols="1"]
 !===
 ! 描述： 维修人员接收并处理用户提交的请求线下上门服务的设备维修申请 (Maintenance Staff receives and handles equipment maintenance applications submitted by users)
-! 触发事件：维修人员启动设备维修申请处理流程 (Maintenance Staff starts the equipment maintenance application handling process)
+! 触发事件：维修人员启动上门类设备维修申请处理流程 (Maintenance Staff starts the equipment maintenance application handling process)
 !===
 
 |
@@ -46,13 +47,13 @@
 ! 步骤!描述!信息
 ! 1
 ! 系统显示待处理维修申请列表
-! 申请单号、设备名称、报修人、上门时间、上门地点、联系方式
+! 服务单号、设备名称、报修人、上门时间、上门地点
 ! 2
 ! 维修人员选择一个待处理的维修申请
 !
 ! 3
 ! 系统展示待处理申请的详细信息
-! 设备型号、故障描述、报修时间、使用部门
+! 联系方式、设备型号、故障描述、报修时间、使用部门
 ! 4
 ! 维修人员确认接收该维修申请
 !
