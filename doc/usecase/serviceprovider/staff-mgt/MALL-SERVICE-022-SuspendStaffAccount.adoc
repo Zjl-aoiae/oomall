@@ -6,7 +6,7 @@
 [cols="1,1"]
 !===
 ! 用例编号：MALL-SERVICE-022
-! 用例名称：暂停人员账号 (Suspend Staff Account)
+! 用例名称：暂停员工账号 (Suspend Staff Account)
 
 |
 [frame="none"]

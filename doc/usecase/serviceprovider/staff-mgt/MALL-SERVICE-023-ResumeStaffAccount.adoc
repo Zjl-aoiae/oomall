@@ -6,7 +6,7 @@
 [cols="1,1"]
 !===
 ! 用例编号：MALL-SERVICE-023
-! 用例名称：恢复人员账号 (Resume Staff Account)
+! 用例名称：恢复员工账号 (Resume Staff Account)
 
 |
 [frame="none"]

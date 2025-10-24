@@ -7,7 +7,7 @@ Author：罗芳魁
 [cols="1,1"]
 !===
 ! 用例编号：MALL-SERVICE-24
-! 用例名称：查询人员账号 (Query Staff Account)
+! 用例名称：查询员工账号 (Query Staff Account)
 
 |
 [frame="none"]
