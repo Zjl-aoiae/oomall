@@ -1,94 +1,72 @@
-
 [cols="1a"]
 |===
-
 |
 [frame="none"]
 [cols="1,1"]
 !===
-! 用例编号：MALL-SERVICE-011
-! 用例名称：申请注册服务商
-
+! 用例编号：MALL-SERVICE-021
+! 用例名称：申请注册服务商 (Apply to Register as a Service Provider)
 |
 [frame="none"]
 [cols="1", options="header"]
 !===
 ! 级别: 用户目标 (User Goal)
 !===
-
 |
 [frame="none"]
 [cols="2"]
 !===
-! 包： 商户-管理服务
-! 参与者：商户
+! 包： 服务商(Service Provider)
+! 参与者：服务商(Service Provider)
 !===
-
 |
 [frame="none"]
 [cols="1"]
 !===
-! 描述：
-! 触发事件:
+! 描述： 用户提交一系列的资质和基本信息，以申请成为认证的服务商。 (A user submits a series of qualifications and basic information to apply to become a certified service provider.)
+! 触发事件:服务商向平台申请创建账户 (A service provider applies to create an account on the platform.)
 !===
-
 |
 [frame="none"]
 [cols="1", options="header"]
 !===
 ! 主成功场景
 !===
-
 |
 [frame="none"]
 [cols="1,4,2", options="header"]
 !===
 ! 步骤 ! 描述 ! 信息
-
 ! 1
-!
-!
-
+! 用户提交服务商创建申请
+! 服务商名称、服务商联系人信息（姓名、电话、地址）、服务商服务类型、服务商员工上限、主账号信息、营业执照）
 ! 2
-!
-!
-
-! 3
-!
+! 系统提示申请成功
 !
 !===
-
 |
 [frame="none"]
 [cols="1", options="header"]
 !===
 ! 扩展场景
 !===
-
 |
 [frame="none"]
 [cols="1,4,2", options="header"]
-
 !===
 ! 步骤 ! 描述 ! 信息
-
-!
-!
-!
-
-!
-!
+! 2a
+! 信息不完整或格式错误。
 !
 
-!
-!
-!
+
 !===
-
 |
 [frame="none"]
 [cols="1"]
 !===
 ! 其他:
+! 用户开户前需先注册系统用户 (Users need to register as system users before opening an account)
+
 !===
 |===
