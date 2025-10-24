@@ -70,6 +70,9 @@ image::shop/商户-管理服务合同.png[]
 罗芳魁
 include::shop/servicecontract-mgt/MALL-SERVICE-005-QueryServiceProvider.adoc[]
 
+吴王韬
+include::shop/servicecontract-mgt/MALL-SERVICE-008-CancelServiceContract.adoc[]
+
 === 3.3.9 管理支付
 
 image::shop/商户-管理支付.png[]
