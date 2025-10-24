@@ -76,6 +76,10 @@ include::shop/servicecontract-mgt/MALL-SERVICE-008-CancelServiceContract.adoc[]
 include::shop/servicecontract-mgt/MALL-SERVICE-009-RecoverServiceContract.adoc[]
 郑建捷
 include::shop/servicecontract-mgt/MALL-SERVICE-007-ConfirmServiceContract.adoc[]
+郑捷捷
+include::shop/servicecontract-mgt/MALL-SERVICE-006-CreateServiceContract.adoc[]
+郑捷捷
+include::shop/servicecontract-mgt/MALL-SERVICE-010-PauseServiceContract.adoc[]
 === 3.3.9 管理支付
 
 image::shop/商户-管理支付.png[]
