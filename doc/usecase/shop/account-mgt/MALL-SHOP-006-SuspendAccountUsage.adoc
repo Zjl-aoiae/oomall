@@ -1,0 +1,102 @@
+Author：徐瑞婷
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-SHOP-005
+! 用例名称：暂停账号使用
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 商户-管理账号
+! 参与者：商户
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述：商户主动申请暂停自己的平台账号使用权限 (Merchant proactively applies to suspend the usage rights of their platform account)
+! 触发事件: 商户需要临时停止账号使用 (Merchant needs to temporarily suspend the use of the account)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+! 1
+! 商户提交账号暂停申请
+! 商户名称、商户ID、申请时间
+
+! 2
+! 系统验证账号状态和待处理业务
+! 账号状态、未完成订单数
+
+! 3
+! 商户确认暂停账号使用
+!
+
+! 4
+! 系统更新账号状态为已暂停，并记录暂停信息
+! 暂停生效时间、预计恢复时间
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+
+!===
+! 步骤 ! 描述 ! 信息
+
+! 2a
+! 存在未完成业务
+!
+
+! 2a.1
+! 系统返回未完成业务清单
+! 待处理订单列表
+
+! 2a.2
+! 商户确认仍要暂停
+!
+
+! 2a.3
+! 系统执行暂停并记录强制暂停标记
+! 强制暂停记录
+
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
