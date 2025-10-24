@@ -1,0 +1,117 @@
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-AFTERSALE-003
+! 用例名称：取消售后 (Cancel After-sales)
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 商户-售后 (Merchant-After-sales)
+! 参与者：商户 (Merchant)
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述：商户取消已受理的售后服务单 (Merchant cancels the accepted after-sales service order)
+! 触发事件: 商户需要取消某个已受理的售后服务 (Merchant needs to cancel a certain after-sales service that has been accepted)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 商户请求查询已受理的售后服务单
+!
+
+! 2
+! 系统返回可取消的售后单列表及详情
+! 商品名称、售后类型、售后申请提交时间、顾客申请理由
+
+! 3
+! 商户选择要取消的售后单并提交取消请求
+! 售后单号、取消原因
+
+! 4
+! 系统验证售后单状态并执行取消操作
+!
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+
+!===
+! 步骤 ! 描述 ! 信息
+
+! 2a
+! 无可取消的售后单
+!
+
+! 2a.1
+! 系统返回空列表提示
+! 提示信息
+
+! 4a
+! 售后单状态已不可取消
+!
+
+! 4a.1
+! 系统提示当前状态不可取消
+! 当前状态、不可取消原因
+
+! 4b
+! 售后单已进入处理阶段
+!
+
+! 4b.1
+! 系统返回处理进度详情
+!
+
+! 4b.2
+! 商户确认强制取消
+!
+
+! 4b.3
+! 系统执行取消并记录日志
+! 强制取消记录
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
