@@ -37,7 +37,8 @@ include::serviceprovider/service-mgt/MALL-SERVICE-042-ConfirmServiceContract.ado
 include::serviceprovider/service-mgt/MALL-SERVICE-044-SuspendServiceContract.adoc[]
 王浩东
 include::serviceprovider/service-mgt/MALL-SERVICE-045-RestoreServiceContract.adoc[]
-
+吴王韬
+include::serviceprovider/service-mgt/MALL-SERVICE-046-QueryServiceContract.adoc[]
 === 3.5.4 服务单管理
 
 image::serviceprovider/管理服务单.png[]
