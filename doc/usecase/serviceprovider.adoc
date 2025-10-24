@@ -1,3 +1,4 @@
+
 == 3.5 服务商
 
 image::serviceprovider/主用例图.png[]
@@ -36,10 +37,22 @@ include::serviceprovider/service-mgt/MALL-SERVICE-042-ConfirmServiceContract.ado
 include::serviceprovider/service-mgt/MALL-SERVICE-044-SuspendServiceContract.adoc[]
 王浩东
 include::serviceprovider/service-mgt/MALL-SERVICE-045-RestoreServiceContract.adoc[]
+吴王韬
+include::serviceprovider/service-mgt/MALL-SERVICE-046-QueryServiceContract.adoc[]
 === 3.5.4 服务单管理
 
 image::serviceprovider/管理服务单.png[]
 严可文
-include::serviceprovider/serviceorder-mgt/MALL-SERVICE-031-CompleteServiceOrder.adoc[]
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-031-AcceptServiceOrder.adoc[]
 蔡欣琪
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-035-ConfirmReceipt.adoc[]
+罗芳魁
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-032-QueryServiceOrder.adoc[]
+王浩东
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-036-CancelServiceOrder.adoc[]
+吴王韬
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-034-CompleteServiceOrder.adoc[]
+蔡欣琪
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-033-AssignServiceOrder.adoc[]
+吴王韬
+include::serviceprovider/serviceorder-mgt/MALL-DERVICE-037-SendBackServiceOrderr.adoc[]
