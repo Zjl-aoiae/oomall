@@ -52,3 +52,5 @@ include::serviceprovider/serviceorder-mgt/MALL-SERVICE-032-QueryServiceOrder.ado
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-033-CancelServiceOrder.adoc[]
 吴王韬
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-034-CompleteServiceOrder.adoc[]
+蔡欣琪
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-033-AssignServiceOrder.adoc[]
