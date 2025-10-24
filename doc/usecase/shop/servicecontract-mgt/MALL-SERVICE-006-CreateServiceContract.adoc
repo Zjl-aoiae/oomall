@@ -28,8 +28,8 @@
 [frame="none"]
 [cols="1"]
 !===
-! 描述：
-! 触发事件:
+! 描述：商户订立服务合同（Merchant enters into a service contract）
+! 触发事件:商户订立服务合同（Merchant enters into a service contract）
 !===
 
 |
@@ -46,16 +46,20 @@
 ! 步骤 ! 描述 ! 信息
 
 ! 1
-!
+! 商户选择一个或多个已上架商品服务
 !
 
 ! 2
-!
-!
+!系统基于服务定义生成合同草稿（自动填充服务名称、服务描述、服务期限、价格条款、违约责任、服务范围）
+!服务名称、服务描述、服务期限、价格条款、违约责任、服务范围（Service name, service description, service period, price terms, liability for breach of contract, service scope）
 
 ! 3
+!商户补充联系人信息、特殊约定、合同有效期限，并选择匹配的服务商
 !
-!
+
+!4
+!系统生成正式服务合同并通知服务商
+!合同编号、签约时间、生效时间、服务详情(Contract number, signing time, effective time, service details)
 !===
 
 |
@@ -72,16 +76,20 @@
 !===
 ! 步骤 ! 描述 ! 信息
 
-!
-!
-!
-
-!
-!
+!3a
+!服务商选择冲突
 !
 
+
+!3a.1
+!提示"当前服务商无法提供全部服务"，并建议建议更换服务商或调整服务组合
 !
+
+!4a
+!合同生成失败
 !
+!4a.1
+!系统提示失败，要求商户重新订立
 !
 !===
 
