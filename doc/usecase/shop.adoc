@@ -58,6 +58,11 @@ include::shop/staff-mgt/MALL-SHOP-012-QueryStaffAccount.adoc[]
 
 image::shop/商户-管理服务.png[]
 
+宋浩元
+include::shop/service-mgt/MALL-SERVICE-001-CreateService.adoc[]
+丁培恩
+include::shop/service-mgt/MALL-SERVICE-004-QueryService.adoc[]
+
 === 3.3.8 管理服务商
 
 image::shop/商户-管理服务合同.png[]
@@ -73,4 +78,6 @@ image::shop/商户-管理支付.png[]
 image::shop/商户-管理售后.png[]
 罗芳魁
 include::shop/aftersale-mgt/MALL-AFTERSALE-002-ReviewAftersales.adoc[]
+罗芳魁
+include::shop/aftersale-mgt/MALL-AFTERSALE-001-QueryAftersales.adoc[]
 
