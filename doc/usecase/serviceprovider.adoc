@@ -43,3 +43,5 @@ image::serviceprovider/管理服务单.png[]
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-031-CompleteServiceOrder.adoc[]
 蔡欣琪
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-035-ConfirmReceipt.adoc[]
+罗芳魁
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-031-QueryServiceOrder.adoc[]

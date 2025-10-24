@@ -73,4 +73,6 @@ image::shop/商户-管理支付.png[]
 image::shop/商户-管理售后.png[]
 罗芳魁
 include::shop/aftersale-mgt/MALL-AFTERSALE-002-ReviewAftersales.adoc[]
+罗芳魁
+include::shop/aftersale-mgt/MALL-AFTERSALE-001-QueryAftersales.adoc[]
 
