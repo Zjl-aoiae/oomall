@@ -1,0 +1,107 @@
+Author：徐瑞婷
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! 用例编号：MALL-ACTIVITY-023
+! 用例名称：删除活动 (Delete Activity)
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 商户-管理活动 (Merchant-Manage Activities)
+! 参与者：商户 (Merchant)
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述： 商户删除已创建的市场推广活动 (Merchant deletes the created marketing campaign)
+! 触发事件: 商户需要取消某个已创建的活动 (Merchant needs to cancel a certain activity that has been created)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 商户请求查询已创建的活动列表
+! 优惠活动, 团购
+
+! 2
+! 系统返回可操作的活动列表
+! 活动ID、活动名称、状态
+
+! 3
+! 商户选择要删除的活动并提交删除请求
+!
+
+! 4
+! 系统验证活动状态并执行删除操作
+! 活动状态、删除时间、操作人员
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+|
+[frame="none"]
+[cols="1,3,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 4a
+! 活动不允许删除
+!
+
+! 4a.1
+! 系统提示活动状态不可删除
+! 当前状态、不可删除原因
+
+! 4b
+! 活动有进行中的订单
+!
+
+! 4b.1
+! 系统提示存在关联订单
+! 关联订单数量
+
+! 4b.2
+! 商户确认强制删除
+!
+
+! 4b.3
+! 系统执行删除并记录日志
+! 强制删除记录
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
