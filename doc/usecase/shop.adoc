@@ -92,5 +92,7 @@ image::shop/商户-管理售后.png[]
 include::shop/aftersale-mgt/MALL-AFTERSALE-002-ReviewAftersales.adoc[]
 罗芳魁
 include::shop/aftersale-mgt/MALL-AFTERSALE-001-QueryAftersales.adoc[]
+潘腾凯
+include::shop/aftersale-mgt/MALL-AFTERSALE-003-CancelAftersales.adoc[]
 刘建超
 include::shop/aftersale-mgt/MALL-AFTERSALE-090-ReceiveReturnedProduct.adoc[]
