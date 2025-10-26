@@ -5,7 +5,7 @@
 [frame="none"]
 [cols="1,1"]
 !===
-! 用例编号：MALL-SERVICEORDER-004
+! 用例编号：MALL-SERVICE-036
 ! 用例名称：取消服务单 (Cancel Service Order)
 !===
 
@@ -78,4 +78,4 @@
 !===
 ! 其他: 取消服务单可能会影响服务商的信誉评价
 !===
-||===
+|===

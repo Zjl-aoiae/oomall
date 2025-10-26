@@ -34,7 +34,7 @@ services:
       - /root/mysql/log:/var/log/mysql
       - /root/mysql/data:/var/lib/mysql
     environment:
-      - MYSQL_ROOT_PASSWORD=Jimei20250716
+      - MYSQL_ROOT_PASSWORD=JavaEE2025-10-09
     deploy:
       mode: replicated
       replicas: 1
@@ -44,8 +44,6 @@ services:
         # Running on manager nodes is common for accessing the Swarm API via the socket.
         constraints:
           - node.labels.mysql==yes
-
-
 networks:
   javaee-proxy:
     driver: overlay

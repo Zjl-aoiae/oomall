@@ -28,8 +28,8 @@
 [frame="none"]
 [cols="1"]
 !===
-! 描述：商户取消正在进行的服务合同 (Merchant Cancels the ongoing Service Contract)
-! 触发事件:商户取消服务合同 (Merchant Cancels Service Contract)
+! 描述：商户查询服务合同
+! 触发事件:商户查询服务合同
 !===
 
 |
