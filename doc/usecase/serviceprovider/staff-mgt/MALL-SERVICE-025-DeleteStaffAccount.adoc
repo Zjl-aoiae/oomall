@@ -5,9 +5,8 @@
 [frame="none"]
 [cols="1,1"]
 !===
-! 用例编号：MALL-SERVICE-043
-! 用例名称：取消服务合同 (Cancel Service Contract)
-!===
+! 用例编号：MALL-SERVICE-025
+! 用例名称：删除员工账号 (Delete Staff Account)
 
 |
 [frame="none"]
@@ -20,7 +19,7 @@
 [frame="none"]
 [cols="2"]
 !===
-! 包： 服务商-管理服务 (Service Provider - Manage Service)
+! 包： 服务商 (Service Provider)
 ! 参与者：服务商 (Service Provider)
 !===
 
@@ -28,8 +27,8 @@
 [frame="none"]
 [cols="1"]
 !===
-! 描述： 服务商取消现有的服务合同 (Service provider cancels an existing service contract)
-! 触发事件: 服务商取消服务合同 (Service provider cancels service contract)
+! 描述： 服务商删除员工账号 (Service Provider delete staff account)
+! 触发事件: 服务商删除员工账号 (Service Provider delete staff account)
 !===
 
 |
@@ -46,15 +45,15 @@
 ! 步骤 ! 描述 ! 信息
 
 ! 1
-! 系统显示所有生效的服务合同列表
-! 
+! 系统显示服务商的所有存在的员工账号
+! 账号, 员工姓名, 状态
 
 ! 2
-! 服务商选择目标合同，提交取消申请
-! 取消原因
+! 服务商选择要删除的员工账号，并确认删除
+!
 
 ! 3
-! 系统记录申请并更新合同状态
+! 系统提示删除成功
 !
 
 !===
@@ -69,8 +68,12 @@
 |
 [frame="none"]
 [cols="1,4,2", options="header"]
+
 !===
 ! 步骤 ! 描述 ! 信息
+
+
+
 
 !===
 
