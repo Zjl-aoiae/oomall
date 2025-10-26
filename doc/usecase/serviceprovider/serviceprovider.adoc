@@ -25,6 +25,9 @@ include::staff-mgt/MALL-SERVICE-023-ResumeStaffAccount.adoc[]
 黄晨阳
 include::staff-mgt/MALL-SERVICE-025-DeleteStaffAccount.adoc[]
 
+罗芳魁
+include::staff-mgt/MALL-SERVICE-024-QueryStaffAccount.adoc[]
+
 == 3.5.3 服务管理
 
 image::管理服务.png[]
