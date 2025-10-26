@@ -1,0 +1,126 @@
+[cols="1a"]
+|===
+
+|
+[frame="none"]
+[cols="1,1"]
+!===
+! Author: 芦思瑶
+! 用例编号：MALL-SERVICE-038
+! 用例名称：维修师傅的维修任务 (Repair Task Management)
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 级别: 用户目标 (User Goal)
+!===
+
+|
+[frame="none"]
+[cols="2"]
+!===
+! 包： 维修师傅-维修任务管理
+! 参与者：维修师傅
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 描述： 维修师傅查看和管理分配给自己的维修任务，包括任务接收、进度更新和完成确认 (Maintenance Worker views and manages assigned repair tasks, including task acceptance, progress updates and completion confirmation)
+! 触发事件: 维修师傅登录系统查看任务 (Maintenance Worker logs in to view tasks)
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 主成功场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+!===
+! 步骤 ! 描述 ! 信息
+
+! 1
+! 系统显示分配给该维修师傅的维修任务列表
+! 任务编号、商品名称、服务类型、顾客姓名、顾客地址、预约时间、任务状态
+
+! 2
+! 维修师傅选择要处理的维修任务
+!
+
+! 3
+! 系统显示任务详细信息
+! 任务编号、商品名称、故障描述、顾客联系方式、服务地址、预约时间、任务要求
+
+! 4
+! 维修师傅确认接收任务并开始维修
+!
+
+! 5
+! 维修师傅更新任务进度状态
+! 进度状态：进行中、待配件、已完成
+
+! 6
+! 维修师傅上传维修过程照片和完成照片
+! 维修照片、完成照片
+
+! 7
+! 维修师傅标记任务为已完成
+!
+
+! 8
+! 系统更新任务状态并通知相关方
+!
+!===
+
+|
+[frame="none"]
+[cols="1", options="header"]
+!===
+! 扩展场景
+!===
+
+|
+[frame="none"]
+[cols="1,4,2", options="header"]
+
+!===
+! 步骤 ! 描述 ! 信息
+
+! 4a
+! 维修师傅选择拒绝任务
+! 拒绝原因
+
+! 4a1
+! 系统记录拒绝原因
+!
+
+! 4a2
+! 系统重新分配任务给其他维修师傅
+!
+
+! 5a
+! 维修师傅标记需要配件
+! 配件需求说明
+
+! 5a1
+! 系统通知服务商准备配件
+!
+
+! 5a2
+! 配件到达后维修师傅继续维修
+!
+!===
+
+|
+[frame="none"]
+[cols="1"]
+!===
+! 其他:
+!===
+|===
