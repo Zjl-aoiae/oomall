@@ -1,3 +1,4 @@
+Author：芦思瑶
 [cols="1a"]
 |===
 
@@ -5,7 +6,6 @@
 [frame="none"]
 [cols="1,1"]
 !===
-! Author: 芦思瑶
 ! 用例编号：MALL-SERVICE-038
 ! 用例名称：维修师傅的维修任务 (Repair Task Management)
 
