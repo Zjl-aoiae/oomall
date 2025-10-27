@@ -48,8 +48,8 @@ public class UnAuthorizedController {
     public ReturnObject retrieveSubRegionsById(@PathVariable Long id,
                                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
-        List<Region> regions = this.regionService.retrieveValidSubRegionsById(id, page, pageSize);
-        return new ReturnObject(new PageDto<>(regions.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
+        List<IdNameTypeVo> regions = this.regionService.retrieveValidSubRegionsById(id, page, pageSize);
+        return new ReturnObject(new PageDto<>(regions, page, pageSize));
     }
 
     /**

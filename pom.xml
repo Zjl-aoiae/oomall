@@ -32,12 +32,12 @@
 
     <modules>
         <module>core</module>
-<!--        <module>shop</module>
+        <module>shop</module>
         <module>product</module>
         <module>prodorder</module>
         <module>gateway</module>
         <module>region</module>
-        <module>freight</module>-->
+        <module>freight</module>
     </modules>
 
     <dependencyManagement>
@@ -45,7 +45,7 @@
             <dependency>
                 <groupId>cn.edu.xmu.javaee</groupId>
                 <artifactId>core</artifactId>
-                <version>0.0.3-SNAPSHOT</version>
+                <version>0.1.1-SNAPSHOT</version>
             </dependency>
 
             <!-- 指定spring-cloud版本，自动配置所有spring-cloud组件的版本 -->

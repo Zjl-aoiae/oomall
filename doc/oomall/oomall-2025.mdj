@@ -339616,7 +339616,7 @@
 															"left": 506,
 															"top": 160,
 															"width": 14,
-															"height": 264
+															"height": 320
 														}
 													],
 													"font": "Arial;13;0",
@@ -340022,16 +340022,16 @@
 															"font": "Arial;13;0",
 															"parentStyle": false,
 															"left": 561,
-															"top": 216,
+															"top": 208,
 															"width": 268.67724609375,
 															"height": 13,
-															"alpha": 1.5707963267948966,
-															"distance": 10,
+															"alpha": 1.570795771239341,
+															"distance": 18,
 															"hostEdge": {
 																"$ref": "AAAAAAGLeqla/1gJFew="
 															},
 															"edgePosition": 1,
-															"text": "5 : newRegion = createRegion(region, user)"
+															"text": "5 : vo = createRegion(region, user)"
 														},
 														{
 															"_type": "EdgeLabelView",
@@ -340135,7 +340135,7 @@
 															"visible": false,
 															"font": "Arial;13;0",
 															"parentStyle": true,
-															"left": 682.48828125,
+															"left": 680.72998046875,
 															"top": 253,
 															"height": 13
 														},
@@ -340149,7 +340149,7 @@
 															"parentStyle": true,
 															"left": 661,
 															"top": 253,
-															"width": 15.48828125,
+															"width": 13.72998046875,
 															"height": 13,
 															"text": "alt"
 														},
@@ -340183,7 +340183,7 @@
 																			"parentStyle": true,
 																			"left": 676,
 																			"top": 286,
-																			"width": 316.9384765625,
+																			"width": 300.58056640625,
 																			"height": 13,
 																			"text": "[VALID == this.status || SUSPENDED == this.status]"
 																		}
@@ -340237,7 +340237,7 @@
 															"parentStyle": true,
 															"left": 656,
 															"top": 271,
-															"width": 356.9384765625,
+															"width": 340.58056640625,
 															"height": 117
 														}
 													],
@@ -340511,8 +340511,8 @@
 															},
 															"font": "Arial;13;0",
 															"parentStyle": false,
-															"left": 621,
-															"top": 424,
+															"left": 736,
+															"top": 408,
 															"width": 193.2099609375,
 															"height": 13,
 															"alpha": 1.5707963267948966,
@@ -340535,8 +340535,8 @@
 															"visible": false,
 															"font": "Arial;13;0",
 															"parentStyle": false,
-															"left": 717,
-															"top": 409,
+															"left": 832,
+															"top": 393,
 															"height": 13,
 															"alpha": 1.5707963267948966,
 															"distance": 25,
@@ -340557,8 +340557,8 @@
 															"visible": false,
 															"font": "Arial;13;0",
 															"parentStyle": false,
-															"left": 717,
-															"top": 444,
+															"left": 832,
+															"top": 428,
 															"height": 13,
 															"alpha": -1.5707963267948966,
 															"distance": 10,
@@ -340579,7 +340579,7 @@
 															"font": "Arial;13;0",
 															"parentStyle": false,
 															"left": 1145,
-															"top": 440,
+															"top": 424,
 															"width": 14,
 															"height": 29
 														}
@@ -340590,9 +340590,9 @@
 														"$ref": "AAAAAAGS9xrCtW5XW24="
 													},
 													"tail": {
-														"$ref": "AAAAAAGLeqEBd1cKFNI="
+														"$ref": "AAAAAAGLeqaGmFd9g38="
 													},
-													"points": "289:440;1145:440",
+													"points": "520:424;1145:424",
 													"nameLabel": {
 														"$ref": "AAAAAAGLerBpsIuAP3A="
 													},
@@ -340808,7 +340808,7 @@
 												"$ref": "AAAAAAGLeqkTwVfosds="
 											},
 											"arguments": "region, user",
-											"assignmentTarget": "newRegion"
+											"assignmentTarget": "vo"
 										},
 										{
 											"_type": "UMLMessage",
@@ -340849,7 +340849,7 @@
 											},
 											"name": "create",
 											"source": {
-												"$ref": "AAAAAAGLeqEBd1cDD00="
+												"$ref": "AAAAAAGLeqaGmFd2sJE="
 											},
 											"target": {
 												"$ref": "AAAAAAGS9xrCtW5QAvg="
@@ -438189,7 +438189,7 @@
 															"font": "Arial;13;0",
 															"parentStyle": true,
 															"left": -32,
-															"width": 103.27001953125,
+															"width": 107.2626953125,
 															"height": 13,
 															"text": "(from 管理服务单)"
 														},
@@ -438404,7 +438404,7 @@
 															"parentStyle": true,
 															"left": -16,
 															"top": -16,
-															"width": 103.27001953125,
+															"width": 107.2626953125,
 															"height": 13,
 															"text": "(from 管理服务单)"
 														},
@@ -446642,7 +446642,7 @@
 													"parentStyle": true,
 													"left": -32,
 													"top": -16,
-													"width": 116.27001953125,
+													"width": 120.2626953125,
 													"height": 13,
 													"text": "(from 平台管理人员)"
 												},

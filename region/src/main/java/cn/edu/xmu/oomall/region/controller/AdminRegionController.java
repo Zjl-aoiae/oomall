@@ -53,8 +53,8 @@ public class AdminRegionController {
         if (!PLATFORM.equals(did)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
         }
-        List<Region> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
-        return new ReturnObject(new PageDto<>(regionList.stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList()), page, pageSize));
+        List<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
+        return new ReturnObject(new PageDto<>(regionList, page, pageSize));
     }
 
     /**
@@ -73,8 +73,7 @@ public class AdminRegionController {
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
         }
         Region region = CloneFactory.copy(new Region(), dto);
-        Region newRegion = this.regionService.createSubRegions(id, region, user);
-        IdNameTypeVo vo = IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
+        IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
         return new ReturnObject(ReturnNo.CREATED, vo);
     }
 

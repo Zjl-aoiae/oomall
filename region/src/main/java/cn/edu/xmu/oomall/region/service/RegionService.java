@@ -2,19 +2,23 @@
 package cn.edu.xmu.oomall.region.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,9 +39,9 @@ public class RegionService {
      * @param pageSize           页大小
      * @return PageDto
      */
-    public List<Region> retrieveSubRegionsById(Long id, Integer page, Integer pageSize) {
+    public List<IdNameTypeVo> retrieveSubRegionsById(Long id, Integer page, Integer pageSize) {
         this.regionDao.findById(id);
-        return this.regionDao.retrieveSubRegionsById(id, page, pageSize);
+        return this.regionDao.retrieveSubRegionsById(id, page, pageSize).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
 
     /**
@@ -48,9 +52,10 @@ public class RegionService {
      * @param pageSize           页大小
      * @return PageDto
      */
-    public List<Region> retrieveValidSubRegionsById(Long id, Integer page, Integer pageSize) {
+    public List<IdNameTypeVo> retrieveValidSubRegionsById(Long id, Integer page, Integer pageSize) {
         this.regionDao.findById(id);
-        return this.regionDao.retrieveSubRegionsById(id, page, pageSize).stream().filter(region -> region.getStatus().equals(Region.VALID)).collect(Collectors.toList());
+        return this.regionDao.retrieveSubRegionsById(id, page, pageSize).stream().filter(region -> region.getStatus().equals(Region.VALID))
+                .map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
 
     /**
@@ -61,9 +66,31 @@ public class RegionService {
      * @param user 登录用户
      * @return 新region对象，带id
      */
-    public Region createSubRegions(Long id, Region region, UserToken user) {
+    public IdNameTypeVo createSubRegions(Long id, Region region, UserToken user) {
         Region parent = this.regionDao.findById(id);
-        return parent.createSubRegion(region, user);
+        Region newRegion = parent.createSubRegion(region, user);
+        IdNameTypeVo vo = IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
+        return vo;
+    }
+
+    /**
+     * 创建新的子地区（贫血版本）
+     * @param id
+     * @param region
+     * @param user
+     * @return
+     */
+    public IdNameTypeVo createSubRegionsAnemia(Long id, Region region, UserToken user) {
+        Region parent = this.regionDao.findById(id);
+        if (Region.VALID.equals(parent.getStatus()) || Region.SUSPENDED.equals(parent.getStatus())) {
+            region.setStatus(Region.SUSPENDED);
+            region.setLevel((byte) (parent.getLevel() + 1));
+            region.setPid(parent.getId());
+            Region newRegion = this.regionDao.insert(region, user);
+            return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
+        } else {
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), parent.getId()));
+        }
     }
 
     /**
@@ -142,9 +169,10 @@ public class RegionService {
      * @param id 地区id
      * @return 上级地区列表
      */
-    public List<Region> retrieveParentsRegionsById(Long id) {
+    public List<IdNameTypeVo> retrieveParentsRegionsById(Long id) {
         log.debug("retrieveParentsRegionsById: id = {}", id);
         Region region = this.regionDao.findById(id);
-        return region.getAncestors();
+        return region.getAncestors().stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
+
 }
