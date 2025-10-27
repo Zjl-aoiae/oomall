@@ -42,24 +42,8 @@ CREATE DATABASE IF NOT EXISTS region;
 GRANT ALL ON region.* TO 'demouser'@'localhost';
 GRANT ALL ON region.* TO 'demouser'@'%';
 
-CREATE DATABASE IF NOT EXISTS wechatpay;
-GRANT ALL ON wechatpay.* TO 'demouser'@'localhost';
-GRANT ALL ON wechatpay.* TO 'demouser'@'%';
-
-CREATE DATABASE IF NOT EXISTS alipay;
-GRANT ALL ON alipay.* TO 'demouser'@'localhost';
-GRANT ALL ON alipay.* TO 'demouser'@'%';
-
-CREATE DATABASE IF NOT EXISTS sfexpress;
-GRANT ALL ON sfexpress.* TO 'demouser'@'localhost';
-GRANT ALL ON sfexpress.* TO 'demouser'@'%';
-
-CREATE DATABASE IF NOT EXISTS jtexpress;
-GRANT ALL ON jtexpress.* TO 'demouser'@'localhost';
-GRANT ALL ON jtexpress.* TO 'demouser'@'%';
-
-CREATE DATABASE IF NOT EXISTS ztoexpress;
-GRANT ALL ON ztoexpress.* TO 'demouser'@'localhost';
-GRANT ALL ON ztoexpress.* TO 'demouser'@'%';
+CREATE DATABASE IF NOT EXISTS nacos;
+GRANT ALL ON nacos.* TO 'demouser'@'localhost';
+GRANT ALL ON nacos.* TO 'demouser'@'%';
 
 FLUSH PRIVILEGES;

@@ -1,6 +1,6 @@
 # OOMALL
 
-2024 Tutorial Project for course "Object-Oriented Analysis and Design“ and "JavaEE Platform Technologies"
+2026 Tutorial Project for course "Object-Oriented Analysis and Design“ and "JavaEE Platform Technologies"
 
 <br>2025-10-15：[API 1.5.1版](https://qbcgzddsjf.apifox.cn) 2025年第一版API<br>
 
@@ -31,31 +31,52 @@
 ](https://docs.docker.com/engine/swarm/swarm-tutorial/create-swarm/)
 
 ### 创建docker swarm overlay network
-`docker network create --driver overlay my-net`
+`docker network create --driver overlay javaee-proxy`
 
-### 安装MySQL镜像和服务
-#### 在目标服务器上安装MySQL镜像
-`docker pull mysql:latest`
+### 配置标签
+为了让系统服务部署在特定的节点上，需要给服务器打上标签，方便docker swarm在创建Service时，将Service部署在目标节点上。需要定义以下标签
+| 服务（service） | 标签（label）|
+| --- | --- |
+| mysql | mysql=yes |
+| minio | minio = yes |
 
-#### 更新目标服务器的label
-为目标服务器定义label，方便docker swarm在创建Service时，将Service部署在目标服务器上，以下我们在node6上定义了一个label `server=mysql`<br>
-`docker node update --label-add server=mysql node6`<br>
+#### 定义节点标签
+以下我们在node6上定义了一个label `mysql=yes`<br>
+`docker node update --label-add mysql=yes node6`
 
-#### 在docker swarm中创建服务
-<br>MySQL的配置文件目录conf.d和数据库初始化脚本sql.zip都在OOMALL的conf/mysql目录下，需要把sql.zip文件解压到conf/mysql/sql目录，并这些文件拷贝到运行mysql的节点上，并映射到容器中<br>
-<br>用以下命令创建mysql
-<br>`docker service create --name mysql --with-registry-auth --constraint node.labels.server==mysql --publish published=3306,target=3306 --mount type=bind,src=/root/oomall-2023/conf/mysql/sql,dst=/sql,readonly --mount type=bind,src=/root/oomall-2023/conf/mysql/conf.d,dst=/etc/mysql/conf.d,readonly --mount type=bind,src=/root/mysql/log,dst=/var/log/mysql --mount type=bind,src=/root/mysql/data,dst=/var/lib/mysql  --network my-net -e MYSQL_ROOT_PASSWORD=123456  -d swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mysql:latest`
-<br>其中 `--mount type=bind,src=/root/oomall-2023/mysql/sql,dst=/sql,readonly`是将OOMALL的数据SQL脚本mount到容器中
-<br>`--mount type=bind,src=/root/OOMALL/mysql/conf.d,dst=/etc/mysql/conf.d,readonly`是将OOMALL中的MySQL设置mount到容器中
-<br>`--mount type=bind,src=/root/mysql/log,dst=/var/log/mysql`是将操作系统的`/root/mysql/log`mount到容器中的MySQL日志目录，这样在操作系统里就能看到mysql的日志
-<br>`--mount type=bind,src=/root/mysql/data,dst=/var/lib/mysql`是将操作系统的`/root/mysql/data`mount到容器中的MySQL数据目录，这样将数据库数据存储在操作系统的目录下
-<br>`-e MYSQL_ROOT_PASSWORD=123456`是设定数据库root账户密码。建议自行修改密码，特别是在暴露端口的情况下
-<br>如果需要将mysql的端口暴露出来 加上--publish published=3306,target=3306
-<br>mysql:latest为官方docker镜像，swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mysql:latest为课程用私服镜像，如果用私有镜像需要加--with-registry-auth，官方镜像去掉此选项
+#### 去除节点标签
+采用下面的命令去除节点上的mysql标签
+`docker node update --label-rm mysql node6`
+
+### 在docker swarm中创建服务
+服务的部署文件定义在conf/docker的sys-service-compose.yml和service-compose.yml文件中。其中sys-service-compose.yml中描述的是系统服务，
+service-compose.yml描述的OOMALL定义的服务。分别用以下两个命令部署将系统服务和OOMALL的服务部署在两个stack里。<br>
+`docker stack deploy -c sys-service-compose.yaml --with-registry-auth system`<br>
+`docker stack deploy -c service-compose.yaml --with-registry-auth oomall`
+
+
+### MySQL服务的配置要求
+在sys-service-compose.yml的mysql服务中定义了以下目录绑定到操作系统目录。<br>
+```
+    volumes:
+      - /root/mysql/sql:/sql:ro
+      - /root/mysql/conf.d:/etc/mysql/conf.d:ro
+      - /root/mysql/log:/var/log/mysql
+      - /root/mysql/data:/var/lib/mysql
+```
+对应关系如下表所示：
+| 操作系统中目录 | 容器中的目录 | 权限 | 用途 |
+| --- | --- | --- | --- |
+| /root/mysql/sql | /sql | ro 只读 | 用于存放sql文件，在容器中可以访问 |
+| /root/mysql/conf.d | /etc/mysql/conf.d | ro 只读 | mysql的配置文件 |
+| /root/mysql/log | /var/log/mysql | 读写 | mysql的日志 |
+| /root/mysql/data | /var/lib/mysql | 读写 | mysql数据库的数据 |
+
+需在打了标签的节点上建立这些目录，并将需要在容器中运行的sql，mysql的配置文件拷贝到节点的这些目录下。
 
 
 #### 在运行mysql服务的节点上运行sql脚本
-看一下mysql的服务运行在哪台服务器<br>
+看一下mysql的服务运行在哪台节点<br>
 `docker service ps mysql`<br>
 切换到运行mysql服务的机器，看一下mysql容器在这台机器的container id，将容器的CONTAINER ID拷贝替换下述命令中[CONTAINER ID],用这个容器运行mysql的命令<br>
 `docker exec -it [CONTAINER ID] mysql -uroot -p`<br>
@@ -65,6 +86,13 @@
 以product模块为例，用`use product`切换数据库
 <br>用`source /sql/product.sql`插入初始数据
 <br>其他模块数据库的安装类似
+
+### Minio
+在sys-service-compose.yml的minio服务中定义了minio的数据目录绑定到操作系统目录。<br>
+```
+    volumes:
+      - /root/minio/data:/data
+```
 
 ### 安装带布隆过滤器的Redis
 
