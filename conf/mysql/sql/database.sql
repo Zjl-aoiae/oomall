@@ -1,5 +1,5 @@
-CREATE USER 'demouser'@'localhost' IDENTIFIED BY '123456';
-CREATE USER 'demouser'@'%' IDENTIFIED BY '123456';
+CREATE USER 'demouser'@'localhost' IDENTIFIED BY 'JavaEE2025-10-27';
+CREATE USER 'demouser'@'%' IDENTIFIED BY 'JavaEE2025-10-27';
 GRANT PROCESS ON *.* TO 'demouser'@'%';
 
 CREATE DATABASE IF NOT EXISTS payment;
