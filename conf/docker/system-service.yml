@@ -46,7 +46,7 @@ services:
           - node.labels.mysql==yes
 
   nacos:
-    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/nacos/nacos-server:arm-latest
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/nacos/nacos-server:latest
     networks:
       - javaee-proxy
     volumes:
@@ -68,7 +68,7 @@ services:
           - node.labels.nacos==yes
 
   redis:
-    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/redis/redis-stack-server:arm-latest
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/redis/redis-stack-server:latest
     networks:
       - javaee-proxy
     volumes:
