@@ -6,24 +6,28 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- *  这是一个注解，用于标记对象属性的复制关系。
- * @author huang zhong
- * @date 2023-dgn-free-001
+ *  标识从那些类拷贝属性，编译前自动生成CloneFactory的copy方法
  */
 @Target({ ElementType.TYPE })
 @Retention(RetentionPolicy.SOURCE)
 public @interface CopyFrom {
     Class<?>[] value();
+
+    /**
+     * 写在field前，排除从Exclude中的类的属性拷贝
+     */
     @Target({ ElementType.METHOD,ElementType.FIELD  })
     @Retention(RetentionPolicy.SOURCE)
     public @interface Exclude {
         Class<?>[] value();
     }
+    /**
+     * 写在field前，只从Of中类对应属性拷贝
+     */
     @Target({ ElementType.METHOD,ElementType.FIELD })
     @Retention(RetentionPolicy.SOURCE)
     public @interface Of {
         Class<?>[] value();
     }
-
 }
 

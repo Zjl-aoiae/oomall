@@ -13,7 +13,7 @@
 
     <groupId>cn.edu.xmu</groupId>
     <artifactId>oomall</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
 
     <name>oomall</name>
     <description>the tutorial project for course "SE", "OOAD" and "JavaEE" in Informatics School Xiamen University
@@ -32,12 +32,12 @@
 
     <modules>
         <module>core</module>
-        <module>shop</module>
+<!--        <module>shop</module>
         <module>product</module>
         <module>prodorder</module>
         <module>gateway</module>
         <module>region</module>
-        <module>freight</module>
+        <module>freight</module>-->
     </modules>
 
     <dependencyManagement>
