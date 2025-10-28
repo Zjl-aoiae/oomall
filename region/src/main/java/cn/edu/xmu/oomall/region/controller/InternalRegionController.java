@@ -31,7 +31,7 @@ public class InternalRegionController {
      */
     @GetMapping("/regions/{id}/parents")
     public ReturnObject getParentsRegions(@PathVariable Long id) {
-        List<Region> ancestors = this.regionService.retrieveParentsRegionsById(id);
-        return new ReturnObject(ancestors.stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList()));
+        List<IdNameTypeVo> ancestors = this.regionService.retrieveParentsRegionsById(id);
+        return new ReturnObject(ancestors);
     }
 }

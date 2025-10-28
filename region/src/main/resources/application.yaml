@@ -24,7 +24,7 @@ spring:
     url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
     #database username and password
     username: demouser
-    password: 123456
+    password: JavaEE2025-10-27
     #database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
@@ -55,8 +55,8 @@ server:
   port: 8085
   tomcat:
     threads:
-      max: 200
-      min-spare: 100
+      max: 100
+      min-spare: 3
 
 oomall:
   core:
@@ -65,3 +65,8 @@ oomall:
       default: 10
   region:
     timeout: 3600
+
+logging:
+  level:
+    cn.edu.xmu.javaee.core: debug
+    cn.edu.xmu.oomall.region: debug

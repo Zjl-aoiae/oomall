@@ -2,6 +2,7 @@
 package cn.edu.xmu.oomall.region.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
@@ -12,10 +13,12 @@ import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -24,15 +27,13 @@ import java.util.stream.Stream;
 import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 
 @NoArgsConstructor
+@Slf4j
 @AllArgsConstructor
 @ToString(callSuper = true, doNotUseGetters = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom(RegionPo.class)
-@CopyTo(RegionPo.class)
-public class Region extends OOMallObject implements Serializable {
-    @ToString.Exclude
-    @JsonIgnore
-    private final static Logger logger = LoggerFactory.getLogger(Region.class);
+@CopyNotNullTo(RegionPo.class)
+public class Region implements Serializable {
 
     /**
      * 两种特殊id
@@ -42,9 +43,6 @@ public class Region extends OOMallObject implements Serializable {
     @ToString.Exclude
     @JsonIgnore
     public static final Long TOP_ID = 0L;
-    @ToString.Exclude
-    @JsonIgnore
-    public static final Long ROOT_PID = -1L;
 
     /**
      * 共三种状态
@@ -116,6 +114,36 @@ public class Region extends OOMallObject implements Serializable {
         return STATUSNAMES.get(this.status);
     }
 
+    @Setter
+    @Getter
+    private Long id;
+    /**
+     * 创建者
+     */
+    @Setter
+    @Getter
+    private String creator;
+
+    /**
+     * 修改者
+     */
+    @Setter
+    @Getter
+    private String modifier;
+
+    /**
+     * 创建时间
+     */
+    @Setter
+    @Getter
+    private Instant gmtCreate;
+
+    /**
+     * 修改时间
+     */
+    @Setter
+    @Getter
+    private Instant gmtModified;
 
     @Setter
     @Getter
@@ -164,8 +192,8 @@ public class Region extends OOMallObject implements Serializable {
 
     @JsonIgnore
     public Region getParentRegion() {
-        logger.debug("getParentRegion: pid = {}", this.pid);
-        if (!ROOT_PID.equals(this.pid) && null == this.parentRegion && null != this.regionDao) {
+        log.debug("getParentRegion: pid = {}", this.pid);
+        if (!TOP_ID.equals(this.id) && Objects.isNull(this.parentRegion) && Objects.nonNull(this.regionDao)) {
             this.parentRegion = this.regionDao.findById(pid);
         }
         return this.parentRegion;
@@ -173,29 +201,19 @@ public class Region extends OOMallObject implements Serializable {
 
     @JsonIgnore
     public Byte getLevel() {
-        if (null == this.level) {
-            if (TOP_ID.equals(this.pid) || ROOT_PID.equals(this.pid)) {
+        if (Objects.isNull(this.level)) {
+            if (TOP_ID.equals(this.pid)) {
                 this.level = 0;
-            } else if (!Objects.isNull(this.pid)) {
-                this.level = (byte) (this.getParentRegion().getLevel() + 1);
+            } else {
+                Region parentRegion = this.getParentRegion();
+                if (Objects.nonNull(parentRegion)) {
+                    this.level = (byte) (parentRegion.getLevel() + 1);
+                }
             }
         }
         return this.level;
     }
 
-    /**
-     * 停用地区
-     *
-     * @param user 操作者
-     * @return 删除的redis key
-     */
-    public List<String> suspend(UserToken user) {
-        if (!this.allowTransitStatus(Region.SUSPENDED)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
-        }
-        return this.changeStatus(Region.SUSPENDED, user);
-    }
 
     /**
      * 恢复地区
@@ -209,7 +227,7 @@ public class Region extends OOMallObject implements Serializable {
             throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
         }
 
-        List<Region> ancestors = this.getAncestors();
+        List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
         List<Region> invalidRegions = ancestors.stream().filter(o -> !o.getStatus().equals(Region.VALID)).collect(Collectors.toList());
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
@@ -219,27 +237,17 @@ public class Region extends OOMallObject implements Serializable {
     }
 
     /**
-     * 废弃地区
-     *
-     * @param user 操作者
-     * @return 删除的redis key
-     */
-    public List<String> abandon(UserToken user) {
-        if (!this.allowTransitStatus(Region.ABANDONED)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
-        }
-
-        return this.changeStatus(Region.ABANDONED, user);
-    }
-
-    /**
      * 递归修改地区状态
      *
      * @param status 状态
      */
-    private List<String> changeStatus(Byte status, UserToken user) {
-        logger.debug("changeStatus: id = {}, status = {}", this.id, status);
+    public List<String> changeStatus(Byte status, UserToken user) {
+        log.debug("changeStatus: id = {}, status = {}", this.id, status);
+
+        if (!this.allowTransitStatus(status)) {
+            // 状态不允许变动
+            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+        }
 
         Region region = new Region();
         region.setStatus(status);
@@ -247,7 +255,7 @@ public class Region extends OOMallObject implements Serializable {
         String key = this.regionDao.save(region, user);
 
         List<Region> subRegions = this.regionDao.retrieveSubRegionsById(this.id, 1, MAX_RETURN);
-        logger.debug("changeStatus: subRegion = {}", subRegions);
+        log.debug("changeStatus: subRegion = {}", subRegions);
         List<String> keys = subRegions.stream().filter(o -> !o.getStatus().equals(Region.ABANDONED))
                 .flatMap(subRegion -> {
                     List sub = null;
@@ -259,23 +267,10 @@ public class Region extends OOMallObject implements Serializable {
                     }
                 }).distinct().collect(Collectors.toList());
         keys.add(key);
-        logger.debug("changeStatus: keys = {}", keys);
+        log.debug("changeStatus: keys = {}", keys);
         return keys;
     }
 
-    /**
-     * 获得所有上级地区
-     *
-     * @return
-     */
-    @JsonIgnore
-    public List<Region> getAncestors() {
-        if (Objects.isNull(this.regionDao)){
-            return new ArrayList<>(0);
-        }else {
-            return this.regionDao.retrieveParentsRegions(this);
-        }
-    }
 
     /**
      * 创建下级地区
@@ -289,67 +284,11 @@ public class Region extends OOMallObject implements Serializable {
             region.setStatus(Region.SUSPENDED);
             region.setLevel((byte) (this.getLevel() + 1));
             region.setPid(this.id);
-            logger.debug("createSubRegion: region = {}", region);
+            log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
             throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), this.id));
         }
 
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(Long creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getCreatorName() {
-        return creatorName;
-    }
-
-    public void setCreatorName(String creatorName) {
-        this.creatorName = creatorName;
-    }
-
-    public Long getModifierId() {
-        return modifierId;
-    }
-
-    public void setModifierId(Long modifierId) {
-        this.modifierId = modifierId;
-    }
-
-    public String getModifierName() {
-        return modifierName;
-    }
-
-    public void setModifierName(String modifierName) {
-        this.modifierName = modifierName;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
     }
 }

@@ -5,11 +5,11 @@
     <parent>
         <artifactId>oomall</artifactId>
         <groupId>cn.edu.xmu</groupId>
-        <version>0.0.1-SNAPSHOT</version>
+        <version>0.1.1-SNAPSHOT</version>
     </parent>
     <groupId>cn.edu.xmu.oomall</groupId>
     <artifactId>freight</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
     <name>freight</name>
     <description>freight module for OOMALL</description>
 
