@@ -65,3 +65,8 @@ oomall:
       default: 10
   region:
     timeout: 3600
+
+logging:
+  level:
+    cn.edu.xmu.javaee.core: debug
+    cn.edu.xmu.oomall.region: debug

@@ -9,13 +9,12 @@ import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.service.RegionService;
-import cn.edu.xmu.oomall.region.controller.vo.RegionVo;
+import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 无需登录的地区API
@@ -59,10 +58,7 @@ public class UnAuthorizedController {
      */
     @GetMapping("/regions/{id}")
     public ReturnObject findRegionById(@PathVariable Long id) {
-        Region region = this.regionService.findById(id);
-        RegionVo vo = CloneFactory.copy(new RegionVo(), region);
-        vo.setCreator(IdNameTypeVo.builder().id(region.getCreatorId()).name(region.getCreatorName()).build());
-        vo.setModifier(IdNameTypeVo.builder().id(region.getModifierId()).name(region.getModifierName()).build());
+        RegionVo vo = this.regionService.findById(id);
         return new ReturnObject(vo);
     }
 }

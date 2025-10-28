@@ -112,25 +112,6 @@ public class AdminRegionControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
     }
 
-
-
-    /**
-     * @Author 37720222205040
-     */
-
-    @Test
-    void updateRegionWhenSaveNotExist() throws Exception {
-        RegionPo po=new RegionPo();
-        po.setId(-1L);
-        doReturn(po).when(regionPoMapper).save(any(RegionPo.class));
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"lng\":\"116.416357\", \"lat\":\"39.928353\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID, 0, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
-    }
     @Test
     public void getShopSubRegionsById() throws Exception {
         Mockito.when(redisUtil.get("R4")).thenReturn(null);
@@ -281,12 +262,7 @@ public class AdminRegionControllerTest {
      */
     @Test
     void createSubRegionLevelIsNull() throws Exception {
-        Region bo=new Region();
-        bo.setId(1L);
-        bo.setPid(-1L);
-        bo.setLevel(null);
-        bo.setStatus(Region.VALID);
-        Mockito.when(redisUtil.get("R1")).thenReturn(bo);
+        Mockito.when(redisUtil.get("R1")).thenReturn(null);
         Mockito.when(redisUtil.set(Mockito.anyString(), any(), Mockito.anyLong())).thenReturn(true);
 
         String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";

@@ -61,18 +61,6 @@
     </appender>
 
     <!-- 日志输出级别 -->
-    <logger name="cn.edu.xmu.oomall.region" level="INFO"/>
-    <logger name="cn.edu.xmu.oomall.region.controller" level="INFO"/>
-    <logger name="cn.edu.xmu.oomall.region.service" level="INFO"/>
-    <logger name="cn.edu.xmu.oomall.region.dao" level="INFO"/>
-    <logger name="cn.edu.xmu.oomall.region.dao.bo" level="INFO"/>
-    <logger name="cn.edu.xmu.oomall.region.mapper" level="INFO"/>
-    <logger name="cn.edu.xmu.javaee.core" level="INFO"/>
-    <logger name="cn.edu.xmu.javaee.core.aop" level="INFO"/>
-    <logger name="cn.edu.xmu.javaee.core.aop.ControllerAdvice" level="INFO"/>
-    <logger name="cn.edu.xmu.javaee.core.config.OpenFeignHeaderInterceptor" level="INFO"/>
-    <!-- 控制SQL的参数输出 -->
-    <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="INFO"/>
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
         <appender-ref ref="FILE"/>

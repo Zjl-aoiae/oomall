@@ -7,18 +7,17 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -159,9 +158,11 @@ public class RegionService {
      * @param id 地区id
      * @return RegionDto
      */
-    public Region findById(Long id) {
+    public RegionVo findById(Long id) {
         log.debug("findRegionById: id = {}", id);
-        return this.regionDao.findById(id);
+        Region region =  this.regionDao.findById(id);
+        RegionVo vo = CloneFactory.copy(new RegionVo(), region);
+        return vo;
     }
 
     /**
@@ -172,7 +173,7 @@ public class RegionService {
     public List<IdNameTypeVo> retrieveParentsRegionsById(Long id) {
         log.debug("retrieveParentsRegionsById: id = {}", id);
         Region region = this.regionDao.findById(id);
-        return region.getAncestors().stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
+        return this.regionDao.retrieveParentsRegions(region).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
 
 }

@@ -9,6 +9,7 @@ import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +66,7 @@ public class RegionDao {
      * @return Region
      * @throws RuntimeException
      */
-    public Region findById(Long id){
+    public Region findById(@NotNull Long id){
         log.debug("findById: id = {}", id);
         assert (!Objects.isNull(id)): "id can not be null";
 
@@ -72,13 +74,9 @@ public class RegionDao {
         Region bo = (Region) redisUtil.get(key);
         if (Objects.isNull(bo)) {
             // 缓存中没有
-            Optional<RegionPo> ret = regionPoMapper.findById(id);
-            if (ret.isPresent()) {
-                log.debug("findById: retrieve from database region = {}", ret.get());
-                return this.build(ret.get(), Optional.of(key));
-            } else {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id));
-            }
+            RegionPo ret = this.findPoById(id);
+            log.debug("findById: retrieve from database region = {}", ret);
+            return this.build(ret, Optional.of(key));
         }else {
             log.debug("findById: hit in redis key = {}, region = {}", key, bo);
             this.build(bo);
@@ -118,13 +116,13 @@ public class RegionDao {
      * @param bo   地区bo
      * @param user 登录用户
      */
-    public Region insert(Region bo, UserToken user) throws RuntimeException {
+    public Region insert(Region bo, UserToken user){
         bo.setId(null);
-        bo.setCreator(user);
-        bo.setGmtCreate(LocalDateTime.now());
-        RegionPo po = CloneFactory.copy(new RegionPo(), bo);
+        bo.setCreator(user.getName());
+        bo.setGmtCreate(Instant.now());
+        RegionPo po = CloneFactory.copyNotNull(new RegionPo(), bo);
         log.debug("save: po = {}", po);
-        po = regionPoMapper.save(po);
+        po = this.regionPoMapper.save(po);
         bo.setId(po.getId());
         return bo;
     }
@@ -136,15 +134,13 @@ public class RegionDao {
      * @param user 登录用户
      * @return
      */
-    public String save(Region bo, UserToken user) throws RuntimeException {
-        bo.setModifier(user);
-        bo.setGmtModified(LocalDateTime.now());
-        RegionPo po = CloneFactory.copy(new RegionPo(), bo);
+    public String save(@NotNull Region bo, UserToken user){
+        RegionPo oldPo = this.findPoById(bo.getId());
+        bo.setModifier(user.getName());
+        bo.setGmtModified(Instant.now().now());
+        RegionPo po = CloneFactory.copyNotNull(oldPo, bo);
         log.debug("save: po = {}", po);
-        RegionPo updatePo = regionPoMapper.save(po);
-        if(IDNOTEXIST.equals(updatePo.getId())) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", bo.getId()));
-        }
+        this.regionPoMapper.save(po);
         return String.format(KEY, bo.getId());
     }
 
@@ -160,7 +156,7 @@ public class RegionDao {
         if (Objects.isNull(parentIds)){
             //缓存中没有
             List<Region> regions = new ArrayList<>();
-            while(regions.size() < 10 && !Region.ROOT_PID.equals(region.getPid())) {
+            while(regions.size() < 10 && !Region.TOP_ID.equals(region.getId())) {
                 region = this.findById(region.getPid());
                 regions.add(region);
             }
@@ -171,5 +167,15 @@ public class RegionDao {
         }else{
             return parentIds.stream().map(this::findById).collect(Collectors.toList());
         }
+    }
+
+    /**
+     * 按照id找到Po对象
+     * @param id 对象id
+     * @return po对象
+     */
+    private RegionPo findPoById(Long id){
+        return this.regionPoMapper.findById(id)
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id)));
     }
 }
