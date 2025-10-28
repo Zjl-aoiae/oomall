@@ -117,7 +117,7 @@ public class RegionService {
      */
     public void abandonRegion(Long id, UserToken user) {
         Region region = this.regionDao.findById(id);
-        List<String> keys = region.abandon(user);
+        List<String> keys = region.changeStatus(Region.ABANDONED, user);
         this.redisUtil.del(keys.toArray(new String[0]));
     }
 
@@ -128,7 +128,7 @@ public class RegionService {
      */
     public void suspendRegion(Long id, UserToken user) {
         Region region = this.regionDao.findById(id);
-        List<String> keys = region.suspend(user);
+        List<String> keys = region.changeStatus(Region.SUSPENDED, user);
         this.redisUtil.del(keys.toArray(new String[0]));
     }
 

@@ -214,19 +214,6 @@ public class Region implements Serializable {
         return this.level;
     }
 
-    /**
-     * 停用地区
-     *
-     * @param user 操作者
-     * @return 删除的redis key
-     */
-    public List<String> suspend(UserToken user) {
-        if (!this.allowTransitStatus(Region.SUSPENDED)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
-        }
-        return this.changeStatus(Region.SUSPENDED, user);
-    }
 
     /**
      * 恢复地区
@@ -250,27 +237,17 @@ public class Region implements Serializable {
     }
 
     /**
-     * 废弃地区
-     *
-     * @param user 操作者
-     * @return 删除的redis key
-     */
-    public List<String> abandon(UserToken user) {
-        if (!this.allowTransitStatus(Region.ABANDONED)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
-        }
-
-        return this.changeStatus(Region.ABANDONED, user);
-    }
-
-    /**
      * 递归修改地区状态
      *
      * @param status 状态
      */
-    private List<String> changeStatus(Byte status, UserToken user) {
+    public List<String> changeStatus(Byte status, UserToken user) {
         log.debug("changeStatus: id = {}, status = {}", this.id, status);
+
+        if (!this.allowTransitStatus(status)) {
+            // 状态不允许变动
+            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+        }
 
         Region region = new Region();
         region.setStatus(status);
