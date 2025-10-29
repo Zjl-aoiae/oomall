@@ -38,6 +38,7 @@
         <module>gateway</module>
         <module>region</module>
         <module>freight</module>
+        <module>payment</module>
     </modules>
 
     <dependencyManagement>
