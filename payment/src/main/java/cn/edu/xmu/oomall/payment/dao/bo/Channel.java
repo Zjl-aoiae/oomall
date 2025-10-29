@@ -1,8 +1,8 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.dao.bo;
 
-import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.copyfrom.CopyFrom;
+import cn.edu.xmu.javaee.core.copyfrom.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
@@ -11,7 +11,7 @@ import cn.edu.xmu.oomall.payment.dao.ChannelDao;
 import cn.edu.xmu.oomall.payment.dao.AccountDao;
 import cn.edu.xmu.oomall.payment.dao.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.dao.channel.PayAdaptorFactory;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.ChannelPo;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.ChannelPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;

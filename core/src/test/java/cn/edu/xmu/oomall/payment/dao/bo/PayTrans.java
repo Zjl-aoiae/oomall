@@ -3,7 +3,7 @@
 package cn.edu.xmu.oomall.payment.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.PayTransPo;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.PayTransPo;
 import lombok.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

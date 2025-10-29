@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -56,13 +57,13 @@ public class RegionVo {
 
     public void setGmtCreated(Instant gmtCreate) {
         if (Objects.nonNull(gmtCreate)) {
-            this.gmtCreate = gmtCreate.atZone(ZoneId.systemDefault()).toLocalDateTime();
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
         }
     }
 
     public void setGmtModified(Instant gmtModified) {
         if (Objects.nonNull(gmtModified)) {
-            this.gmtModified = gmtModified.atZone(ZoneId.systemDefault()).toLocalDateTime();
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
         }
     }
 }

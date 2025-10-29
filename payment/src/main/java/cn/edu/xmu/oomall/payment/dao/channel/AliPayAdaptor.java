@@ -9,13 +9,10 @@ import cn.edu.xmu.oomall.payment.dao.bo.*;
 import cn.edu.xmu.oomall.payment.dao.channel.vo.PostDivPayAdaptorVo;
 import cn.edu.xmu.oomall.payment.dao.channel.vo.PostPayTransAdaptorVo;
 import cn.edu.xmu.oomall.payment.dao.channel.vo.PostRefundAdaptorVo;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.AliPayMapper;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.alipay.*;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.AliPayMapper;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.alipay.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;

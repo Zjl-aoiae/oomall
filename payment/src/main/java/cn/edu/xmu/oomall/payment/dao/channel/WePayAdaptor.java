@@ -8,15 +8,12 @@ import cn.edu.xmu.oomall.payment.dao.bo.Channel;
 import cn.edu.xmu.oomall.payment.dao.bo.Account;
 import cn.edu.xmu.oomall.payment.dao.bo.*;
 import cn.edu.xmu.oomall.payment.dao.channel.vo.*;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.wepay.*;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.WePayMapper;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.wepay.GetRefundRetObj;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.wepay.GetTransRetObj;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.wepay.*;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.wepay.GetRefundRetObj;
+import cn.edu.xmu.oomall.payment.infrastructure.openfeign.wepay.GetTransRetObj;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 

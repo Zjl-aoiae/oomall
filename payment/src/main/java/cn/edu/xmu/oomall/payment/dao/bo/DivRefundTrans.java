@@ -2,13 +2,13 @@
 
 package cn.edu.xmu.oomall.payment.dao.bo;
 
-import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.copyfrom.CopyFrom;
+import cn.edu.xmu.javaee.core.copyfrom.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.payment.dao.DivPayTransDao;
 import cn.edu.xmu.oomall.payment.dao.RefundTransDao;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.DivRefundTransPo;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.DivRefundTransPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
