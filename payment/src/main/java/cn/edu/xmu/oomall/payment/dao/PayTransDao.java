@@ -7,15 +7,13 @@ import cn.edu.xmu.oomall.payment.dao.bo.PayTrans;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.dao.bo.Transaction;
 import cn.edu.xmu.oomall.payment.dao.channel.PayAdaptorFactory;
-import cn.edu.xmu.oomall.payment.mapper.generator.PayTransPoMapper;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.PayTransPo;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.PayTransPoExample;
-import cn.edu.xmu.oomall.payment.mapper.manual.PayTransPoManualExample;
-import cn.edu.xmu.oomall.payment.mapper.manual.PayTransPoManualMapper;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.PayTransPoMapper;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.PayTransPo;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.PayTransPoExample;
+import cn.edu.xmu.oomall.payment.infrastructure.manual.PayTransPoManualExample;
+import cn.edu.xmu.oomall.payment.infrastructure.manual.PayTransPoManualMapper;
 import com.github.pagehelper.PageHelper;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
@@ -42,7 +40,7 @@ public class PayTransDao extends TransactionDao {
 
     @Autowired
     @Lazy
-    public PayTransDao(AccountDao accountDao, RefundTransDao refundTransDao, DivPayTransDao divPayTransDao, LedgerDao ledgerDao,cn.edu.xmu.oomall.payment.mapper.generator.PayTransPoMapper payTransPoMapper, PayTransPoManualMapper payTransPoManualMapper, PayAdaptorFactory factory) {
+    public PayTransDao(AccountDao accountDao, RefundTransDao refundTransDao, DivPayTransDao divPayTransDao, LedgerDao ledgerDao, cn.edu.xmu.oomall.payment.infrastructure.generator.PayTransPoMapper payTransPoMapper, PayTransPoManualMapper payTransPoManualMapper, PayAdaptorFactory factory) {
         this.accountDao = accountDao;
         this.refundTransDao = refundTransDao;
         this.divPayTransDao = divPayTransDao;

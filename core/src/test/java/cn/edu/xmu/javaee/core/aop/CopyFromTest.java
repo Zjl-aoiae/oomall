@@ -1,11 +1,8 @@
 package cn.edu.xmu.javaee.core.aop;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.dao.bo.PayTrans;
-import cn.edu.xmu.oomall.payment.dao.bo.RefundTrans;
-import cn.edu.xmu.oomall.payment.mapper.generator.po.PayTransPo;
+import cn.edu.xmu.oomall.payment.infrastructure.generator.po.PayTransPo;
 import org.junit.jupiter.api.Test;
-
-import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

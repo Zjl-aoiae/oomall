@@ -2,7 +2,7 @@
 
 package cn.edu.xmu.oomall.payment.controller.dto;
 
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.copyfrom.CopyTo;
 import cn.edu.xmu.oomall.payment.dao.bo.PayTrans;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
