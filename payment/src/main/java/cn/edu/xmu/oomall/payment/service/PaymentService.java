@@ -4,12 +4,12 @@ package cn.edu.xmu.oomall.payment.service;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.dao.ChannelDao;
-import cn.edu.xmu.oomall.payment.dao.PayTransDao;
-import cn.edu.xmu.oomall.payment.dao.AccountDao;
-import cn.edu.xmu.oomall.payment.dao.bo.PayTrans;
-import cn.edu.xmu.oomall.payment.dao.bo.Account;
-import cn.edu.xmu.oomall.payment.dao.channel.vo.PostPayTransAdaptorVo;
+import cn.edu.xmu.oomall.payment.domain.ChannelDao;
+import cn.edu.xmu.oomall.payment.domain.PayTransDao;
+import cn.edu.xmu.oomall.payment.domain.AccountDao;
+import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
+import cn.edu.xmu.oomall.payment.domain.bo.Account;
+import cn.edu.xmu.oomall.payment.domain.channel.vo.PostPayTransAdaptorVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -96,7 +96,7 @@ public class PaymentService {
         Optional<PayTrans> updatePayTrans = this.payTransDao.findByOutNo(payTrans.getOutNo());
         updatePayTrans.ifPresent(o -> {
             payTrans.setId(o.getId());
-            this.payTransDao.save(payTrans, SYSTEM);
+            this.payTransDao.update(payTrans, SYSTEM);
         });
     }
 

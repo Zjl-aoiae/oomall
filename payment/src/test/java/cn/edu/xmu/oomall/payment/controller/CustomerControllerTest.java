@@ -2,8 +2,8 @@ package cn.edu.xmu.oomall.payment.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
-import cn.edu.xmu.oomall.payment.controller.dto.AlipayNotifyDto;
-import cn.edu.xmu.oomall.payment.controller.dto.WepayNotifyDto;
+import cn.edu.xmu.oomall.payment.adapter.controller.dto.AlipayNotifyDto;
+import cn.edu.xmu.oomall.payment.adapter.controller.dto.WepayNotifyDto;
 import com.alibaba.nacos.common.http.param.MediaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;

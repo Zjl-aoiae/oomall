@@ -66,7 +66,7 @@
     <logger name="cn.edu.xmu.oomall.payment" level = "DEBUG"/>
     <logger name="cn.edu.xmu.oomall.payment.controller" level = "DEBUG"/>
     <logger name="cn.edu.xmu.oomall.payment.service" level = "DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.payment.dao" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.payment.domain" level = "DEBUG"/>
     <logger name="cn.edu.xmu.oomall.payment.mapper" level = "DEBUG"/>
     <logger name="cn.edu.xmu.javaee.core" level = "DEBUG"/>
     <logger name="cn.edu.xmu.javaee.core.aop.ControllerAspect" level = "INFO"/>
