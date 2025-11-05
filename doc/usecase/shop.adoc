@@ -64,7 +64,8 @@ include::shop/service-mgt/MALL-SERVICE-001-CreateService.adoc[]
 include::shop/service-mgt/MALL-SERVICE-004-QueryService.adoc[]
 蔡欣琪
 include::shop/service-mgt/MALL-SERVICE-002-UpdateService.adoc[]
-
+马雅欣
+include::shop/service-mgt/MALL-SERVICE-003-DelService.adoc[]
 === 3.3.8 管理服务商
 
 image::shop/商户-管理服务合同.png[]
