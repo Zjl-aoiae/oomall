@@ -95,3 +95,5 @@ include::shop/aftersale-mgt/MALL-AFTERSALE-002-ReviewAftersales.adoc[]
 include::shop/aftersale-mgt/MALL-AFTERSALE-001-QueryAftersales.adoc[]
 刘建超
 include::shop/aftersale-mgt/MALL-AFTERSALE-090-ReceiveReturnedProduct.adoc[]
+吴王韬
+include::shop/aftersale-mgt/MALL-AFTERSALE-004-CancelAftersales.adoc[]
