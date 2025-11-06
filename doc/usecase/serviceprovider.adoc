@@ -56,3 +56,5 @@ include::serviceprovider/serviceorder-mgt/MALL-SERVICE-034-CompleteServiceOrder.
 include::serviceprovider/serviceorder-mgt/MALL-SERVICE-033-AssignServiceOrder.adoc[]
 吴王韬
 include::serviceprovider/serviceorder-mgt/MALL-DERVICE-037-SendBackServiceOrderr.adoc[]
+吴王韬
+include::serviceprovider/serviceorder-mgt/MALL-SERVICE-038-MakeAnAppointment.adoc[]

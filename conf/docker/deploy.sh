@@ -1,1 +1,1 @@
-docker stack deploy -c service-service.yaml --with-registry-auth system
+docker stack deploy -c system-service.yml --with-registry-auth system

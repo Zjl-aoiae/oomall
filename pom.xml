@@ -13,7 +13,7 @@
 
     <groupId>cn.edu.xmu</groupId>
     <artifactId>oomall</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.1.1-SNAPSHOT</version>
 
     <name>oomall</name>
     <description>the tutorial project for course "SE", "OOAD" and "JavaEE" in Informatics School Xiamen University
@@ -38,6 +38,7 @@
         <module>gateway</module>
         <module>region</module>
         <module>freight</module>
+        <module>payment</module>
     </modules>
 
     <dependencyManagement>
@@ -45,7 +46,7 @@
             <dependency>
                 <groupId>cn.edu.xmu.javaee</groupId>
                 <artifactId>core</artifactId>
-                <version>0.0.3-SNAPSHOT</version>
+                <version>0.1.1-SNAPSHOT</version>
             </dependency>
 
             <!-- 指定spring-cloud版本，自动配置所有spring-cloud组件的版本 -->

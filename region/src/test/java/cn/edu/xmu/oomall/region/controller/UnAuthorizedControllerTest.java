@@ -129,11 +129,13 @@ class UnAuthorizedControllerTest {
     void findRegionByIdGivenFromRedis() throws Exception {
         Region region = new Region();
         region.setId(4L);
-        region.setName("测试4");
-        region.setShortName("风云再起");
+        region.setName("东华门街道办事处");
+        region.setShortName("东华门");
         region.setLng(116.416357);
         region.setLat(39.928353);
         region.setPinyin("DongHuaMen");
+        region.setPid(3L);
+        region.setLevel(Integer.valueOf(3).byteValue());
 
         Mockito.when(redisUtil.get("R4")).thenReturn(region);
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
@@ -143,8 +145,8 @@ class UnAuthorizedControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(4)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试4")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.shortName", is("风云再起")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("东华门街道办事处")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.shortName", is("东华门")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.lng", is(116.416357)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.lat", is(39.928353)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pinyin", is("DongHuaMen")));
