@@ -62,10 +62,8 @@ public class Item {
      * 2023-dgn1-009
      */
     public static Collection<Collection<ProductItem>> gotProductItems(Collection<ProductItem> productItems, Collection<Collection<Item>> items) {
-        Collection<Collection<ProductItem>> ret = new ArrayList<>();
-        items.stream().forEach(pack -> {
-            List<ProductItem> prodPack = pack.stream().map(item -> {
-                List<ProductItem> findProdItems = productItems.stream().
+        return items.stream().map(pack -> pack.stream().map(item ->
+                productItems.stream().
                         filter(prodItem -> prodItem.getOrderItemId() == item.getId() && prodItem.getProductId() == item.getProductId())
                         .limit(1)
                         .map(productItem -> {
@@ -75,12 +73,8 @@ public class Item {
                                 throw new RuntimeException(e);
                             }
                         })
-                        .collect(Collectors.toList());
-                return findProdItems.get(0);
-            }).collect(Collectors.toList());
-            ret.add(prodPack);
-        });
-        return ret;
+                        .collect(Collectors.toList()).get(0)
+        ).collect(Collectors.toList())).collect(Collectors.toUnmodifiableList());
     }
 
     /**
