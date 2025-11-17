@@ -37,7 +37,7 @@
         <module>prodorder</module>
         <module>gateway</module>
         <module>region</module>
-        <module>freight</module>
+        <module>logistics</module>
         <module>payment</module>
     </modules>
 
