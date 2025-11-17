@@ -152,24 +152,6 @@ public class PayTrans extends Transaction{
     @Setter
     private PayTransDao payTransDao;
 
-    @Override
-    public void adjust(UserToken user) {
-        if (!this.allowStatus(PayTrans.SUCCESS) || !this.status.equals(PayTrans.WRONG)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "支付交易", this.id, STATUSNAMES.get(this.status)));
-        }else {
-            PayTrans trans = new PayTrans();
-            trans.setId(this.id);
-            trans.setAdjustId(user.getId());
-            trans.setAdjustName(user.getName());
-            trans.setStatus(PayTrans.SUCCESS);
-            this.payTransDao.update(trans, user);
-        }
-    }
-
-    @Override
-    public String getTransName() {
-        return "支付交易";
-    }
 
     /**
      * 获得当前状态名称
