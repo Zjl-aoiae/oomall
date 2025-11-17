@@ -23,7 +23,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
         <argLine>-Dfile.encoding=UTF-8</argLine>
         <generator.version>1.4.1</generator.version>
         <alibaba.version>2023.0.1.2</alibaba.version>
