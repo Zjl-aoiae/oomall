@@ -29,4 +29,6 @@ public class WeightTemplateDto{
     private Long firstWeightFreight;
 
     private List<WeightThresholdPo> thresholds;
+
+    private List<Long> regionIds;
 }

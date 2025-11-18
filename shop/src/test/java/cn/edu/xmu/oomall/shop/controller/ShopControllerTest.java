@@ -1,4 +1,4 @@
-package cn.edu.xmu.oomall.freight.controller;
+package cn.edu.xmu.oomall.shop.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
@@ -151,8 +151,7 @@ public class ShopControllerTest {
         shop.setDeposit(5000000L);
         shop.setDepositThreshold(1000000L);
         shop.setStatus((byte) 2);
-        shop.setCreatorId(1L);
-        shop.setCreatorName("admin");
+        shop.setCreator("admin");
         shop.setGmtCreate(LocalDateTime.parse("2021-11-11T13:24:49"));
         shop.setAddress("黄图岗南街112");
         shop.setConsignee("张三");

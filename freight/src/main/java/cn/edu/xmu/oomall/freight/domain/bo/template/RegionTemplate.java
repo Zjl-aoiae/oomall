@@ -1,12 +1,17 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.domain.bo.template;
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
+import cn.edu.xmu.oomall.freight.domain.template.TemplateRegionRepository;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.PieceTemplatePo;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightTemplatePo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -28,6 +33,7 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
+@CopyNotNullTo({RegionTemplatePo.class, WeightTemplatePo.class, PieceTemplatePo.class})
 public abstract class RegionTemplate implements Cloneable, Serializable {
 
     @Getter
@@ -79,9 +85,20 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
     @Setter
     protected String objectId;
 
-    @Getter
     @Setter
     protected List<Long> regionIds;
+
+    @JsonIgnore
+    @ToString.Exclude
+    @Setter
+    private TemplateRegionRepository templateRegionRepository;
+
+    public List<Long> getRegionIds() {
+        if (Objects.isNull(regionIds) && Objects.nonNull(this.templateRegionRepository)) {
+            this.regionIds = this.templateRegionRepository.findRegionIdsByRegionTemplateId(this.getId());
+        }
+        return this.regionIds;
+    }
 
     @JsonIgnore
     @ToString.Exclude
@@ -89,7 +106,7 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
 
     public List<Region> getRegions(){
         if (Objects.nonNull(this.regionRepository) && Objects.nonNull(regionIds) && Objects.isNull(regions)){
-            this.regions = this.regionIds.stream().map(id -> {
+            this.regions = this.getRegionIds().stream().map(id -> {
                 try {
                     Region region = this.regionRepository.findById(id);
                     return region;
@@ -122,13 +139,9 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
      */
     public Template getTemplate() {
         if (Objects.isNull(this.template) && (Objects.nonNull(this.templateRepository))) {
-            this.template = this.templateRepository.findById(PLATFORM, this.templateId);
+            this.template = this.templateRepository.findById(PLATFORM, this.templateId).orElse(null);
         }
         return this.template;
-    }
-
-    public String getTemplateBean() {
-        return this.getTemplate().getTemplateBean();
     }
 
     @Setter
@@ -141,8 +154,6 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
      *
      * @param productItems
      * @return
-     * @author ZhaoDong Wang
-     * 2023-dgn1-009
      */
     public Collection<TemplateResult> calculate(Collection<ProductItem> productItems) {
         return this.getTemplate().getStrategy().divide(this, productItems).stream().map(pack -> {
@@ -161,22 +172,6 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
      * date: 2022-11-20 15:54
      */
     public abstract Long cacuFreight(Collection<ProductItem> pack);
-
-    /**
-     * 用不同的regionId克隆模板
-     *
-     * @param regionId
-     * @return
-     * @throws CloneNotSupportedException
-     * @author Ming Qiu
-     * <p>
-     * date: 2022-11-20 14:48
-     */
-    public RegionTemplate cloneWithRegion(Long regionId) throws CloneNotSupportedException {
-        RegionTemplate template = (RegionTemplate) super.clone();
-        template.setRegionId(regionId);
-        return template;
-    }
 
     public TemplateType gotType() {
         return this.getTemplate().gotType();

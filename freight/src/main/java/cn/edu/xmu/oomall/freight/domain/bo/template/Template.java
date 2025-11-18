@@ -9,7 +9,6 @@ import cn.edu.xmu.oomall.freight.domain.bo.divide.DivideStrategy;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplatePo;
 import lombok.extern.slf4j.Slf4j;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
@@ -124,39 +123,6 @@ public class Template extends OOMallObject implements Serializable, Cloneable {
     @JsonIgnore
     @Setter
     private RegionRepository regionRepository;
-    /**
-     * 更新地区的运费模板
-     *
-     * @param regionTemplate1   地区模板值
-     * @param user 操作者
-     * @return 影响的key
-     */
-    public String updateRegionTemplate(RegionTemplate regionTemplate1, UserToken user) {
-        Optional<RegionTemplate> regionTemplate = this.regionTemplateRepository.retrieveByTemplateAndRegionId(this, regionTemplate1.getRegionId());
-        RegionTemplate oldBo = null;
-        if (regionTemplate.isPresent()) {
-            oldBo = regionTemplate.get();
-        } else {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
-        }
-        regionTemplate1.setId(oldBo.getId());
-        log.debug("oldBo = {}", oldBo);
-        regionTemplate1.setObjectId(oldBo.getObjectId());
-        return this.regionTemplateRepository.save(this, regionTemplate1, user);
-    }
-
-    /**
-     * 创建地区模板
-     * @param clazz 模板类别
-     * @param regionTemplate 地区模板值对象
-     * @param user 创建用户
-     */
-    public void createRegionTemplate(Class clazz, RegionTemplate regionTemplate, UserToken user){
-        if (!this.gotType().getClass().equals(clazz)){
-            throw new BusinessException(ReturnNo.FREIGHT_TEMPLATENOTMATCH);
-        }
-        this.regionTemplateRepository.insert(this,regionTemplate,user);
-    }
 
     /**
      * 根据运费模板id和地区id来查找地区模板信息

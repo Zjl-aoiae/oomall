@@ -1,26 +1,31 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.application;
 
+import cn.edu.xmu.javaee.core.clonefactory.CloneFactory;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
-import cn.edu.xmu.oomall.freight.domain.ShopDao;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
+import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
+import cn.edu.xmu.oomall.freight.domain.ShopRepository;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.ShopClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.rocketmq.spring.core.RocketMQTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.support.MessageBuilder;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
+import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
+
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
@@ -30,9 +35,19 @@ public class TemplateService {
     private final RedisUtil redisUtil;
     private final TemplateRepository templateRepository;
     private final RegionTemplateRepository regionTemplateRepository;
-    private final ShopRepository shopClient;
+    private final ShopRepository shopRepository;
+    private final TemplateReuseService templateReuseService;
 
-        /**
+    /**
+     * 获得运费模板详情
+     * @param shopId
+     * @param id
+     */
+    public TemplateVo findTemplateById(Long shopId, Long id){
+        Template template = this.templateReuseService.findTemplateById(shopId, id);
+        return CloneFactory.copy(new TemplateVo(), template);
+    }
+    /**
      * 获得商品的运费模板
      * @author Zhanyu Liu
      * @date 2022/11/30 7:42
@@ -41,8 +56,10 @@ public class TemplateService {
      * @param page
      * @param pageSize
      */
-    public List<Template> retrieveTemplateByName(Long shopId, String name, Integer page, Integer pageSize){
-        return this.templateRepository.retrieveTemplateByName(shopId,name,page,pageSize);
+    public List<SimpleTemplateVo> retrieveTemplateByName(Long shopId, String name, Integer page, Integer pageSize){
+        List<Template> templates = this.templateRepository.retrieveTemplateByName(shopId,name,page,pageSize);
+        List<SimpleTemplateVo> voList = templates.stream().map(bo -> CloneFactory.copy(new SimpleTemplateVo(), bo)).collect(Collectors.toList());
+        return voList;
     }
 
     /**
@@ -51,21 +68,13 @@ public class TemplateService {
      * @param template
      * @param user
      */
-    public Template createTemplate(Long shopId, Template template, UserToken user){
-        Shop shop = this.shopRepository.findById(shopId);
+    public IdNameTypeVo createTemplate(Long shopId, Template template, UserToken user){
+        this.shopRepository.findById(shopId);
         template.setShopId(shopId);
-        return templateRepository.insert(template,user);
+        Template newTemplate =  templateRepository.insert(template,user);
+        return  IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
     }
 
-
-    /**
-     * 获得运费模板详情
-     * @param shopId
-     * @param id
-     */
-    public Template findTemplateById(Long shopId,Long id){
-        return this.templateRepository.findById(shopId, id);
-    }
 
     /**
      * 管理员修改运费模板
@@ -75,24 +84,8 @@ public class TemplateService {
      */
 
     public void updateTemplateById(Long shopId, Template template, UserToken user){
-        templateRepository.findById(shopId,template.getId());
+        this.templateReuseService.findTemplateById(shopId,template.getId());
         templateRepository.save(template,user);
-    }
-
-    /**
-     * 删除运费模板，且同步删除与商品的关系
-     * @param id
-     * @param shopId
-     */
-    public void sendDelTemplateMsg(UserToken user, Long shopId, Long id){
-        Template template= this.templateRepository.findById(shopId, id);
-        /*
-            向goods模块发Transaction消息，将商品纪录中的对应TemplateId也一并删除
-         */
-        String json = String.format("{'shopId':%d, 'id':%d}", shopId, id);
-        Message msg = MessageBuilder.withPayload(json).setHeader("user", user).build();
-        //rocketMQTemplate.sendMessageInTransaction("Del-Template", msg, null);
-
     }
 
     /**
@@ -101,7 +94,7 @@ public class TemplateService {
      * @param id 运费模板id
      */
     public void deleteTemplate(Long shopId, Long id){
-        Template template = this.templateRepository.findById(shopId, id);
+        Template template = this.templateReuseService.findTemplateById(shopId,id);
         List<String> delKeys = regionTemplateRepository.deleteTemplate(template);
         this.redisUtil.del(delKeys.toArray(new String[0]));
     }

@@ -4,36 +4,20 @@ package cn.edu.xmu.oomall.freight.application.vo;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @NoArgsConstructor
 @CopyFrom({Template.class})
+@Getter
 public class SimpleTemplateVo {
+    @Setter
     private Long id;
+    @Setter
     private String name;
     @JsonProperty(value = "default")
     private Boolean defaultModel;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Boolean getDefaultModel() {
-        return defaultModel;
-    }
-
     public void setDefaultModel(Byte defaultModel) {
         this.defaultModel = defaultModel == 0;
     }

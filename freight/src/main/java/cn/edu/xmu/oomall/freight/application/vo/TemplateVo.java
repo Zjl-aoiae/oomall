@@ -4,90 +4,41 @@ import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.context.i18n.LocaleContextHolder;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({Template.class})
+@Getter
 public class TemplateVo {
+    @Setter
     private Long id;
+    @Setter
     private Long shopId;
+    @Setter
     private String name;
+    @Setter
     private Byte defaultModel;
+    @Setter
     private String divideStrategy;
+    @Setter
     private String packAlgorithm;
-    private IdNameTypeVo creator;
-    private IdNameTypeVo modifier;
+    @Setter
+    private String creator;
+    @Setter
+    private String modifier;
+
     private LocalDateTime gmtCreate;
+    public void setGmtCreate(Instant gmtCreate) {
+        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+    }
     private LocalDateTime gmtModified;
-
-    public void setCreator(IdNameTypeVo creator) {
-        this.creator = creator;
+    public void setGmtModified(Instant gmtModified) {
+        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
     }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
-    }
-
-    public void setModifier(IdNameTypeVo modifier) {
-        this.modifier = modifier;
-    }
-
-    public TemplateVo() {
-
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Long getShopId() {
-        return shopId;
-    }
-
-    public void setShopId(Long shopId) {
-        this.shopId = shopId;
-    }
-
-    public Byte getDefaultModel() {
-        return defaultModel;
-    }
-
-    public String getDivideStrategy() {
-        return divideStrategy;
-    }
-
-    public String getPackAlgorithm() {
-        return packAlgorithm;
-    }
-
-
-    public void setDefaultModel(Byte defaultModel) {
-        this.defaultModel = defaultModel;
-    }
-
-    public void setDivideStrategy(String divideStrategy) {
-        this.divideStrategy = divideStrategy;
-    }
-
-    public void setPackAlgorithm(String packAlgorithm) {
-        this.packAlgorithm = packAlgorithm;
-    }
-
 }

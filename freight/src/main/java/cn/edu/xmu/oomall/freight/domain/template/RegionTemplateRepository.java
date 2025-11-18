@@ -4,7 +4,6 @@ package cn.edu.xmu.oomall.freight.domain.template;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
@@ -14,6 +13,7 @@ import cn.edu.xmu.oomall.freight.infrastructure.mapper.RegionTemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplateRegionPoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplateRegionPo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,7 +27,6 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
 import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 
 /**
@@ -37,7 +36,7 @@ import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 @RequiredArgsConstructor
 @Slf4j
 public class RegionTemplateRepository {
-    private static final String KEY = "R%dT%d";
+    private static final String KEY = "T%d";
 
     @Value("${oomall.freight.region-template.timeout}")
     private Long timeout;
@@ -48,6 +47,7 @@ public class RegionTemplateRepository {
     private final TemplateRepository templateRepository;
     private final ApplicationContext context;
     private final RegionRepository regionRepository;
+    private final TemplateRegionRepository templateRegionRepository;
     private final RedisUtil redisUtil;
 
 
@@ -75,6 +75,7 @@ public class RegionTemplateRepository {
     public RegionTemplate build(RegionTemplate bo) {
         bo.setRegionRepository(this.regionRepository);
         bo.setTemplateRepository(this.templateRepository);
+        bo.setTemplateRegionRepository(this.templateRegionRepository);
         return bo;
     }
 
@@ -161,25 +162,26 @@ public class RegionTemplateRepository {
      * 修改模板
      *
      * @param bo
-     * @param user
      * @throws RuntimeException
      * @author Ming Qiu
      * <p>
      * date: 2022-11-22 17:14
      */
-    public String save(Template template, RegionTemplate bo, UserToken user) throws RuntimeException {
-        log.debug("save: bo ={}, user = {}", bo, user);
-
-        String key = String.format(KEY, bo.getRegionId(), bo.getTemplateId());
-        bo.setModifier(user.getName());
+    public String update(Template template, RegionTemplate bo){
+        log.debug("update: bo ={}", bo);
+        String key = String.format(KEY, bo.getId());
+        bo.setModifier(null);
         bo.setGmtModified(Instant.now());
-        RegionTemplatePo po = CloneFactory.copy(new RegionTemplatePo(), bo);
-        RegionTemplatePo savePo = this.regionTemplatePoMapper.save(po);
-        if (savePo.getId().equals(IDNOTEXIST)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
+        TemplateRepositoryInf repository = this.findTemplateBean(template);
+        RegionTemplatePo oldPo = this.regionTemplatePoMapper.findById(bo.getId()).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId())));
+        RegionTemplatePo po = CloneFactory.copyNotNull(oldPo, bo);
+        this.regionTemplatePoMapper.save(po);
+        repository.update(bo);
+
+        if (Objects.nonNull(bo.getRegionIds())) {
+            this.templateRegionPoMapper.deleteAllByRegionTemplateId(template.getId());
+            this.insertRegionIds(bo);
         }
-        TemplateRepositoryInf dao = this.findTemplateBean(template);
-        dao.update(bo);
         return key;
     }
 
@@ -220,54 +222,66 @@ public class RegionTemplateRepository {
         log.debug("deleteTemplate: template ={}", template);
         List<String> delKeys = new ArrayList<>();
         this.templatePoMapper.deleteById(template.getId());
-        TemplateRepositoryInf dao = this.findTemplateBean(template);
+        TemplateRepositoryInf repository = this.findTemplateBean(template);
 
         Integer page = 0, pageSize = MAX_RETURN;
         while (pageSize.equals(MAX_RETURN)) {
             Pageable pageable = PageRequest.of(page, pageSize);
             List<RegionTemplatePo> ret = regionTemplatePoMapper.findByTemplateId(template.getId(), pageable);
             for (RegionTemplatePo po : ret) {
-                String key = String.format(KEY, po.getRegionId(), template.getId());
+                String key = String.format(KEY, template.getId());
                 delKeys.add(key);
-                dao.delete(po.getObjectId());
+                repository.delete(po.getObjectId());
             }
             page = page + 1;
             pageSize = ret.size();
         }
+        this.regionTemplatePoMapper.deleteAllByTemplateId(template.getId());
+
         return delKeys;
     }
 
     /**
      * 新增模板
-     *
+     * @param template
      * @param bo
-     * @param user
-     * @throws RuntimeException
-     * @author Ming Qiu
      * <p>
-     * date: 2022-11-22 17:14
      */
-    public RegionTemplate insert(Template template, RegionTemplate bo, UserToken user) throws RuntimeException {
-        log.debug("insert: bo ={}, user = {}", bo, user);
-        bo.setCreator(user.getName());
+    public RegionTemplate insert(Template template, RegionTemplate bo){
+        log.debug("insert: bo ={}", bo);
+        bo.setCreator(null);
         bo.setGmtCreate(Instant.now());
-        RegionTemplatePo po = CloneFactory.copy(new RegionTemplatePo(), bo);
+        RegionTemplatePo po = CloneFactory.copyNotNull(new RegionTemplatePo(), bo);
 
         TemplateRepositoryInf repository = this.findTemplateBean(template);
         String objectId = repository.insert(bo);
-        log.debug("objectId:{}",objectId);
+        log.debug("insert: objectId = {}",objectId);
         po.setObjectId(objectId);
         bo.setObjectId(objectId);
-        log.debug("save: po = {}", po);
-        try {
-            RegionTemplatePo newPo = this.regionTemplatePoMapper.save(po);
-            log.debug("save: newPo = {}", newPo);
-            bo.setId(newPo.getId());
-        } catch (DuplicateKeyException exception) {
-            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage(), bo.getRegionId()));
-        }
-        log.debug("after sale-bo:{}",bo);
+        log.debug("insert: po = {}", po);
+        RegionTemplatePo newPo = this.regionTemplatePoMapper.save(po);
+        log.debug("insert: newPo = {}", newPo);
+        bo.setId(newPo.getId());
+
+        insertRegionIds(bo);
         return bo;
+    }
+
+    /**
+     * 插入regionIds
+     * @param bo
+     */
+    private void insertRegionIds(RegionTemplate bo) {
+        try{
+            for (Long regionId : bo.getRegionIds()){
+                TemplateRegionPo regionPo = new TemplateRegionPo();
+                regionPo.setRegionId(regionId);
+                regionPo.setRegionTemplateId(bo.getId());
+                this.templateRegionPoMapper.save(regionPo);
+            }
+        } catch (DuplicateKeyException exception) {
+            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage()));
+        }
     }
 
     /**

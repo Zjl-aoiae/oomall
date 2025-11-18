@@ -13,6 +13,7 @@ import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
 
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplatePo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -130,22 +131,14 @@ public class TemplateRepository {
     /**
      * 通过id来查找模板
      */
-    public Template findById(Long shopId, Long id) {
+    public Optional<Template> findById(Long shopId, Long id) {
         log.debug("findTemplateById: id = {}", id);
         String key = String.format(KEY, id);
         Template template = (Template) redisUtil.get(key);
         if (Objects.isNull(template)) {
-            Optional<TemplatePo> ret = this.templatePoMapper.findById(id);
-            if (ret.isEmpty()) {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", id));
-            }
-            TemplatePo po = ret.get();
-            if (!po.getShopId().equals(shopId) && !shopId.equals(PLATFORM)) {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "模板", po.getId(), shopId));
-            }
-            return this.build(po, Optional.ofNullable(key));
+            return this.templatePoMapper.findById(id).map(po -> this.build(po, Optional.ofNullable(key)));
         }else{
-            return this.build(template);
+            return Optional.of(this.build(template));
         }
     }
 

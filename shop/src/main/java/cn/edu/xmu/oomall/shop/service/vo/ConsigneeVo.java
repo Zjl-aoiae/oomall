@@ -1,5 +1,5 @@
 //School of Informatics Xiamen University, GPL-3.0 license
-package cn.edu.xmu.oomall.freight.application.vo;
+package cn.edu.xmu.oomall.shop.service.vo;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

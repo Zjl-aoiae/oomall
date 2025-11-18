@@ -27,7 +27,6 @@ import static org.hamcrest.CoreMatchers.is;
 @SpringBootTest(classes = ShopTestApplication.class)
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.REQUIRED)
-public class UnAuthorizedShopControllerTest {
     @Autowired
     private MockMvc mockMvc;
     @MockBean
