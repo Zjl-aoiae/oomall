@@ -23,7 +23,7 @@ public interface TemplateRepositoryInf {
      * @param bo
      * @return
      */
-    void save(RegionTemplate bo) throws RuntimeException;
+    void update(RegionTemplate bo) throws RuntimeException;
 
     void delete(String id) throws RuntimeException;
 

@@ -10,11 +10,9 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.DivideStrategy;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.PackAlgorithm;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
 
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplatePo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
@@ -36,11 +34,11 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 public class TemplateRepository {
     private static final String KEY = "t%d";
 
-    @Value("${oomall.shop.region-template.timeout}")
+    @Value("${oomall.freight.region-template.timeout}")
     private Long timeout;
-    @Value("${oomall.shop.region-template.strategy}")
+    @Value("${oomall.freight.region-template.strategy}")
     private String strategy;
-    @Value("${oomall.shop.region-template.algorithm}")
+    @Value("${oomall.freight.region-template.algorithm}")
     private String algorithm;
 
     private final TemplatePoMapper templatePoMapper;

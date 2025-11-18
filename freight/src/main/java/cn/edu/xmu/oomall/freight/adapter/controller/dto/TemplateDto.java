@@ -2,10 +2,12 @@ package cn.edu.xmu.oomall.freight.adapter.controller.dto;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @NoArgsConstructor
 @CopyTo(Template.class)
+@Data
 public class TemplateDto {
 
     public static Integer WEIGHT = 0;
@@ -16,43 +18,4 @@ public class TemplateDto {
     private String divideStrategy;
     private String packAlgorithm;
 
-    public void setPackAlgorithm(String packAlgorithm) {
-        this.packAlgorithm = packAlgorithm;
-    }
-
-    public void setDivideStrategy(String divideStrategy) {
-        this.divideStrategy = divideStrategy;
-    }
-
-    public String getPackAlgorithm() {
-        return packAlgorithm;
-    }
-
-    public String getDivideStrategy() {
-        return divideStrategy;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Byte getDefaultModel() {
-        return defaultModel;
-    }
-
-    public void setDefaultModel(Byte defaultModel) {
-        this.defaultModel = defaultModel;
-    }
-
-    public Integer getType() {
-        return type;
-    }
-
-    public void setType(Integer type) {
-        this.type = type;
-    }
 }

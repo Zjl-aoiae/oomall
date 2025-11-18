@@ -30,6 +30,6 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 @EnableDiscoveryClient
 public class ShopTestApplication {
     public static void main(String[] args) {
-        SpringApplication.run(ShopApplication.class, args);
+        SpringApplication.run(FreightApplication.class, args);
     }
 }

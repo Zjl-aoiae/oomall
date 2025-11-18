@@ -11,8 +11,8 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.WeightTemplateDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.vo.SimpleTemplateVo;
-import cn.edu.xmu.oomall.freight.adapter.controller.vo.TemplateVo;
+import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
+import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.application.RegionTemplateService;
 import cn.edu.xmu.oomall.freight.application.TemplateService;
@@ -155,18 +155,16 @@ public class ShopTemplateController {
      * 管理员定义件数模板明细
      */
     @Audit(departName = "shops")
-    @PostMapping("/{id}/regions/{rid}/piecetemplates")
+    @PostMapping("/{id}/piecetemplates")
     public ReturnObject createPieceTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @PathVariable("rid") Long rid,
             @Validated @RequestBody PieceTemplateDto dto,
             @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
     ) {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
-        bo.setRegionId(rid);
-        this.regionTemplateService.insertRegionTemplate(shopId, bo, user, Piece.class);
+        this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), user, Piece.class);
         return new ReturnObject(ReturnNo.CREATED);
     }
 
@@ -185,7 +183,7 @@ public class ShopTemplateController {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setTemplateId(id);
         bo.setRegionId(rid);
-        this.regionTemplateService.saveRegionTemplate(shopId, bo, user, Weight.class);
+        this.regionTemplateService.updateRegionTemplate(shopId, bo, user, Weight.class);
         return new ReturnObject();
     }
 
@@ -219,7 +217,7 @@ public class ShopTemplateController {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
         bo.setRegionId(rid);
-        this.regionTemplateService.saveRegionTemplate(shopId, bo, user, Piece.class);
+        this.regionTemplateService.updateRegionTemplate(shopId, bo, user, Piece.class);
         return new ReturnObject();
     }
 

@@ -1,6 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 
-package cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign;
+package cn.edu.xmu.oomall.freight.infrastructure.openfeign;
 
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;

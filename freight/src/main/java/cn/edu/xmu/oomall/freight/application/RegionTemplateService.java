@@ -7,7 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +17,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -36,7 +38,7 @@ public class RegionTemplateService {
      * @param bo
      * @param user
      */
-    public void saveRegionTemplate(Long shopId, RegionTemplate bo, UserToken user, Class clazz){
+    public void updateRegionTemplate(Long shopId, RegionTemplate bo, UserToken user, Class clazz){
 
         Template template= this.templateRepository.findById(shopId, bo.getTemplateId());
         if (!template.gotType().getClass().equals(clazz)){
@@ -52,12 +54,20 @@ public class RegionTemplateService {
      * @param regionTemplate
      * @param user
      */
-    public void insertRegionTemplate(Long shopId, RegionTemplate regionTemplate, UserToken user, Class clazz){
+    public void insertRegionTemplate(Long shopId, RegionTemplate regionTemplate, List<Long> regionIds, UserToken user, Class clazz){
         log.debug("insertRegionTemplate: regionTemplate={},user={}",regionTemplate,user);
-        Region region = this.regionRepository.findById(regionTemplate.getRegionId());
-        if (Region.ABANDONED.equals(region.getStatus())){
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), region.getId()));
-        }
+        List<Long> ids = regionIds.stream().filter(id -> {
+                    try {
+                        Region region = this.regionRepository.findById(id);
+                        return !Region.ABANDONED.equals(region.getStatus());
+                    } catch (BusinessException exception) {
+                        if (ReturnNo.RESOURCE_ID_NOTEXIST.equals(exception.getErrno())) {
+                            return false;
+                        }
+                    }
+                    return false;
+                }).collect(Collectors.toUnmodifiableList());
+        regionTemplate.setRegionIds(ids);
         Template template = this.templateRepository.findById(shopId, regionTemplate.getTemplateId());
         template.createRegionTemplate(clazz, regionTemplate, user);
     }
@@ -115,7 +125,8 @@ public class RegionTemplateService {
 
     public void cloneRegionTemplate(Long shopId, Long id, Long sourceRegionId, Long targetRegionId, UserToken user) {
         Template template = this.templateRepository.findById(shopId,id);
-        RegionTemplate regionTemplate = this.regionTemplateRepository.findById(template,sourceRegionId);
+        RegionTemplate regionTemplate = this.regionTemplateRepository.findById(template,sourceRegionId)
+                .orElseThrow(() ->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", id)));
         log.debug("sourceRegionTemplate:{}",regionTemplate);
         regionTemplate.setRegionId(targetRegionId);
         regionTemplate.setObjectId(null);

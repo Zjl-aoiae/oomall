@@ -1,11 +1,12 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.application;
 
-import cn.edu.xmu.oomall.freight.adapter.controller.vo.FreightPriceVo;
+import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -14,9 +15,8 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class FreightService {
-
-    private final static Logger logger = LoggerFactory.getLogger(FreightService.class);
 
     private final RegionTemplateRepository regionTemplateRepository;
     private final TemplateRepository templateRepository;

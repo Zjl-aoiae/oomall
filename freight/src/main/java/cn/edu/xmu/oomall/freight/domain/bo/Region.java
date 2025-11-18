@@ -2,7 +2,7 @@
 package cn.edu.xmu.oomall.freight.domain.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;

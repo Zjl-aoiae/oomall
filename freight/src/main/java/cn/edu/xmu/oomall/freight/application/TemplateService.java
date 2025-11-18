@@ -8,7 +8,9 @@ import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Shop;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.ShopClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,14 +25,12 @@ import java.util.List;
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
+@Slf4j
 public class TemplateService {
-    private final static Logger logger = LoggerFactory.getLogger(TemplateService.class);
-
     private final RedisUtil redisUtil;
     private final TemplateRepository templateRepository;
     private final RegionTemplateRepository regionTemplateRepository;
-    private final ShopDao shopDao;
-    private final RocketMQTemplate rocketMQTemplate;
+    private final ShopRepository shopClient;
 
         /**
      * 获得商品的运费模板
@@ -52,7 +52,7 @@ public class TemplateService {
      * @param user
      */
     public Template createTemplate(Long shopId, Template template, UserToken user){
-        Shop shop = this.shopDao.findById(shopId);
+        Shop shop = this.shopRepository.findById(shopId);
         template.setShopId(shopId);
         return templateRepository.insert(template,user);
     }

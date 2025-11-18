@@ -12,8 +12,8 @@ import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopModifyDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.freight.domain.ShopDao;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.ShopPo;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 

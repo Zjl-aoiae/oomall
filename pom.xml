@@ -6,7 +6,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.3.6</version>
+        <version>3.4.5</version>
         <relativePath/>
         <!-- lookup parent from repository -->
     </parent>
@@ -27,7 +27,7 @@
         <argLine>-Dfile.encoding=UTF-8</argLine>
         <generator.version>1.4.1</generator.version>
         <alibaba.version>2023.0.1.2</alibaba.version>
-        <spring.boot.version>3.3.6</spring.boot.version>
+        <spring.boot.version>3.4.5</spring.boot.version>
     </properties>
 
     <modules>

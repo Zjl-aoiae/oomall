@@ -15,44 +15,6 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
---
--- Table structure for table `shop_region_template`
---
-
-DROP TABLE IF EXISTS `shop_region_template`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `shop_region_template` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `template_id` bigint DEFAULT NULL,
-  `region_id` bigint DEFAULT NULL,
-  `creator_id` bigint DEFAULT NULL,
-  `creator_name` varchar(128) DEFAULT NULL,
-  `modifier_id` bigint DEFAULT NULL,
-  `modifier_name` varchar(128) DEFAULT NULL,
-  `gmt_create` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `gmt_modified` datetime DEFAULT NULL,
-  `object_id` varchar(128) DEFAULT NULL,
-  `unit` int NOT NULL DEFAULT '1',
-  `upper_limit` int NOT NULL DEFAULT '10000',
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=184 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='地区运费';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `shop_region_template`
---
-
-LOCK TABLES `shop_region_template` WRITE;
-/*!40000 ALTER TABLE `shop_region_template` DISABLE KEYS */;
-INSERT INTO `shop_region_template` VALUES (105,2,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fb',2,10),(106,2,0,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fc',2,10),(107,1,247478,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fd',100,500000),(108,1,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fe',100,500000),(109,1,191020,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420ff',100,500000),(110,1,251197,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d942100',100,500000),(131,16,247478,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fd',100,500000),(132,16,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fe',100,500000),(133,16,191020,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420ff',100,500000),(134,16,251197,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d942100',100,500000),(138,17,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fb',2,10),(139,17,0,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fc',2,10),(141,19,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fb',2,10),(142,19,0,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fc',2,10),(144,18,247478,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fd',100,500000),(145,18,248059,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420fe',100,500000),(146,18,191020,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d9420ff',100,500000),(147,18,251197,1,'admin',NULL,NULL,'2022-12-09 18:35:36',NULL,'63930f78d4f468435d942100',100,500000);
-/*!40000 ALTER TABLE `shop_region_template` ENABLE KEYS */;
-UNLOCK TABLES;
-
---
--- Table structure for table `shop_shop`
---
-
 DROP TABLE IF EXISTS `shop_shop`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;
@@ -87,40 +49,6 @@ INSERT INTO `shop_shop` VALUES (1,'OOMALL自营商铺',5000000,1000000,2,1,'admi
 /*!40000 ALTER TABLE `shop_shop` ENABLE KEYS */;
 UNLOCK TABLES;
 
---
--- Table structure for table `shop_template`
---
-
-DROP TABLE IF EXISTS `shop_template`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-CREATE TABLE `shop_template` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `shop_id` bigint NOT NULL,
-  `name` varchar(128) DEFAULT NULL,
-  `default_model` tinyint DEFAULT '0',
-  `creator_id` bigint DEFAULT NULL,
-  `creator_name` varchar(128) DEFAULT NULL,
-  `modifier_id` bigint DEFAULT NULL,
-  `modifier_name` varchar(128) DEFAULT NULL,
-  `gmt_create` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `gmt_modified` datetime DEFAULT NULL,
-  `template_bean` varchar(64) NOT NULL,
-  `divide_strategy` varchar(64) DEFAULT NULL,
-  `pack_algorithm` varchar(64) DEFAULT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=74 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='运费模板';
-/*!40101 SET character_set_client = @saved_cs_client */;
-
---
--- Dumping data for table `shop_template`
---
-
-LOCK TABLES `shop_template` WRITE;
-/*!40000 ALTER TABLE `shop_template` DISABLE KEYS */;
-INSERT INTO `shop_template` VALUES (1,1,'最大简单分包计重模板',1,1,'admin11',NULL,NULL,'2022-11-15 17:59:20',NULL,'weightTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.MaxDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm'),(2,1,'平均背包分包计件模板',0,1,'admin11',NULL,NULL,'2022-11-15 17:58:24',NULL,'pieceTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.AverageDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.BackPackAlgorithm'),(16,2,'最大背包分包计重模板',0,1,'admin22',NULL,NULL,'2023-11-29 21:40:35',NULL,'weightTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.MaxDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.BackPackAlgorithm'),(17,2,'平均简单分包计件模板',0,1,'admin22',NULL,NULL,'2023-11-29 21:40:35',NULL,'pieceTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.AverageDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm'),(18,3,'贪心计重模板',0,1,'admin33',NULL,NULL,'2023-11-29 21:42:42',NULL,'weightTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.GreedyAverageDivideStrategy',NULL),(19,3,'优费计件模板',0,1,'admin33',NULL,NULL,'2023-11-29 21:43:52',NULL,'pieceTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.OptimalDivideStrategy',NULL),(20,3,'贪心计件模板',0,1,'admin33',NULL,NULL,'2024-12-01 12:50:45',NULL,'pieceTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.GreedyAverageDivideStrategy',NULL),(21,3,'优费计重模板',0,1,'admin33',NULL,NULL,'2024-12-04 12:53:08',NULL,'weightTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.OptimalDivideStrategy',NULL),(22,2,'平均简单分包计重模板',0,1,'admin22',NULL,NULL,'2024-12-04 12:53:08',NULL,'weightTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.AverageDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm'),(23,1,'最大简单分包计件模板',0,1,'admin11',NULL,NULL,'2024-12-04 12:53:08',NULL,'pieceTemplateDao','cn.edu.xmu.oomall.freight.domain.bo.divide.MaxDivideStrategy','cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm');
-/*!40000 ALTER TABLE `shop_template` ENABLE KEYS */;
-UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

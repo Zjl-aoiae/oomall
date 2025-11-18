@@ -1,176 +1,62 @@
-//School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.infrastructure.mapper.po;
 
-import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
-import lombok.NoArgsConstructor;
-
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+import org.hibernate.annotations.ColumnDefault;
 
-@NoArgsConstructor
+import java.time.Instant;
+
+@Getter
+@Setter
 @Entity
-@Table(name = "shop_template")
-@CopyFrom({Template.class})
+@Table(name = "freight_template")
 public class TemplatePo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", columnDefinition = "int UNSIGNED not null")
     private Long id;
 
+    @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
 
+    @Size(max = 128)
+    @Column(name = "name", length = 128)
     private String name;
 
+    @ColumnDefault("0")
+    @Column(name = "default_model")
     private Byte defaultModel;
 
+    @Size(max = 128)
+    @Column(name = "creator", length = 128)
+    private String creator;
+
+    @Size(max = 128)
+    @Column(name = "modifier", length = 128)
+    private String modifier;
+
+    @NotNull
+    @ColumnDefault("CURRENT_TIMESTAMP")
+    @Column(name = "gmt_create", nullable = false)
+    private Instant gmtCreate;
+
+    @Column(name = "gmt_modified")
+    private Instant gmtModified;
+
+    @Size(max = 64)
+    @NotNull
+    @Column(name = "template_bean", nullable = false, length = 64)
     private String templateBean;
 
-    /**
-     * 分包策略
-     */
+    @Size(max = 64)
+    @Column(name = "divide_strategy", length = 64)
     private String divideStrategy;
 
-    /**
-     * 打包属性
-     */
+    @Size(max = 64)
+    @Column(name = "pack_algorithm", length = 64)
     private String packAlgorithm;
 
-    /**
-     * 创建者id
-     */
-    private Long creatorId;
-
-    /**
-     * 创建者
-     */
-    private String creatorName;
-
-    /**
-     * 修改者id
-     */
-    private Long modifierId;
-
-    /**
-     * 修改者
-     */
-    private String modifierName;
-
-    /**
-     * 创建时间
-     */
-    private LocalDateTime gmtCreate;
-
-    /**
-     * 修改时间
-     */
-    private LocalDateTime gmtModified;
-
-    /**
-     * @return
-     * @author ZhaoDong Wang
-     * 2023-dgn1-009
-     */
-    public String getTemplateBean() {
-        return templateBean;
-    }
-
-    public void setTemplateBean(String templateBean) {
-        this.templateBean = templateBean;
-    }
-
-    public String getDivideStrategy() {
-        return divideStrategy;
-    }
-
-    public void setDivideStrategy(String divideStrategy) {
-        this.divideStrategy = divideStrategy;
-    }
-
-    public String getPackAlgorithm() {
-        return packAlgorithm;
-    }
-
-    public void setPackAlgorithm(String packAlgorithm) {
-        this.packAlgorithm = packAlgorithm;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getShopId() {
-        return shopId;
-    }
-
-    public void setShopId(Long shopId) {
-        this.shopId = shopId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Byte getDefaultModel() {
-        return defaultModel;
-    }
-
-    public void setDefaultModel(Byte defaultModel) {
-        this.defaultModel = defaultModel;
-    }
-
-    public Long getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(Long creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getCreatorName() {
-        return creatorName;
-    }
-
-    public void setCreatorName(String creatorName) {
-        this.creatorName = creatorName;
-    }
-
-    public Long getModifierId() {
-        return modifierId;
-    }
-
-    public void setModifierId(Long modifierId) {
-        this.modifierId = modifierId;
-    }
-
-    public String getModifierName() {
-        return modifierName;
-    }
-
-    public void setModifierName(String modifierName) {
-        this.modifierName = modifierName;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
-    }
 }

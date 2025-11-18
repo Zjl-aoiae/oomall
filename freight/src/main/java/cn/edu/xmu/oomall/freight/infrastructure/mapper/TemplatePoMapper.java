@@ -7,10 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
 public interface TemplatePoMapper extends JpaRepository<TemplatePo, Long>{
-    //List<TemplatePo> findByName(String name, Pageable pageable);
-
 
     List<TemplatePo> findByShopId(Long shopId, Pageable pageable);
 

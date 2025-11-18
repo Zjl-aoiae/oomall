@@ -1,4 +1,4 @@
-package cn.edu.xmu.oomall.freight.adapter.controller.vo;
+package cn.edu.xmu.oomall.freight.application.vo;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

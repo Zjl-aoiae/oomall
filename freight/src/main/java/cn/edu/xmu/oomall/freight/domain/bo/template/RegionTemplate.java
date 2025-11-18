@@ -1,19 +1,24 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.domain.bo.template;
 
-import cn.edu.xmu.javaee.core.model.OOMallObject;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
@@ -23,25 +28,85 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
-public abstract class RegionTemplate extends OOMallObject implements Cloneable, Serializable {
+public abstract class RegionTemplate implements Cloneable, Serializable {
 
+    @Getter
+    @Setter
+    protected Long id;
+
+    /**
+     * 创建者
+     */
+    @Getter
+    @Setter
+    protected String creator;
+
+    /**
+     * 修改者
+     */
+    @Getter
+    @Setter
+    protected String modifier;
+
+    /**
+     * 创建时间
+     */
+    @Getter
+    @Setter
+    protected Instant gmtCreate;
+
+    /**
+     * 修改时间
+     */
+    @Getter
+    @Setter
+    protected Instant gmtModified;
     /**
      * 包裹的件数上限
      */
+    @Getter
+    @Setter
     protected Integer upperLimit;
 
     /**
      * 续重或续件计算单位 克或个
      */
+    @Getter
+    @Setter
     protected Integer unit;
 
-    protected Long regionId;
-
-    protected Long templateId;
-
-    @JsonIgnore
+    @Getter
+    @Setter
     protected String objectId;
 
+    @Getter
+    @Setter
+    protected List<Long> regionIds;
+
+    @JsonIgnore
+    @ToString.Exclude
+    private List<Region> regions;
+
+    public List<Region> getRegions(){
+        if (Objects.nonNull(this.regionRepository) && Objects.nonNull(regionIds) && Objects.isNull(regions)){
+            this.regions = this.regionIds.stream().map(id -> {
+                try {
+                    Region region = this.regionRepository.findById(id);
+                    return region;
+                }catch (BusinessException e){
+                    if (ReturnNo.RESOURCE_ID_NOTEXIST.equals(e.getErrno())){
+                        return null;
+                    }
+                }
+                return null;
+            }).filter(Objects::nonNull).collect(Collectors.toUnmodifiableList());
+        }
+        return this.regions;
+    }
+
+    @Getter
+    @Setter
+    protected Long templateId;
 
     @Setter
     @JsonIgnore
@@ -54,11 +119,9 @@ public abstract class RegionTemplate extends OOMallObject implements Cloneable, 
 
     /**
      * @return
-     * @author ZhaoDong Wang
-     * 2023-dgn1-009
      */
     public Template getTemplate() {
-        if (null == this.template && !(null == this.templateRepository)) {
+        if (Objects.isNull(this.template) && (Objects.nonNull(this.templateRepository))) {
             this.template = this.templateRepository.findById(PLATFORM, this.templateId);
         }
         return this.template;
@@ -72,20 +135,6 @@ public abstract class RegionTemplate extends OOMallObject implements Cloneable, 
     @JsonIgnore
     @ToString.Exclude
     protected RegionRepository regionRepository;
-
-    /**
-     * 配送地区
-     */
-    @JsonIgnore
-    @ToString.Exclude
-    protected Region region;
-
-    public Region getRegion() {
-        if (null != this.regionId && null == this.region) {
-            this.region = this.regionRepository.findById(this.regionId);
-        }
-        return this.region;
-    }
 
     /**
      * 计算包裹运费
@@ -133,49 +182,4 @@ public abstract class RegionTemplate extends OOMallObject implements Cloneable, 
         return this.getTemplate().gotType();
     }
 
-    public abstract Integer getUpperLimit();
-
-    public abstract void setUpperLimit(Integer upperLimit);
-
-    public abstract Integer getUnit();
-
-    public abstract void setUnit(Integer unit);
-
-    public abstract String getObjectId();
-
-    public abstract void setObjectId(String objectId);
-
-    public abstract Long getRegionId();
-
-    public abstract void setRegionId(Long regionId);
-
-    public abstract Long getTemplateId();
-
-    public abstract void setTemplateId(Long templateId);
-
-    public abstract void setId(Long id);
-
-    public abstract Long getId();
-
-    public abstract void setCreatorId(Long creatorId);
-
-    public abstract Long getCreatorId();
-
-    public abstract void setCreatorName(String creatorName);
-
-    public abstract String getCreatorName();
-
-    public abstract void setModifierId(Long modifierId);
-
-    public abstract Long getModifierId();
-
-    public abstract void setModifierName(String modifierName);
-
-    public abstract LocalDateTime getGmtCreate();
-
-    public abstract void setGmtCreate(LocalDateTime gmtCreate);
-
-    public abstract LocalDateTime getGmtModified();
-
-    public abstract void setGmtModified(LocalDateTime gmtModified);
 }

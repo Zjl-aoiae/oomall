@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;

@@ -6,9 +6,9 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.domain.bo.template.PieceTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.PieceTemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.PieceTemplatePo;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -36,27 +36,10 @@ public class PieceTemplateRepository implements TemplateRepositoryInf {
     }
 
     @Override
-    public void save(RegionTemplate bo) {
+    public void update(RegionTemplate bo) {
 
-        Optional<PieceTemplatePo> ret = this.mapper.findById(bo.getObjectId());
-        if(ret.isEmpty()){
-            throw new BusinessException(ReturnNo.INCONSISTENT_DATA);
-        }
-        PieceTemplatePo savedPo = ret.get();
-        PieceTemplatePo po = CloneFactory.copy(new PieceTemplatePo(), (PieceTemplate) bo);
-        if(po.getAdditionalItems()==null){
-            po.setAdditionalItems(savedPo.getAdditionalItems());
-        }
-        if(po.getAdditionalPrice()==null){
-            po.setAdditionalPrice(savedPo.getAdditionalPrice());
-        }
-        if(po.getFirstItems()==null){
-            po.setFirstItems(savedPo.getFirstItems());
-        }
-        if(po.getFirstPrice()==null){
-            po.setFirstPrice(savedPo.getFirstPrice());
-        }
-
+        PieceTemplatePo savedPo = this.mapper.findById(bo.getObjectId()).orElseThrow(()->new BusinessException(ReturnNo.INCONSISTENT_DATA));
+        savedPo = CloneFactory.copyNotNull(savedPo, (PieceTemplate) bo);
         log.debug("savedPo:{}",savedPo);
 
         PieceTemplatePo retp = this.mapper.save(po);

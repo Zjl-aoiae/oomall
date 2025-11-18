@@ -11,7 +11,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@CopyFrom({ProductItemDto.class})
 public class ProductItem implements Cloneable {
 
     /**

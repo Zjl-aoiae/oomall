@@ -8,10 +8,11 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.RegionTemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplateRegionPoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +23,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -38,28 +39,18 @@ import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 public class RegionTemplateRepository {
     private static final String KEY = "R%dT%d";
 
-    @Value("${oomall.shop.region-template.timeout}")
+    @Value("${oomall.freight.region-template.timeout}")
     private Long timeout;
 
     private final RegionTemplatePoMapper regionTemplatePoMapper;
+    private final TemplateRegionPoMapper templateRegionPoMapper;
     private final TemplatePoMapper templatePoMapper;
     private final TemplateRepository templateRepository;
     private final ApplicationContext context;
     private final RegionRepository regionRepository;
     private final RedisUtil redisUtil;
 
-    /**
-     * 返回Bean对象
-     *
-     * @param template
-     * @return
-     * @author Ming Qiu
-     * <p>
-     * date: 2022-11-22 16:11
-     */
-    private TemplateRepositoryInf findTemplateBean(Template template) {
-        return (TemplateRepositoryInf) context.getBean(template.getTemplateBean());
-    }
+
 
     /**
      * 方便测试将build方法的类型改为public
@@ -73,8 +64,8 @@ public class RegionTemplateRepository {
      * 2023-dgn1-009
      */
     public RegionTemplate build(Template template, RegionTemplatePo po, Optional<String> redisKey) {
-        TemplateRepositoryInf dao = this.findTemplateBean(template);
-        RegionTemplate bo = dao.getRegionTemplate(po);
+        TemplateRepositoryInf repository = this.findTemplateBean(template);
+        RegionTemplate bo = repository.getRegionTemplate(po);
         this.build(bo);
         log.debug("getBo: bo = {}", bo);
         redisKey.ifPresent(key -> redisUtil.set(key, bo, timeout));
@@ -93,26 +84,19 @@ public class RegionTemplateRepository {
      * @param id
      * @return
      * @throws RuntimeException
-     * @author Ming Qiu
      * <p>
      * date: 2022-11-22 12:22
-     * 更新key格式
-     * @Author 37220222203851
      */
-    public RegionTemplate findById(Template template, Long id) throws RuntimeException {
-        String key = String.format(KEY, id, template.getId());
+    public Optional<RegionTemplate> findById(Template template, Long id) throws RuntimeException {
+        String key = String.format(KEY, id);
         RegionTemplate bo = (RegionTemplate) redisUtil.get(key);
-        if(!Objects.isNull(bo)){
+        if(Objects.nonNull(bo)){
             this.build(bo);
-            return bo;
-        }
-        log.debug("findById: id = {}", id);
-
-        Optional<RegionTemplatePo> ret = regionTemplatePoMapper.findById(id);
-        if (ret.isEmpty()) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", id));
-        } else {
-            return build(template, ret.get(), Optional.ofNullable(key));
+            return Optional.of(bo);
+        }else {
+            log.debug("findById: id = {}", id);
+            return this.regionTemplatePoMapper.findById(id)
+                    .map(po->build(template, po, Optional.ofNullable(key)));
         }
     }
 
@@ -187,15 +171,15 @@ public class RegionTemplateRepository {
         log.debug("save: bo ={}, user = {}", bo, user);
 
         String key = String.format(KEY, bo.getRegionId(), bo.getTemplateId());
-        bo.setModifier(user);
-        bo.setGmtModified(LocalDateTime.now());
+        bo.setModifier(user.getName());
+        bo.setGmtModified(Instant.now());
         RegionTemplatePo po = CloneFactory.copy(new RegionTemplatePo(), bo);
         RegionTemplatePo savePo = this.regionTemplatePoMapper.save(po);
         if (savePo.getId().equals(IDNOTEXIST)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
         }
         TemplateRepositoryInf dao = this.findTemplateBean(template);
-        dao.save(bo);
+        dao.update(bo);
         return key;
     }
 
@@ -265,12 +249,12 @@ public class RegionTemplateRepository {
      */
     public RegionTemplate insert(Template template, RegionTemplate bo, UserToken user) throws RuntimeException {
         log.debug("insert: bo ={}, user = {}", bo, user);
-        bo.setCreator(user);
-        bo.setGmtCreate(LocalDateTime.now());
+        bo.setCreator(user.getName());
+        bo.setGmtCreate(Instant.now());
         RegionTemplatePo po = CloneFactory.copy(new RegionTemplatePo(), bo);
 
-        TemplateRepositoryInf dao = this.findTemplateBean(template);
-        String objectId = dao.insert(bo);
+        TemplateRepositoryInf repository = this.findTemplateBean(template);
+        String objectId = repository.insert(bo);
         log.debug("objectId:{}",objectId);
         po.setObjectId(objectId);
         bo.setObjectId(objectId);
@@ -284,5 +268,18 @@ public class RegionTemplateRepository {
         }
         log.debug("after sale-bo:{}",bo);
         return bo;
+    }
+
+    /**
+     * 返回Bean对象
+     *
+     * @param template
+     * @return
+     * @author Ming Qiu
+     * <p>
+     * date: 2022-11-22 16:11
+     */
+    private TemplateRepositoryInf findTemplateBean(Template template) {
+        return (TemplateRepositoryInf) context.getBean(template.getTemplateBean());
     }
 }

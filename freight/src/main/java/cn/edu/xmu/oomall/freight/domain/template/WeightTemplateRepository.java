@@ -6,8 +6,8 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.WeightTemplate;
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.WeightTemplatePoMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightTemplatePo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +36,7 @@ public class WeightTemplateRepository implements TemplateRepositoryInf {
     }
 
     @Override
-    public void save(RegionTemplate bo) throws RuntimeException {
+    public void update(RegionTemplate bo) throws RuntimeException {
         Optional<WeightTemplatePo> ret = this.mapper.findById(bo.getObjectId());
         if(ret.isEmpty()){
             throw new BusinessException(ReturnNo.INCONSISTENT_DATA);
@@ -65,7 +65,7 @@ public class WeightTemplateRepository implements TemplateRepositoryInf {
 
     @Override
     public String insert(RegionTemplate bo) throws RuntimeException {
-        WeightTemplatePo po = CloneFactory.copy(new WeightTemplatePo(), (WeightTemplate)bo);
+        WeightTemplatePo po = CloneFactory.copyNotNull(new WeightTemplatePo(), (WeightTemplate)bo);
         WeightTemplatePo newPo = this.mapper.insert(po);
         return newPo.getObjectId();
     }

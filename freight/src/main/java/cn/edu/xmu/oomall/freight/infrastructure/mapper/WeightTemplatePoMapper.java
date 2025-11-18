@@ -6,7 +6,6 @@ import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightTemplatePo;
 import org.springframework.data.mongodb.repository.MongoRepository;
 import org.springframework.stereotype.Repository;
 
-@Repository
 public interface WeightTemplatePoMapper extends MongoRepository<WeightTemplatePo, String> {
 
 }

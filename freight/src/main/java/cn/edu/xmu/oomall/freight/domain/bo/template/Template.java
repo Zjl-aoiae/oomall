@@ -6,11 +6,11 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.DivideStrategy;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplatePo;
 import lombok.extern.slf4j.Slf4j;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplatePo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 

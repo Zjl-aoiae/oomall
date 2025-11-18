@@ -14,7 +14,6 @@ import cn.edu.xmu.oomall.freight.infrastructure.mapper.RegionTemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
-import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightThresholdPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

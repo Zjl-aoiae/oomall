@@ -1,5 +1,5 @@
 //School of Informatics Xiamen University, GPL-3.0 license
-package cn.edu.xmu.oomall.freight.adapter.controller.vo;
+package cn.edu.xmu.oomall.freight.application.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;

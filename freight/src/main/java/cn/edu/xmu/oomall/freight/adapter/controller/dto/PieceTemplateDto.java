@@ -1,14 +1,28 @@
 package cn.edu.xmu.oomall.freight.adapter.controller.dto;
 
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.oomall.freight.domain.bo.template.PieceTemplate;
+import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.validation.constraints.Min;
 import lombok.*;
 
-@Data
+import java.util.List;
+
 @ToString(callSuper = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @NoArgsConstructor
-public class PieceTemplateDto extends RegionTemplateDto {
+@Data
+@CopyTo({PieceTemplate.class, RegionTemplate.class})
+public class PieceTemplateDto{
+
+    @Min(value = 1, message = "计量单位至少为1")
+    private Integer unit;
+
+    @Min(value = 1, message = "数量上限至少为1")
+    private Integer upperLimit;
+
     private Integer firstItem;
 
     private Long firstItemPrice;
@@ -17,34 +31,5 @@ public class PieceTemplateDto extends RegionTemplateDto {
 
     private Long additionalItemsPrice;
 
-    public void setUnit(Integer unit) {
-        this.unit = unit;
-    }
-    public Integer getUnit() {
-        return unit;
-    }
-
-    public void setUpperLimit(Integer upperLimit) {
-        this.upperLimit = upperLimit;
-    }
-
-    public Integer getUpperLimit() {
-        return upperLimit;
-    }
-
-
-    public Integer getFirstItems() {
-        return firstItem;
-    }
-    public Long getFirstPrice() {
-        return firstItemPrice;
-    }
-    public Integer getAdditionalItems() {
-        return additionalItems;
-    }
-    public Long getAdditionalPrice() {
-        return additionalItemsPrice;
-    }
-
-
+    private List<Long> regionIds;
 }
