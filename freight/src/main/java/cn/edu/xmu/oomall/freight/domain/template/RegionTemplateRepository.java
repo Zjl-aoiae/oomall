@@ -28,6 +28,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
+import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 /**
  * 运费模板的dao
@@ -36,7 +37,8 @@ import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 @RequiredArgsConstructor
 @Slf4j
 public class RegionTemplateRepository {
-    private static final String KEY = "T%d";
+    private static final String KEY = "R%d";
+    private static final String REGIONKEY = "T%dR%d";
 
     @Value("${oomall.freight.region-template.timeout}")
     private Long timeout;
@@ -88,7 +90,7 @@ public class RegionTemplateRepository {
      * <p>
      * date: 2022-11-22 12:22
      */
-    public Optional<RegionTemplate> findById(Template template, Long id) throws RuntimeException {
+    public Optional<RegionTemplate> findById(Long id) throws RuntimeException {
         String key = String.format(KEY, id);
         RegionTemplate bo = (RegionTemplate) redisUtil.get(key);
         if(Objects.nonNull(bo)){
@@ -97,7 +99,11 @@ public class RegionTemplateRepository {
         }else {
             log.debug("findById: id = {}", id);
             return this.regionTemplatePoMapper.findById(id)
-                    .map(po->build(template, po, Optional.ofNullable(key)));
+                    .map(po->{
+                        Template template = this.templateRepository.findById(PLATFORM, po.getTemplateId())
+                                .orElseThrow(() -> new BusinessException(ReturnNo.INCONSISTENT_DATA));
+                        return build(template, po, Optional.ofNullable(key));
+                    });
         }
     }
 
@@ -110,17 +116,21 @@ public class RegionTemplateRepository {
      * @throws RuntimeException
      */
     public Optional<RegionTemplate> retrieveByTemplateAndRegionId(Template template, Long rid) throws RuntimeException {
-        String key = String.format(KEY, rid, template.getId());
+        String key = String.format(REGIONKEY, template.getId(), rid);
         //先用rid和tid的redisKey来寻找对应的地区模板id
-        RegionTemplate regionTemplate = (RegionTemplate) this.redisUtil.get(key);
-        if (Objects.isNull(regionTemplate)) {
-            Optional<RegionTemplatePo> ret = this.regionTemplatePoMapper.findByTemplateIdAndRegionId(template.getId(), rid);
-            if (ret.isPresent()) {
-                regionTemplate = this.build(template, ret.get(), Optional.ofNullable(key));
-                log.debug("ret.get = {}", ret.get());
-            }
+        Long regionTemplateId = (Long) this.redisUtil.get(key);
+        RegionTemplate regionTemplate;
+        if (Objects.isNull(regionTemplateId)) {
+            regionTemplate = this.regionTemplatePoMapper.findByTemplateIdAndRegionId(template.getId(), rid)
+                    .map(regionTemplatePo -> {
+                        String regionTemplateKey = String.format(KEY, regionTemplatePo.getId());
+                        return this.build(template, regionTemplatePo, Optional.of(regionTemplateKey));
+                    }).orElse(null);
+            this.redisUtil.set(key, regionTemplate.getId(), timeout);
         } else {
-            regionTemplate = this.build(regionTemplate);
+            String regionTemplateKey = String.format(KEY, regionTemplateId);
+            RegionTemplate redisObj = (RegionTemplate) this.redisUtil.get(regionTemplateKey);
+            regionTemplate = this.build(redisObj);
         }
 
         log.debug("retrieveByTemplateIdAndRegionId: regionTemplate={}", regionTemplate);
@@ -192,7 +202,7 @@ public class RegionTemplateRepository {
      * @param rid
      * @throws RuntimeException
      */
-    public List<String> delRegionByTemplateIdAndRegionId(Template template, Long rid) {
+    public List<String> delete(Template template, Long rid) {
         log.debug("delRegionByTemplateIdAndRegionId: template ={},rid={}", template, rid);
         List<String> delKeys = new ArrayList<>();
         Optional<RegionTemplatePo> ret = regionTemplatePoMapper.findByTemplateIdAndRegionId(template.getId(), rid);

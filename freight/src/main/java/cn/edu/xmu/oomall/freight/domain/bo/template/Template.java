@@ -1,6 +1,7 @@
 package cn.edu.xmu.oomall.freight.domain.bo.template;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
@@ -14,6 +15,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -26,8 +28,9 @@ import java.util.Optional;
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
 @CopyFrom(TemplatePo.class)
+@CopyNotNullTo(TemplatePo.class)
 @Slf4j
-public class Template extends OOMallObject implements Serializable, Cloneable {
+public class Template implements Serializable, Cloneable {
     /**
      * 默认模板
      */
@@ -55,6 +58,38 @@ public class Template extends OOMallObject implements Serializable, Cloneable {
             put(WEIGHT, new Weight());
         }
     };
+
+    @Getter
+    @Setter
+    protected Long id;
+
+    /**
+     * 创建者
+     */
+    @Getter
+    @Setter
+    protected String creator;
+
+    /**
+     * 修改者
+     */
+    @Getter
+    @Setter
+    protected String modifier;
+
+    /**
+     * 创建时间
+     */
+    @Getter
+    @Setter
+    protected Instant gmtCreate;
+
+    /**
+     * 修改时间
+     */
+    @Getter
+    @Setter
+    protected Instant gmtModified;
 
     /**
      * 商铺id
@@ -112,103 +147,5 @@ public class Template extends OOMallObject implements Serializable, Cloneable {
         Template template = (Template) super.clone();
         template.setDefaultModel(COMMON);
         return template;
-    }
-
-    @ToString.Exclude
-    @JsonIgnore
-    @Setter
-    private RegionTemplateRepository regionTemplateRepository;
-
-    @ToString.Exclude
-    @JsonIgnore
-    @Setter
-    private RegionRepository regionRepository;
-
-    /**
-     * 根据运费模板id和地区id来查找地区模板信息
-     * 如果没有与rid对应的地区模板，则会继续查询rid最近的上级地区模板
-     * 用于计算运费
-     *
-     * @param regionId 地区id
-     * @return 地区运费模板
-     */
-    public RegionTemplate findRegionTemplate(Long regionId){
-        Optional<RegionTemplate> ret = this.regionTemplateRepository.retrieveByTemplateAndRegionId(this, regionId);
-        //若没有与rid对应的地区模板，继续查找最近的上级地区模板
-        if (ret.isEmpty()) {
-            List<Region> pRegions = this.regionRepository.retrieveParentRegionsById(regionId);
-            /*
-             * 由近到远查询地区模板,只要找到一个不为空的地区模板就结束查询
-             */
-            for (Region r : pRegions) {
-                ret = this.regionTemplateRepository.retrieveByTemplateAndRegionId(this, r.getId());
-                if (ret.isPresent()) {
-                    break;
-                }
-            }
-        }
-        if (ret.isPresent()) {
-            RegionTemplate bo = ret.get();
-            log.debug("findByTemplateIdAndRegionId: regionTemplate={}", bo);
-            return bo;
-        } else {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
-        }
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(Long creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getCreatorName() {
-        return creatorName;
-    }
-
-    public void setCreatorName(String creatorName) {
-        this.creatorName = creatorName;
-    }
-
-    public Long getModifierId() {
-        return modifierId;
-    }
-
-    public void setModifierId(Long modifierId) {
-        this.modifierId = modifierId;
-    }
-
-    public String getModifierName() {
-        return modifierName;
-    }
-
-    public void setModifierName(String modifierName) {
-        this.modifierName = modifierName;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
     }
 }

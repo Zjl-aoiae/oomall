@@ -6,7 +6,10 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
+import cn.edu.xmu.oomall.freight.application.vo.ProductItemVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
+import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
@@ -17,8 +20,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
+
+import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 
 @Service
@@ -66,15 +74,15 @@ public class RegionTemplateService {
 
     /**
      * 管理员删除地区模板
-     * @param shopId
-     * @param id  模板id
-     * @param rid 地区id
+     * @param shopId 商铺id
+     * @param rid  地区模板id
      */
-
-    public void deleteRegionTemplate(Long shopId,Long id,Long rid){
-        Template template = this.templateReuseService.findTemplateById(shopId,id);
-        log.debug("deleteRegionTemplate-template:{}",template);
-        regionTemplateRepository.delRegionByTemplateIdAndRegionId(template,rid);
+    public void deleteRegionTemplate(Long shopId,Long rid){
+        RegionTemplate regionTemplate = this.regionTemplateRepository.findById(rid)
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
+                        String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板",rid)));
+        log.debug("deleteRegionTemplate-regionTemplate:{}",regionTemplate);
+        this.regionTemplateRepository.delete(rid);
     }
 
     /**
@@ -114,6 +122,57 @@ public class RegionTemplateService {
         return IdNameTypeVo.builder().id(template1.getId()).name(template1.getName()).build();
     }
 
+    /**
+     * 计算一批商品的运费
+     *
+     * @param items
+     * @param templateId 模板id
+     * @param regionId   地区id
+     */
+    public FreightPriceVo cacuFreightPrice(List<ProductItem> items, Long templateId, Long regionId) {
+        RegionTemplate regionTemplate = this.findRegionTemplate(templateId, regionId);
+        log.debug("getFreight: regionTemplate={}", regionTemplate);
+
+        Collection<TemplateResult> ret = regionTemplate.calculate(items);
+
+        long fee = ret.stream().mapToLong(pack -> pack.getFee()).sum();
+        List<List<ProductItemVo>> packs = ret.stream().map(pack -> pack.getPack().stream().map(bo -> CloneFactory.copy(new ProductItemVo(), bo)).collect(Collectors.toList())).collect(Collectors.toList());
+        packs = packs.stream().map(pack -> pack.stream().sorted(Comparator.comparingLong(ProductItemVo::getOrderItemId)).collect(Collectors.toList())).collect(Collectors.toList());
+        return FreightPriceVo.builder().freightPrice(fee).pack(packs).build();
+    }
+
+    /**
+     * 根据运费模板id和地区id来查找地区模板信息
+     * 如果没有与rid对应的地区模板，则会继续查询rid最近的上级地区模板
+     * 用于计算运费
+     *
+     * @param regionId 地区id
+     * @return 地区运费模板
+     */
+    private RegionTemplate findRegionTemplate(Long templateId, Long regionId){
+        Template template = this.templateReuseService.findTemplateById(PLATFORM, templateId);
+        Optional<RegionTemplate> ret = this.regionTemplateRepository.retrieveByTemplateAndRegionId(template, regionId);
+        //若没有与rid对应的地区模板，继续查找最近的上级地区模板
+        if (ret.isEmpty()) {
+            List<Region> pRegions = this.regionRepository.retrieveParentRegionsById(regionId);
+            /*
+             * 由近到远查询地区模板,只要找到一个不为空的地区模板就结束查询
+             */
+            for (Region r : pRegions) {
+                ret = this.regionTemplateRepository.retrieveByTemplateAndRegionId(template, r.getId());
+                if (ret.isPresent()) {
+                    break;
+                }
+            }
+        }
+        if (ret.isPresent()) {
+            RegionTemplate bo = ret.get();
+            log.debug("findByTemplateIdAndRegionId: regionTemplate={}", bo);
+            return bo;
+        } else {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
+        }
+    }
     /**
      * 获得有效的RegionIds
      * @param regionIds

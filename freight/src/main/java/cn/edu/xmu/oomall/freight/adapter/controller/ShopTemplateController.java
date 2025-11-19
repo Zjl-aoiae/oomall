@@ -18,6 +18,7 @@ import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.application.RegionTemplateService;
 import cn.edu.xmu.oomall.freight.application.TemplateService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping(value = "/shops/{shopId}", produces = "application/json;charset=UTF-8")
 @RequiredArgsConstructor
+@Slf4j
 public class ShopTemplateController {
     private final TemplateService templateService;
     private final RegionTemplateService regionTemplateService;
@@ -184,10 +186,9 @@ public class ShopTemplateController {
     @DeleteMapping("/regiontemplates/{rid}")
     public ReturnObject deleteRegionTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id,
             @PathVariable("rid") Long rid
     ) {
-        regionTemplateService.deleteRegionTemplate(shopId, id, rid);
+        regionTemplateService.deleteRegionTemplate(shopId, rid);
         return new ReturnObject(ReturnNo.OK);
     }
 

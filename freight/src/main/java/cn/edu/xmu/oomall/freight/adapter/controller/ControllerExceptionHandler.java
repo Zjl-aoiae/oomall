@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.freight.adapter.controller;
 
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -18,11 +19,9 @@ import jakarta.servlet.http.HttpServletResponse;
  * 处理控制器错误
  * @author Ming Qiu
  **/
-@RestControllerAdvice(basePackages = {"cn.edu.xmu.oomall.shop.controller"})
+@Slf4j
+@RestControllerAdvice(basePackages = {"cn.edu.xmu.oomall.freight.controller"})
 public class ControllerExceptionHandler {
-
-    private final Logger logger = LoggerFactory.getLogger(ControllerExceptionHandler.class);
-
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     public Object methodArgumentNotValid(MethodArgumentNotValidException exception, HttpServletResponse response){
 
@@ -32,7 +31,7 @@ public class ControllerExceptionHandler {
             msg.append(error.getDefaultMessage());
             msg.append(";");
         }
-        logger.debug("methodArgumentNotValid: msg = {}", msg.toString());
+        log.debug("methodArgumentNotValid: msg = {}", msg.toString());
         response.setContentType("application/json;charset=UTF-8");
         ReturnObject retObj = new ReturnObject(ReturnNo.FIELD_NOTVALID, msg.toString());
         return new ResponseEntity(retObj, HttpStatus.BAD_REQUEST);

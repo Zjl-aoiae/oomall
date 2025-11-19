@@ -4,6 +4,7 @@ package cn.edu.xmu.oomall.freight.domain.bo.divide;
 
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,9 +14,8 @@ import java.util.Collection;
 /**
  * 分包策略
  */
+@Slf4j
 public abstract class DivideStrategy {
-
-    private static final Logger logger = LoggerFactory.getLogger(DivideStrategy.class);
 
     protected PackAlgorithm algorithm;
 
@@ -36,7 +36,7 @@ public abstract class DivideStrategy {
 
         Collection<Collection<ProductItem>> ret;
         Integer total = template.gotType().cacuTotal(productItems);
-        logger.debug("divide: total = {}", total);
+        log.debug("divide: total = {}", total);
         if (total <= template.getUpperLimit()) {
             //未超过上限
             ret = new ArrayList<>() {
@@ -54,7 +54,7 @@ public abstract class DivideStrategy {
             //多次使用算法分成多个包裹
             Integer previousSize = 0;
             while (singleItems.size() > 0 && singleItems.size() != previousSize) {
-                logger.debug("divide: previousSize = {}, singleItems = {}", previousSize, singleItems);
+                log.debug("divide: previousSize = {}, singleItems = {}", previousSize, singleItems);
                 previousSize = singleItems.size();
                 Collection<Item> pack = this.algorithm.pack(singleItems, packageSize);
                 if (pack.size() > 0) {
@@ -63,7 +63,7 @@ public abstract class DivideStrategy {
             }
             //再把相同的商品合并
             ret = Item.gotProductItems(productItems, packs);
-            logger.debug("divide: left singleItems = {}", singleItems);
+            log.debug("divide: left singleItems = {}", singleItems);
         }
         return ret;
     }
