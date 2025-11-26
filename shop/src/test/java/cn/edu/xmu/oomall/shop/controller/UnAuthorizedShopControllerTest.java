@@ -1,11 +1,9 @@
-package cn.edu.xmu.oomall.shop.controller;
+package cn.edu.xmu.oomall.freight.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.oomall.shop.ShopApplication;
 //import cn.edu.xmu.oomall.shop.ShopTestApplication;
-import cn.edu.xmu.oomall.shop.ShopTestApplication;
-import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +27,6 @@ import static org.hamcrest.CoreMatchers.is;
 @SpringBootTest(classes = ShopTestApplication.class)
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.REQUIRED)
-public class UnAuthorizedShopControllerTest {
     @Autowired
     private MockMvc mockMvc;
     @MockBean

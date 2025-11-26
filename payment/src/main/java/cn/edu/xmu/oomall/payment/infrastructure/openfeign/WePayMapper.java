@@ -1,7 +1,9 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.infrastructure.openfeign;
 
+import cn.edu.xmu.oomall.payment.infrastructure.mapper.openfeign.wepay.*;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.wepay.*;
+import cn.edu.xmu.oomall.payment.mapper.openfeign.wepay.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration debug="false">
 
-    <property name="LOG_HOME" value="logs"/>
-    <property name="PROJECT_NAME" value="freight"/>
+    <property name="LOG_HOME" value="logs" />
+    <property name="PROJECT_NAME" value="freight" />
 
     <!-- 控制台输出 -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
@@ -60,21 +60,20 @@
         </filter>
     </appender>
 
+
+
     <!-- 日志输出级别 -->
-    <logger name="cn.edu.xmu.oomall.freight" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.freight.controller" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.freight.service" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.freight.dao" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.freight.dao.bo" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.freight.mapper" level="INFO"/>
-    <logger name="cn.edu.xmu.javaee.core" level="DEBUG"/>
-    <logger name="cn.edu.xmu.javaee.core.aop" level="DEBUG"/>
-    <logger name="cn.edu.xmu.javaee.core.aop.ControllerAdvice" level="DEBUG"/>
-    <logger name="cn.edu.xmu.javaee.core.config.OpenFeignHeaderInterceptor" level="DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.freight" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.freight.controller" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.freight.service" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.freight.domain" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.freight.mapper" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.javaee.core" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.javaee.core.util.Common" level = "DEBUG"/>
     <!-- 控制SQL的参数输出 -->
-    <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE"/>
+    <logger name="org.hibernate.type.descriptor.sql.BasicBinder" level="TRACE" />
     <root level="INFO">
-        <appender-ref ref="STDOUT"/>
-        <appender-ref ref="FILE"/>
+        <appender-ref ref="STDOUT" />
+        <appender-ref ref="FILE" />
     </root>
 </configuration>

@@ -3,10 +3,12 @@ management:
     web:
       exposure:
         include: "*"
+  endpoint:
+    env:
+      show-values: always
 spring:
   profiles:
     active: dev
-
   cloud:
     nacos:
       discovery:
@@ -14,21 +16,15 @@ spring:
   data:
     redis:
       repositories:
-        #forbid redis to scan repositories
         enabled: false
       host: redis
       database: 0
       password: 123456
-
   datasource:
-    #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
-    #database url
     url: jdbc:mysql://mysql:3306/freight?serverTimezone=Asia/Shanghai
-    #database username and password
     username: demouser
-    password: 123456
-    #database connection pool
+    password: 20251010
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 3
@@ -53,7 +49,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-
 server:
   port: 8080
   tomcat:
@@ -67,5 +62,13 @@ oomall:
       max: 1000
       default: 10
   freight:
-    shop-logistics:
+    shop:
       timeout: 3600
+    region-template:
+      timeout: 3600
+      strategy: cn.edu.xmu.oomall.freight.repository.bo.divide.MaxDivideStrategy
+      algorithm: cn.edu.xmu.oomall.freight.repository.bo.divide.SimpleAlgorithm
+    del-template-topic:
+      # "1s 5s 10s 30s 1m 2m 3m 4m 5m 6m 7m 8m 9m 10m 20m 30m 1h 2h"
+      delay-level: 3
+      timeout: 10

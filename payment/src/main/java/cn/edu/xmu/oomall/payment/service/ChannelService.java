@@ -2,10 +2,10 @@ package cn.edu.xmu.oomall.payment.service;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.dao.ChannelDao;
-import cn.edu.xmu.oomall.payment.dao.AccountDao;
-import cn.edu.xmu.oomall.payment.dao.bo.Channel;
-import cn.edu.xmu.oomall.payment.dao.bo.Account;
+import cn.edu.xmu.oomall.payment.domain.ChannelDao;
+import cn.edu.xmu.oomall.payment.domain.AccountDao;
+import cn.edu.xmu.oomall.payment.domain.bo.Channel;
+import cn.edu.xmu.oomall.payment.domain.bo.Account;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;

@@ -2,8 +2,8 @@
 package cn.edu.xmu.oomall.payment.service;
 
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.dao.*;
-import cn.edu.xmu.oomall.payment.dao.bo.*;
+import cn.edu.xmu.oomall.payment.domain.*;
+import cn.edu.xmu.oomall.payment.domain.bo.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

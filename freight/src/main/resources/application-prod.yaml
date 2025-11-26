@@ -5,7 +5,7 @@ spring:
       username: demouser
       password: '123456'
       authentication-database: oomall
-# MongoDB 的副本集配置
+
 replicaset:
   mongodb:
     replica-set: rs0
