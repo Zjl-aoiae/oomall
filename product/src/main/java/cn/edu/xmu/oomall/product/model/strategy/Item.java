@@ -2,7 +2,7 @@
 package cn.edu.xmu.oomall.product.model.strategy;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.oomall.product.dao.bo.Product;
+import cn.edu.xmu.oomall.product.model.Product;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 

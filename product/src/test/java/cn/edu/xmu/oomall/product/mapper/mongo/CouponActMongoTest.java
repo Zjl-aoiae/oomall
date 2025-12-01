@@ -1,7 +1,8 @@
 package cn.edu.xmu.oomall.product.mapper.mongo;
 
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.mapper.po.CouponActPo;
+import cn.edu.xmu.oomall.product.infrastructure.mongo.CouponActPoMapper;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.po.CouponActPo;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

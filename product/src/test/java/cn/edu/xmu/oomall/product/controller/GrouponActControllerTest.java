@@ -3,7 +3,7 @@ package cn.edu.xmu.oomall.product.controller;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.dao.bo.GrouponAct;
+import cn.edu.xmu.oomall.product.model.GrouponAct;
 import cn.edu.xmu.oomall.product.model.Threshold;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

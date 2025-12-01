@@ -9,23 +9,20 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 
 import cn.edu.xmu.oomall.product.ProductTestApplication;
 
-import cn.edu.xmu.oomall.product.mapper.openfeign.SearchMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Template;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.SearchClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Template;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import org.springframework.test.web.servlet.result.HandlerResultMatchers;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,10 +46,10 @@ public class UnAuthorizedController2Test {
     private RedisUtil redisUtil;
 
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
 
     @MockBean
-    private SearchMapper searchMapper;
+    private SearchClient searchClient;
 
     JwtHelper jwtHelper = new JwtHelper();
 
@@ -92,7 +89,7 @@ public class UnAuthorizedController2Test {
        List<Long> searchResult = new ArrayList<>();
        searchResult.add(1550L);
        InternalReturnObject<List<Long>> ret = new InternalReturnObject<>(ReturnNo.OK.getErrNo(), ReturnNo.OK.getMessage(), searchResult);
-       Mockito.when(searchMapper.searchProductsByNameAndBarcodeAndShopId(Mockito.eq("欢乐家久宝桃罐头"), Mockito.anyString(), Mockito.anyLong(), Mockito.anyInt(), Mockito.anyInt())).thenReturn(ret);
+       Mockito.when(searchClient.searchProductsByNameAndBarcodeAndShopId(Mockito.eq("欢乐家久宝桃罐头"), Mockito.anyString(), Mockito.anyLong(), Mockito.anyInt(), Mockito.anyInt())).thenReturn(ret);
 
        this.mockMvc.perform(MockMvcRequestBuilders.get("/products")
                         .header("authorization", adminToken)
@@ -158,8 +155,8 @@ public class UnAuthorizedController2Test {
         template.setId(19L);
         template.setName("运费模板啦啦啦");
         retTeplate.setData(template);
-        Mockito.when(shopMapper.getShopById(Mockito.any())).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(Mockito.any(),Mockito.any())).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(Mockito.any())).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(Mockito.any(),Mockito.any())).thenReturn(retTeplate);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(PRODUCTS, 1551)
                         .header("authorization", adminToken)
@@ -224,8 +221,8 @@ public class UnAuthorizedController2Test {
         template.setId(1L);
         template.setName("运费模板啦啦啦");
         retTeplate.setData(template);
-        Mockito.when(shopMapper.getShopById(Mockito.any())).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(Mockito.any(),Mockito.any())).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(Mockito.any())).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(Mockito.any(),Mockito.any())).thenReturn(retTeplate);
         this.mockMvc.perform(MockMvcRequestBuilders.get("/onsales/{id}",2)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))

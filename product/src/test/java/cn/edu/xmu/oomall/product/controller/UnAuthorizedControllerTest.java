@@ -5,15 +5,13 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.dao.activity.CouponActDao;
-import cn.edu.xmu.oomall.product.dao.bo.Activity;
-import cn.edu.xmu.oomall.product.dao.bo.CouponAct;
-import cn.edu.xmu.oomall.product.mapper.jpa.ActivityPoMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Template;
-import cn.edu.xmu.oomall.product.mapper.po.ActivityPo;
-import net.bytebuddy.dynamic.DynamicType;
+import cn.edu.xmu.oomall.product.repository.activity.CouponActRepository;
+import cn.edu.xmu.oomall.product.model.CouponAct;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.ActivityPoMapper;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Template;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.po.ActivityPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -28,9 +26,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -59,7 +55,7 @@ public class UnAuthorizedControllerTest {
     private static final String PRODUCTS="/products/{id}";
     private static final String ONSALES_PRODUCTS="/onsales/{id}";
     @Autowired
-    private CouponActDao couponActDao;
+    private CouponActRepository couponActRepository;
 
 
     @BeforeAll
@@ -110,7 +106,7 @@ public class UnAuthorizedControllerTest {
                 //.andDo(MockMvcResultHandlers.print());
     }
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
     @Test
     public void testFindProductById() throws Exception{
         Mockito.when(redisUtil.bfExist(Mockito.anyString(), (Long) Mockito.any())).thenReturn(false);
@@ -129,8 +125,8 @@ public class UnAuthorizedControllerTest {
         template.setId(19L);
         template.setName("运费模板啦啦啦");
         retTeplate.setData(template);
-        Mockito.when(shopMapper.getShopById(3L)).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(3L,19L)).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(3L)).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(3L,19L)).thenReturn(retTeplate);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(PRODUCTS, 1551)
                         .header("authorization", adminToken)
@@ -162,8 +158,8 @@ public class UnAuthorizedControllerTest {
         template.setId(19L);
         template.setName("运费模板啦啦啦");
         retTeplate.setData(template);
-        Mockito.when(shopMapper.getShopById(3L)).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(3L,19L)).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(3L)).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(3L,19L)).thenReturn(retTeplate);
         ArrayList<Long> list = new ArrayList<>();
         list.add(98L);
         Mockito.when(redisUtil.get("ACTIVITYLIST2")).thenReturn(list);
@@ -199,8 +195,8 @@ public class UnAuthorizedControllerTest {
         template.setName("运费模板啦啦啦");
         retTeplate.setData(template);
         Optional<ActivityPo> activityPo=Optional.empty();
-        Mockito.when(shopMapper.getShopById(3L)).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(3L,19L)).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(3L)).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(3L,19L)).thenReturn(retTeplate);
         doReturn(activityPo).when(activityPoMapper).findById(98L);
         ArrayList<Long> list = new ArrayList<>();
         list.add(98L);
@@ -244,8 +240,8 @@ public class UnAuthorizedControllerTest {
         activity.setShopId(3L);
         activity.setObjectId("6573028729d39517cce1e03b");
         activity.setActClass("couponActDao");
-        Mockito.when(shopMapper.getShopById(3L)).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(3L,19L)).thenReturn(retTeplate);
+        Mockito.when(shopClient.getShopById(3L)).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(3L,19L)).thenReturn(retTeplate);
         Mockito.when(redisUtil.get("ACTIVITYLIST2")).thenReturn(list);
         Mockito.when(redisUtil.get("A98")).thenReturn(activity);
         this.mockMvc.perform(MockMvcRequestBuilders.get(PRODUCTS, 1551)
