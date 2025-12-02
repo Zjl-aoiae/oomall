@@ -25,6 +25,6 @@ public class SpecOnSaleExecutor implements OnSaleExecutor {
     @Override
     public OnSale execute() {
         log.debug("execute: onsaleId = {}", this.onsaleId);
-        return this.onsaleRepository.findById(PLATFORM, this.onsaleId);
+        return this.onsaleRepository.findById(this.onsaleId).orElse(null);
     }
 }

@@ -293,8 +293,7 @@ public class ProductService {
         }
         Product product = null;
         try {
-            OnSale onsale = this.onSaleRepository.findById(PLATFORM, onsaleId);
-            product = this.productReuseService.findByOnsale(onsale);
+            product = this.productReuseService.findByOnsale(onsaleId);
         } catch (BusinessException e) {
             if (ReturnNo.RESOURCE_ID_NOTEXIST == e.getErrno()) {
                 redisUtil.bfAdd(key, onsaleId);

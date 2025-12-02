@@ -118,22 +118,13 @@ public class OnSaleRepository {
      * @param productId 商品id
      * @return 规格对象
      */
-    public OnSale findLatestValidOnsaleByProductId(Long productId) throws RuntimeException{
+    public Optional<OnSale> findLatestValidOnsaleByProductId(Long productId) throws RuntimeException{
         log.debug("findLatestValidOnsale: id ={}",productId);
         String key = String.format(VALID_KEY, productId);
 
         Integer onsaleId = (Integer) redisUtil.get(key);
-        if (onsaleId != null && !onsaleId.equals(OnSale.NOTEXIST.intValue())) {
-            try {
-                OnSale bo = this.findById(PLATFORM, Long.valueOf(onsaleId));
-                build(bo);
-                return bo;
-            } catch (BusinessException e) {
-                if (ReturnNo.RESOURCE_ID_NOTEXIST != e.getErrno()) {
-                    throw e;
-                }
-            }
-            return OnSale.builder().id(OnSale.NOTEXIST).build();
+        if (Objects.nonNull(onsaleId)) {
+            return this.findById(Long.valueOf(onsaleId));
         }
 
         Pageable pageable = PageRequest.of(0, MAX_RETURN, Sort.by("beginTime").ascending());
@@ -141,12 +132,12 @@ public class OnSaleRepository {
         List<OnsalePo> retObj = this.onsalePoMapper.findByProductIdEqualsAndEndTimeAfter(productId, now, pageable);
         if (retObj.isEmpty()){
             redisUtil.set(key, OnSale.NOTEXIST, timeout);
-            return OnSale.builder().id(OnSale.NOTEXIST).build();
+            return Optional.empty();
         }else{
             OnsalePo po = retObj.stream().limit(1).collect(Collectors.toList()).get(0);
             OnSale bo =  this.build(po, Optional.ofNullable(null));
             redisUtil.set(key, bo.getId(), getNewTimeout(bo.getEndTime()) );
-            return bo;
+            return Optional.of(bo);
         }
     }
 
@@ -155,35 +146,24 @@ public class OnSaleRepository {
      * @author Ming Qiu
      * <p>
      * date: 2022-12-04 8:34
-     * @param shopId 店铺id
      * @param id onsale id
      * @return
      * @throws RuntimeException
      */
-    public OnSale findById(Long shopId, Long id) throws RuntimeException {
+    public Optional<OnSale> findById(Long id){
         log.debug("findById: id ={}", id);
 
         String key = String.format(KEY, id);
         OnSale bo = (OnSale) redisUtil.get(key);
         if (bo != null) {
-            if (!Objects.equals(shopId, bo.getShopId()) && !PLATFORM.equals(shopId)){
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
-                        String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "销售", id, shopId));
-            }
             build(bo);
-            return bo;
+            return Optional.of(bo);
         }
 
-        Optional<OnsalePo> retObj = this.onsalePoMapper.findById(id);
-        if (retObj.isEmpty() ){
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "销售", id));
-        }else{
-            OnsalePo po = retObj.get();
-            if (!shopId.equals(po.getShopId()) && !PLATFORM.equals(shopId)){
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "销售",id, shopId));
-            }
-            return this.build(po, Optional.of(key));
-        }
+        Optional<OnSale> retObj = this.onsalePoMapper.findById(id)
+                .map(po -> this.build(po, Optional.ofNullable(key)));
+        return retObj;
+
     }
     /*
      * 保存Onsale到数据库中去

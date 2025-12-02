@@ -24,6 +24,6 @@ public class ValidOnSaleExecutor implements OnSaleExecutor {
     @Override
     public OnSale execute() {
         log.debug("execute: productId = {}", this.productId);
-        return this.onsaleRepository.findLatestValidOnsaleByProductId(this.productId);
+        return this.onsaleRepository.findLatestValidOnsaleByProductId(this.productId).orElse(null);
     }
 }

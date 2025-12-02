@@ -34,6 +34,7 @@ public class OnsaleService {
     private final ProductRepository productRepository;
     private final RedisUtil redisUtil;
     private final ProductReuseService productReuseService;
+    private final OnsaleReuseService onsaleReuseService;
 
     /**
      * 根据id获得onsale对象
@@ -42,7 +43,7 @@ public class OnsaleService {
      * @return onsale对象
      */
     public OnSale findById(Long shopId, Long id){
-        return this.onsaleRepository.findById(shopId, id);
+        return this.onsaleReuseService.findById(shopId, id);
     }
 
     /**
@@ -86,7 +87,7 @@ public class OnsaleService {
      * @return
      */
     public void cancel(Long shopId, Long id, UserToken user) {
-        OnSale onsale = this.onsaleRepository.findById(shopId, id);
+        OnSale onsale = this.onsaleReuseService.findById(shopId, id);
         String key = onsale.cancel(LocalDateTime.now(), user);
         redisUtil.del(key);
     }
@@ -98,7 +99,7 @@ public class OnsaleService {
      * @task 2023-dgn2-007
      */
     public void tryToDel(Long shopId, Long id, UserToken user) {
-        OnSale onsale = this.onsaleRepository.findById(shopId, id);
+        OnSale onsale = this.onsaleReuseService.findById(shopId, id);
         onsaleRepository.tryToDel(onsale,user);
     }
 
@@ -121,7 +122,7 @@ public class OnsaleService {
      * @param quantity
      */
     public void incrQuantity(Long onsaleId ,int quantity){
-        OnSale onsale = this.onsaleRepository.findById(PLATFORM, onsaleId);
+        OnSale onsale = this.onsaleReuseService.findById(PLATFORM, onsaleId);
         Integer newQuantity = onsale.getQuantity() + quantity;
         if (newQuantity < 0){
             log.error("incrQuantity: onsale id = {} is oversold", onsaleId);
@@ -142,7 +143,7 @@ public class OnsaleService {
     public List<Product> getCouponActProduct(Long id, Integer page, Integer pageSize) {
         List<OnSale> onsaleList = this.onsaleRepository.retrieveByActId(id, page, pageSize);
         List<Product> productList = onsaleList.stream()
-                .map(onsale -> this.productReuseService.findByOnsale(onsale)).collect(Collectors.toList());
+                .map(onsale -> this.productReuseService.findByOnsale(onsale.getId())).collect(Collectors.toList());
         return productList;
     }
 

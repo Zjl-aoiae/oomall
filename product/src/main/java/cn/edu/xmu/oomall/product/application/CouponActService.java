@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.product.application;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.OrderInfoDto;
@@ -37,6 +38,7 @@ public class CouponActService {
     private final OnSaleRepository onsaleRepository;
     private final RedisUtil redisUtil;
     private final ProductReuseService productReuseService;
+    private final OnsaleReuseService onsaleReuseService;
 
     /**
      * 新建己方优惠活动
@@ -115,8 +117,7 @@ public class CouponActService {
     public List<Item> cacuCoupon(Long id, List<OrderInfoDto> orderInfoDtoList){
         Activity activity=this.activityRepository.findById(id, PLATFORM, CouponAct.ACTCLASS);
         List<Item> itemList= orderInfoDtoList.stream().map(obj ->{
-                OnSale onSale = this.onsaleRepository.findById(PLATFORM, obj.getOnsaleId());
-                Product product=this.productReuseService.findByOnsale(onSale);
+                Product product=this.productReuseService.findByOnsale(obj.getOnsaleId());
                 Item item= CloneFactory.copy(new Item(), product);
                 item.setQuantity(obj.getQuantity());
                 item.setOnsaleId(obj.getOnsaleId());
@@ -151,7 +152,7 @@ public class CouponActService {
      */
     public List<Product> retrieveProduct(Long id){
         CouponAct act = this.activityRepository.findById(id, PLATFORM, CouponAct.ACTCLASS);
-        List<Product> productList = act.getOnsaleList().stream().map(onsale -> this.productReuseService.findByOnsale(onsale)).collect(Collectors.toList());
+        List<Product> productList = act.getOnsaleList().stream().map(onsale -> this.productReuseService.findByOnsale(onsale.getId())).collect(Collectors.toList());
         return productList;
     }
 
@@ -179,7 +180,7 @@ public class CouponActService {
      */
     public void addCouponActToOnsale(Long shopId, Long actId, Long onsaleId, UserToken creator) {
         CouponAct act = this.activityRepository.findById(actId, shopId, CouponAct.ACTCLASS);
-        OnSale onsale = this.onsaleRepository.findById(shopId, onsaleId);
+        OnSale onsale = this.onsaleReuseService.findById(shopId, onsaleId);
         this.activityRepository.insertActivityOnsale(actId, onsaleId, creator);
     }
 
@@ -190,7 +191,7 @@ public class CouponActService {
      */
     public void delCouponActFromOnsale(Long shopId, Long actId, Long onsaleId, UserToken deleter) {
         CouponAct act = this.activityRepository.findById(actId, shopId, CouponAct.ACTCLASS);
-        OnSale onsale = this.onsaleRepository.findById(shopId, onsaleId);
+        OnSale onsale = this.onsaleReuseService.findById(shopId, onsaleId);
         this.activityRepository.deleteActivityOnsale(actId, onsaleId, deleter);
     }
 }
