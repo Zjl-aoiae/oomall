@@ -284,7 +284,7 @@ public class ProductService {
      * @param onsaleId onsaleid
      * @return 商品对象
      */
-    public Product findByOnsaleId(Long onsaleId) throws BusinessException {
+    public ProductVo findByOnsaleId(Long onsaleId) throws BusinessException {
         log.debug("findByOnsaleId: onsaleId = {}", onsaleId);
         String key = BloomFilter.PRETECT_FILTERS.get("OnsaleId");
 
@@ -300,7 +300,7 @@ public class ProductService {
             }
             throw e;
         }
-        return product;
+        return new ProductVo(product);
     }
 
     /**

@@ -88,10 +88,9 @@ public class UnAuthorizedController {
     @GetMapping("/onsales/{id}")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findOnsaleById(@PathVariable("id") Long id){
-        Product product = this.productService.findByOnsaleId(id);
-        ProductVo vo = new ProductVo(product);
-        log.debug("findOnsaleById: vo = {}", vo);
-        return new ReturnObject(vo);
+        ProductVo product = this.productService.findByOnsaleId(id);
+        log.debug("findOnsaleById: product = {}", product);
+        return new ReturnObject(product);
     }
 
     /**
