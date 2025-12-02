@@ -18,6 +18,7 @@ import cn.edu.xmu.oomall.product.repository.openfeign.TemplateRepository;
 import cn.edu.xmu.oomall.product.infrastructure.mapper.ProductPoMapper;
 import cn.edu.xmu.oomall.product.infrastructure.openfeign.SearchClient;
 import cn.edu.xmu.oomall.product.infrastructure.mapper.po.ProductPo;
+import jakarta.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
@@ -69,21 +70,17 @@ public class ProductRepository {
      * @param id product Id
      * @return product对象
      */
-    public Product findValidById(Long shopId, Long id) throws RuntimeException {
+    public Optional<Product> findValidById(Long id) throws RuntimeException {
         log.debug("findValidById: id = {}", id);
         String key = String.format(KEY, id);
         ValidOnSaleProductFactory factory = new ValidOnSaleProductFactory(id);
-        Product bo;
         if (this.redisUtil.hasKey(key)) {
-            bo = (Product) this.redisUtil.get(key);
-            if (!Objects.equals(shopId, bo.getShopId()) && !PLATFORM.equals(shopId)){
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "产品", id, shopId));
-            }
-            bo = factory.build(bo);
+            Product bo = (Product) this.redisUtil.get(key);
+            return Optional.of(factory.build(bo));
+
         }else {
-            bo = this.findBo(shopId, id, factory);
+            return this.findBo(id, factory);
         }
-        return bo;
     }
 
     /**
@@ -93,36 +90,30 @@ public class ProductRepository {
      * @param  onsale
      * @return product对象
      */
-    public Product findByOnsale(OnSale onsale) throws RuntimeException {
+    public Optional<Product> findByOnsale(OnSale onsale) throws RuntimeException {
         log.debug("findOnsaleById: id = {}", onsale.getId());
         if (null == onsale.getId()){
             throw new IllegalArgumentException("ProductDao.findProductByOnsaleId: onsaleId can not be null");
         }
         SpecOnSaleProductFactory factory = new SpecOnSaleProductFactory(onsale.getId());
-        return this.findBo(PLATFORM, onsale.getProductId(), factory);
+        return this.findBo(onsale.getProductId(), factory);
     }
 
     /**
      * 用id查找Product对象（不关联onsale对象）
      * 不缓存
-     * @param shopId 商铺id
      * @param id 产品id
      *
      * @return product对象
      */
-    public Product findNoOnsaleById(Long shopId, Long id) throws RuntimeException {
-        log.debug("findNoOnsaleById: id = {}", id);
-        if (Objects.isNull(id) && Objects.isNull(shopId)) {
-            throw new IllegalArgumentException("ProductDao.findNoOnsaleById: product id can not be null");
-        }
+    public Optional<Product> findNoOnsaleById(@NotNull Long id) throws RuntimeException {
         NoOnSaleProductFactory factory = new NoOnSaleProductFactory();
-        return this.findBo(shopId, id, factory);
+        return this.findBo(id, factory);
     }
 
     /**
      * 按照不同的build方法获得bo对象
      *
-     * @param shopId 商铺id
      * @param productId 产品id
      * @param factory 不同的getBo函数接口
      * @return Product 对象
@@ -130,19 +121,9 @@ public class ProductRepository {
      * <p>
      * date: 2022-12-11 7:05
      */
-    private Product findBo(Long shopId, Long productId, ProductFactory factory) {
-        Optional<ProductPo> ret = this.productPoMapper.findById(productId);
-        if (ret.isPresent()) {
-            log.debug("findBo: ret = {}",ret);
-            ProductPo po = ret.get();
-            if (!Objects.equals(shopId, po.getShopId()) && !PLATFORM.equals(shopId)){
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "产品", productId, shopId));
-            }
-            String key = String.format(KEY, productId);
-            return factory.build(po, Optional.of(key));
-        } else {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "产品", productId));
-        }
+    private Optional<Product> findBo(Long productId, ProductFactory factory) {
+        String key = String.format(KEY, productId);
+        return this.productPoMapper.findById(productId).map(po -> factory.build(po, Optional.of(key)));
     }
 
 
@@ -445,9 +426,11 @@ public class ProductRepository {
     public List<Product> retrieveProductByCategory(Long id, Integer page, Integer pageSize){
         Pageable pageable = PageRequest.of(page - 1, pageSize);
         List<ProductPo> pos = productPoMapper.findByCategoryIdEquals(id,pageable);
-        return pos.stream().map(productPo -> this.findValidById(productPo.getShopId(),productPo.getId())).filter(obj -> null != obj && obj.getStatus() == Product.OFFSHELF ).collect(Collectors.toList());
-
-
+        return pos.stream().map(productPo ->
+                this.findValidById(productPo.getId())
+                        .filter(obj ->obj.getStatus() == Product.OFFSHELF ).orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
 
     /**

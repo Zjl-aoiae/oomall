@@ -33,6 +33,7 @@ public class OnsaleService {
     private final OnSaleRepository onsaleRepository;
     private final ProductRepository productRepository;
     private final RedisUtil redisUtil;
+    private final ProductReuseService productReuseService;
 
     /**
      * 根据id获得onsale对象
@@ -54,7 +55,7 @@ public class OnsaleService {
      */
     public OnSale insert(Long shopId, Long productId, OnSale onsale, UserToken user) {
 
-        Product product=this.productRepository.findNoOnsaleById(shopId, productId);
+        Product product=this.productReuseService.findNoOnsaleById(shopId, productId);
         onsale.setProductId(productId);
         onsale.setShopId(shopId);
         log.debug("insert: onsale = {}", onsale);
@@ -72,7 +73,7 @@ public class OnsaleService {
      */
     public List<OnSale> retrieveByProductId(Long shopId, Long productId, Integer page, Integer pageSize) {
         log.debug("retrieveOnSale: shopId = {}, productId = {}", shopId, productId);
-        Product product = this.productRepository.findNoOnsaleById(shopId, productId);
+        Product product = this.productReuseService.findNoOnsaleById(shopId, productId);
         List<OnSale> onsales = this.onsaleRepository.retrieveByProductId(productId, page, pageSize);
         return onsales;
     }
@@ -129,7 +130,7 @@ public class OnsaleService {
         // 如果productId和起止时间都为空，save时hasConflictOnsale方法会报错
         OnSale newOnsale = OnSale.builder().id(onsaleId).quantity(newQuantity).productId(onsale.getProductId()).build();
         UserToken platformUser = UserToken.builder().id(1L).departId(PLATFORM).userLevel(1).name("admin").build();
-        Product product = this.productRepository.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
+        Product product = this.productReuseService.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
         String key = product.updateOnsale(newOnsale, platformUser);
         this.redisUtil.del(key);
     }
@@ -141,7 +142,7 @@ public class OnsaleService {
     public List<Product> getCouponActProduct(Long id, Integer page, Integer pageSize) {
         List<OnSale> onsaleList = this.onsaleRepository.retrieveByActId(id, page, pageSize);
         List<Product> productList = onsaleList.stream()
-                .map(onsale -> this.productRepository.findByOnsale(onsale)).collect(Collectors.toList());
+                .map(onsale -> this.productReuseService.findByOnsale(onsale)).collect(Collectors.toList());
         return productList;
     }
 

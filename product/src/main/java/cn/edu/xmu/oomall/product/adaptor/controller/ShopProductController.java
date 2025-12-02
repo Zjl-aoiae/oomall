@@ -13,11 +13,10 @@ import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.OnSaleDto;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.ProductDto;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.RelateProductDto;
-import cn.edu.xmu.oomall.product.application.vo.FullProductVo;
 import cn.edu.xmu.oomall.product.application.vo.OnsaleVo;
+import cn.edu.xmu.oomall.product.application.vo.ProductVo;
 import cn.edu.xmu.oomall.product.application.vo.SimpleOnsaleVo;
-import cn.edu.xmu.oomall.product.controller.vo.*;
-import cn.edu.xmu.oomall.product.controller.dto.*;
+
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.oomall.product.model.OnSale;
 import cn.edu.xmu.oomall.product.model.Product;
@@ -139,8 +138,8 @@ public class ShopProductController {
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject getProductId(@PathVariable Long shopId, @PathVariable Long id){
-        Product product = this.productService.findProductById(shopId, id);
-        return new ReturnObject(new FullProductVo(product));
+        ProductVo product = this.productService.findProductById(shopId, id);
+        return new ReturnObject(product);
     }
 
     /**

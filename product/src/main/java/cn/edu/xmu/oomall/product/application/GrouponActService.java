@@ -32,6 +32,7 @@ public class GrouponActService {
     private final ProductRepository productRepository;
     private final OnSaleRepository onsaleRepository;
     private final ActivityRepository activityRepository;
+    private final ProductReuseService productReuseService;
 
     /**
      * 查询团购活动(上线状态)
@@ -82,7 +83,7 @@ public class GrouponActService {
      */
 
     public GrouponAct createGrouponAct(GrouponAct act, OnSale onsale, UserToken user) {
-        Product product=this.productRepository.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
+        Product product=this.productReuseService.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
         log.debug("createGrouponAct: product ={}", product);
         OnSale newOnsale = product.createOnsale(onsale, user);
         GrouponAct newAct = this.activityRepository.insert(act, user);
@@ -101,7 +102,7 @@ public class GrouponActService {
      */
     public GrouponAct addToGrouponAct(Long actId, OnSale onsale, UserToken user) {
         GrouponAct act = this.activityRepository.findById(actId, onsale.getShopId(), GrouponAct.ACTCLASS);
-        Product product=this.productRepository.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
+        Product product=this.productReuseService.findNoOnsaleById(onsale.getShopId(), onsale.getProductId());
         OnSale newOnsale = act.addOnsaleOnAct(product,onsale, user);    // 向一个活动插入一个新的销售
         this.activityRepository.insertActivityOnsale(actId, newOnsale.getId(), user);
         return act;
@@ -124,7 +125,7 @@ public class GrouponActService {
             for (OnSale obj : onsales) {
                 //修改所有对象的beginTime和EndTime
                 obj.setId(obj.getId());
-                Product product=this.productRepository.findNoOnsaleById(obj.getShopId(), obj.getProductId());
+                Product product=this.productReuseService.findNoOnsaleById(obj.getShopId(), obj.getProductId());
                 product.updateOnsale(obj,user);
             }
         }
@@ -182,7 +183,10 @@ public class GrouponActService {
      */
     public List<Product> retrieveProduct(Long id){
         GrouponAct act = this.activityRepository.findById(id, PLATFORM, GrouponAct.ACTCLASS);
-        List<Product> productList = act.getOnsaleList().stream().map(onsale -> this.productRepository.findByOnsale(onsale)).collect(Collectors.toList());
+        List<Product> productList = act.getOnsaleList().stream()
+                .map(onsale -> this.productRepository.findByOnsale(onsale).orElse(null))
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
         return productList;
     }
 

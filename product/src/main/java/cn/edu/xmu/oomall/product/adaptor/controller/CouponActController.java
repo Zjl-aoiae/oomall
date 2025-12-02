@@ -8,7 +8,6 @@ import cn.edu.xmu.oomall.product.application.vo.CouponActVo;
 import cn.edu.xmu.oomall.product.application.vo.DiscountVo;
 import cn.edu.xmu.oomall.product.application.vo.SimpleCouponActVo;
 import cn.edu.xmu.oomall.product.application.vo.SimpleProductVo;
-import cn.edu.xmu.oomall.product.controller.vo.*;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.OrderInfoDto;
 import cn.edu.xmu.oomall.product.model.CouponAct;
 import cn.edu.xmu.oomall.product.model.Product;

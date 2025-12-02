@@ -37,11 +37,12 @@ public class ProductDraftService {
 
     private final CategoryRepository categoryRepository;
 
-    private final ProductRepository productRepository;
+    private final ProductReuseService productReuseService;
 
     private final RedisUtil redisUtil;
 
     private final SearchClient searchClient;
+
 
 
     /**
@@ -158,7 +159,7 @@ public class ProductDraftService {
     public ProductDraft updateProduct(Long shopId, Long id, UserToken user, ProductDraft draft) {
         log.debug("updateProduct: productId = {}, draft = {}", id, draft);
         //查询Product,防止修改其他商铺的商品或商品不存在
-        this.productRepository.findNoOnsaleById(shopId, id);
+        this.productReuseService.findNoOnsaleById(shopId, id);
         draft.setProductId(id);
         return this.createDraft(shopId, draft, user);
     }

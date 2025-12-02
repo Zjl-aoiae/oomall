@@ -36,6 +36,7 @@ public class CouponActService {
     private final ProductRepository productRepository;
     private final OnSaleRepository onsaleRepository;
     private final RedisUtil redisUtil;
+    private final ProductReuseService productReuseService;
 
     /**
      * 新建己方优惠活动
@@ -115,7 +116,7 @@ public class CouponActService {
         Activity activity=this.activityRepository.findById(id, PLATFORM, CouponAct.ACTCLASS);
         List<Item> itemList= orderInfoDtoList.stream().map(obj ->{
                 OnSale onSale = this.onsaleRepository.findById(PLATFORM, obj.getOnsaleId());
-                Product product=this.productRepository.findByOnsale(onSale);
+                Product product=this.productReuseService.findByOnsale(onSale);
                 Item item= CloneFactory.copy(new Item(), product);
                 item.setQuantity(obj.getQuantity());
                 item.setOnsaleId(obj.getOnsaleId());
@@ -150,7 +151,7 @@ public class CouponActService {
      */
     public List<Product> retrieveProduct(Long id){
         CouponAct act = this.activityRepository.findById(id, PLATFORM, CouponAct.ACTCLASS);
-        List<Product> productList = act.getOnsaleList().stream().map(onsale -> this.productRepository.findByOnsale(onsale)).collect(Collectors.toList());
+        List<Product> productList = act.getOnsaleList().stream().map(onsale -> this.productReuseService.findByOnsale(onsale)).collect(Collectors.toList());
         return productList;
     }
 

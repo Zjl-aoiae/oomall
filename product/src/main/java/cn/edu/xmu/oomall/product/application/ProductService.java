@@ -7,6 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.oomall.product.application.vo.ProductVo;
 import cn.edu.xmu.oomall.product.model.OnSale;
 import cn.edu.xmu.oomall.product.model.Product;
 import cn.edu.xmu.oomall.product.repository.ProductRepository;
@@ -38,6 +39,7 @@ public class ProductService {
     private final RedisUtil redisUtil;
     private final SnowFlakeIdWorker snowFlakeIdWorker;
     private final OnSaleRepository onSaleRepository;
+    private final ProductReuseService productReuseService;
 
     /**
      * 根据id获得product对象
@@ -47,7 +49,7 @@ public class ProductService {
      * @return prodcuct对象
      * @throws BusinessException
      */
-    public Product findProductById(Long shopId, Long id) throws BusinessException {
+    public ProductVo findProductById(Long shopId, Long id) throws BusinessException {
         log.debug("findProductById: id = {}", id);
         String key = BloomFilter.PRETECT_FILTERS.get("ProductId");
         if (redisUtil.bfExist(key, id)) {
@@ -55,7 +57,7 @@ public class ProductService {
         }
         Product bo = null;
         try {
-            bo = this.productRepository.findValidById(shopId, id);
+            bo = this.productReuseService.findValidById(shopId, id);
         } catch (BusinessException e) {
             if (ReturnNo.RESOURCE_ID_NOTEXIST == e.getErrno()) {
                 redisUtil.bfAdd(key, id);
@@ -63,7 +65,7 @@ public class ProductService {
             throw e;
         }
 
-        return bo;
+        return new ProductVo(bo);
     }
 
     /**
@@ -113,7 +115,7 @@ public class ProductService {
     public void updateProduct(Long shopId, Long id, UserToken user, Product product) {
         log.debug("updateProduct: productId = {}, product = {}", id, product);
         //查询Product,防止修改其他商铺的商品或商品不存在
-        this.productRepository.findNoOnsaleById(shopId, id);
+        this.productReuseService.findNoOnsaleById(shopId, id);
         product.setId(id);
         String key = this.productRepository.save(product, user);
         redisUtil.del(key);
@@ -130,11 +132,7 @@ public class ProductService {
      */
     public Template getProductTemplate(Long shopId, Long id) {
         log.debug("getProductTemplate: productId = {}", id);
-        Product productById = this.productRepository.findValidById(shopId, id);
-
-        if (!Objects.equals(productById.getShopId(), shopId) && shopId != PLATFORM) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商品", id, shopId));
-        }
+        Product productById = this.productReuseService.findValidById(shopId, id);
         return productById.getTemplate();
     }
 
@@ -181,7 +179,7 @@ public class ProductService {
      * @return
      */
     public void allowProduct(Long productId, UserToken user) {
-        Product product = this.productRepository.findNoOnsaleById(PLATFORM, productId);
+        Product product = this.productReuseService.findNoOnsaleById(PLATFORM, productId);
         product.allow();
         String key = this.productRepository.save(product, user);
         redisUtil.del(key);
@@ -195,7 +193,7 @@ public class ProductService {
      * @return
      */
     public void prohibitProduct(Long productId, UserToken user) {
-        Product product = this.productRepository.findNoOnsaleById(PLATFORM, productId);
+        Product product = this.productReuseService.findNoOnsaleById(PLATFORM, productId);
         product.ban();
         String key = this.productRepository.save(product, user);
         redisUtil.del(key);
@@ -211,8 +209,8 @@ public class ProductService {
      * @return
      */
     public void relateProductId(Long shopId, Long id, Long productId, UserToken user) {
-        Product product1 = this.productRepository.findNoOnsaleById(shopId, id);
-        Product product2 = this.productRepository.findNoOnsaleById(shopId,productId);
+        Product product1 = this.productReuseService.findNoOnsaleById(shopId, id);
+        Product product2 = this.productReuseService.findNoOnsaleById(shopId,productId);
 
         Long goodsId1 = null;
         Long goodsId2 = null;
@@ -254,7 +252,7 @@ public class ProductService {
      * @return
      */
     public void delRelateProduct(Long shopId, Long id, UserToken user) {
-        this.productRepository.findNoOnsaleById(shopId, id);
+        this.productReuseService.findNoOnsaleById(shopId, id);
 
         Product product2 = new Product();
         product2.setId(id);
@@ -296,7 +294,7 @@ public class ProductService {
         Product product = null;
         try {
             OnSale onsale = this.onSaleRepository.findById(PLATFORM, onsaleId);
-            product = this.productRepository.findByOnsale(onsale);
+            product = this.productReuseService.findByOnsale(onsale);
         } catch (BusinessException e) {
             if (ReturnNo.RESOURCE_ID_NOTEXIST == e.getErrno()) {
                 redisUtil.bfAdd(key, onsaleId);

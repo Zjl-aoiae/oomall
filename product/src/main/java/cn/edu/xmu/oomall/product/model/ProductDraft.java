@@ -126,7 +126,7 @@ public class ProductDraft extends OOMallObject implements Serializable {
         }
 
         if (this.product == null && this.productRepository != null) {
-            this.product = this.productRepository.findNoOnsaleById(this.shopId, this.productId);
+            this.product = this.productRepository.findNoOnsaleById(this.productId).orElse(null);
         }
         return this.product;
     }

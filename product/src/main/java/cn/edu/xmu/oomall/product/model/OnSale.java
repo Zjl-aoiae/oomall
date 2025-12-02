@@ -119,7 +119,7 @@ public class OnSale extends OOMallObject implements Serializable {
 
     public Product getProduct() {
         if (null == this.product && null != this.productRepository) {
-            this.product = this.productRepository.findValidById(this.shopId, this.productId);
+            this.product = this.productRepository.findValidById(this.productId).orElse(null);
         }
         return this.product;
     }
