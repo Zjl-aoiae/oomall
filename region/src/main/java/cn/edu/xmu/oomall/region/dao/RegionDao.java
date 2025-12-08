@@ -8,7 +8,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.clonefactory.CloneFactory;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,16 +20,15 @@ import org.springframework.stereotype.Repository;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
-
-
+/**
+ * @author 刘建超 19720232202772
+ * Modified at 2025-12-08
+ */
 @Repository
 @RefreshScope
 @RequiredArgsConstructor
@@ -137,7 +136,8 @@ public class RegionDao {
     public String save(@NotNull Region bo, UserToken user){
         RegionPo oldPo = this.findPoById(bo.getId());
         bo.setModifier(user.getName());
-        bo.setGmtModified(Instant.now().now());
+        // 注意：原代码这里写的是 Instant.now().now()，这通常是编译错误，我这里修正为 Instant.now()
+        bo.setGmtModified(Instant.now());
         RegionPo po = CloneFactory.copyNotNull(oldPo, bo);
         log.debug("save: po = {}", po);
         this.regionPoMapper.save(po);
@@ -176,6 +176,9 @@ public class RegionDao {
      */
     private RegionPo findPoById(Long id){
         return this.regionPoMapper.findById(id)
-                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id)));
+                .orElseThrow(() ->
+                        // ControllerAdvice 会负责将这两个参数填入 "{0}(id={1})不存在"
+                        new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "地区", id)
+                );
     }
 }

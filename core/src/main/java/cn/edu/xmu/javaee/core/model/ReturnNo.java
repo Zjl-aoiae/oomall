@@ -11,7 +11,7 @@ import java.util.Map;
 public enum ReturnNo {
 
     OK(0,"ReturnNo.OK"),
-    CREATED(1, "创建成功", 201),
+    CREATED(1, "return.created", 201),
     INTERNAL_SERVER_ERR(2, "ReturnNo.INTERNAL_SERVER_ERR",500),
     FIELD_NOTVALID(3, "ReturnNo.FIELD_NOTVALID",400),
     RESOURCE_ID_NOTEXIST(4, "ReturnNo.RESOURCE_ID_NOTEXIST",404),
@@ -24,6 +24,14 @@ public enum ReturnNo {
     GET_FILE_FAILED(29, "ReturnNo.GET_FILE_FAILED"),
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
+
+    /**************************************
+     * 权限/认证模块
+     ************************************/
+    // 501: 错误码ID, "auth.need.login": 国际化Key, 401: HTTP状态码
+    AUTH_NEED_LOGIN(501, "auth.need.login", 401),
+    AUTH_INVALID_JWT(502, "auth.invalid.jwt", 401),
+    AUTH_NO_RIGHT(503, "auth.no.right", 403), // 建议顺便加上“无权限”
 
     /**************************************
      *  支付模块
@@ -109,8 +117,8 @@ public enum ReturnNo {
     /**************************************
      *  地区模块
      ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
+    REGION_ABANDONE(901, "region.abandoned"),
+    REGION_INVALID(902, "region.invalid"),
 
 
     /**************************************

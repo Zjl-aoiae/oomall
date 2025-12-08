@@ -11,21 +11,28 @@ spring:
   data:
     redis:
       repositories:
-        #forbid redis to scan repositories
+        # forbid redis to scan repositories
         enabled: false
-  # redis:
-      host: redis
-      database: 0
+      # --- 修改开始：使用你的本地 Redis 配置 ---
+      host: localhost
+      port: 16379        # 必须加上这个映射端口
       password: 123456
+      database: 0
+      # --- 修改结束 ---
   datasource:
-    #JDBC drivers
+    # JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
-    #database url
-    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
-    #database username and password
-    username: demouser
-    password: JavaEE2025-10-27
-    #database connection pool
+
+    # --- 修改开始：使用你的本地 MySQL 配置 ---
+    # 注意：这里库名改为了 oomall_demo
+    # 如果你的电脑没有配置 hosts 映射 'mysql' 到本地，请将 mysql 改为 localhost
+    url: jdbc:mysql://mysql:3306/oomall_demo?serverTimezone=Asia/Shanghai
+    # database username and password
+    username: root
+    password: 123456
+    # --- 修改结束 ---
+
+    # database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 3

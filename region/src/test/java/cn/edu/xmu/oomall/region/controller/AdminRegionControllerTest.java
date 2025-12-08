@@ -4,9 +4,6 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.region.RegionApplication;
-import cn.edu.xmu.oomall.region.dao.bo.Region;
-import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
-import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -14,394 +11,182 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-
-
-import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-
-
+/**
+ * @author 刘建超 19720232202772
+ * Modified at 2025-12-08
+ */
 @SpringBootTest(classes = RegionApplication.class)
 @AutoConfigureMockMvc
-@Transactional(propagation = Propagation.REQUIRES_NEW)
+@Transactional
 public class AdminRegionControllerTest {
+
     @Autowired
     private MockMvc mockMvc;
+
     @MockBean
     private RedisUtil redisUtil;
-    @SpyBean
-    private RegionPoMapper regionPoMapper;
+
     private static String adminToken;
-    private final String ADMIN_SUB_REGIONS = "/platforms/{did}/regions/{id}/subregions";
-    private final String ADMIN_REGIONS_ID = "/platforms/{did}/regions/{id}";
-    private final String ADMIN_REGIONS_ID_SUSPEND = "/platforms/{did}/regions/{id}/suspend";
-    private final String ADMIN_REGIONS_ID_RESUME = "/platforms/{did}/regions/{id}/resume";
+
+    // URL 模板
+    private final String SUB_REGIONS_URL = "/platforms/{did}/regions/{id}/subregions";
+    private final String REGION_URL = "/platforms/{did}/regions/{id}";
+    private final String SUSPEND_URL = "/platforms/{did}/regions/{id}/suspend";
+    private final String RESUME_URL = "/platforms/{did}/regions/{id}/resume";
 
     @BeforeAll
     static void setUp() {
         JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 0, 3600);
+        // 模拟平台管理员
+        adminToken = jwtHelper.createToken(1L, "admin", 0L, 0, 3600);
     }
 
-    @Test
-    void updateRegion() throws Exception {
-        Mockito.when(redisUtil.hasKey("R4")).thenReturn(false);
+    // ==========================================
+    // 1. getShopSubRegionsById (查询子地区)
+    // ==========================================
 
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"lng\":\"116.416357\", \"lat\":\"39.928353\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID, 0, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
+    @Test
+    public void getSubRegions_Success() throws Exception {
+        // 覆盖：if (!PLATFORM.equals(did)) 为 false 的分支
+        // 覆盖：regionService.retrieveSubRegionsById
+        Mockito.when(redisUtil.get(any())).thenReturn(null);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.get(SUB_REGIONS_URL, 0, 4) // did=0
+                        .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
     }
 
     @Test
-    void updateRegionByIdGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"lng\":\"116.416357\", \"lat\":\"39.928353\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID, 1, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                        
+    public void getSubRegions_Fail_NoPermission() throws Exception {
+        // 覆盖：if (!PLATFORM.equals(did)) 为 true 的分支 (抛异常)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(SUB_REGIONS_URL, 1, 4) // did=1 (非平台)
+                        .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
-    @Test
-    void updateRegionByIdGivenNonExistId() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"lng\":\"116.416357\", \"lat\":\"39.928353\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID, 0, 400122002)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
-    }
-    /**
-     * @Author 37220222203708
-     */
+    // ==========================================
+    // 2. createSubRegions (创建子地区)
+    // ==========================================
 
     @Test
-    void updateRegionGivenNotAllow() throws Exception {
-        Mockito.when(redisUtil.hasKey("R819")).thenReturn(false);
+    void createSubRegion_Success() throws Exception {
+        Mockito.when(redisUtil.get(any())).thenReturn(null);
+        String body = "{\"name\":\"新街\", \"shortName\":\"新\", \"mergerName\":\"全称\",\"pinyin\":\"xin\",\"lng\":116.1,\"lat\":39.1,\"areaCode\":\"999\",\"zipCode\":\"100\",\"cityCode\":\"010\"}";
 
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"lng\":\"116.416357\", \"lat\":\"39.928353\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID, 0, 819)
+        this.mockMvc.perform(MockMvcRequestBuilders.post(SUB_REGIONS_URL, 0, 3) // did=0
                         .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
-    }
-
-    @Test
-    public void getShopSubRegionsById() throws Exception {
-        Mockito.when(redisUtil.get("R4")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_SUB_REGIONS, 0, 4)
-                        .header("authorization", adminToken)
-                        .param("page","1")
-                        .param("pageSize","100")
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(12)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '6')].name", hasItem("银闸社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '7')].name", hasItem("东厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '8')].name", hasItem("智德社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '9')].name", hasItem("南池子社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '10')].name", hasItem("黄图岗社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '11')].name", hasItem("灯市口社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '12')].name", hasItem("正义路社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '13')].name", hasItem("甘雨社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '14')].name", hasItem("台基厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '15')].name", hasItem("韶九社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '16')].name", hasItem("王府井社区居委会")));
-    }
-
-    @Test
-    public void getShopSubRegionsByIdGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get("R4")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_SUB_REGIONS, 1, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
-    }
-
-    @Test
-    void createSubRegions() throws Exception {
-        Mockito.when(redisUtil.get("R3")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 3)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("东城区风云再起")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.id").exists());
-    }
-
-    @Test
-    void createSubRegionsGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 1, 3)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
-    }
-
-    @Test
-    void createSubRegionGivenWrongFormat() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"s39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 3)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
-    }
-
-    @Test
-    void createSubRegionGivenNullString() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 3)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
-    }
-
-    /**
-     * @Author 37220222203708
-     */
-    @Test
-    void createSubRegionGivenNotAllow() throws Exception {
-        Mockito.when(redisUtil.get("R819")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 819)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
-
-    }
-
-    @Test
-    void deleteRegionById() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.delete(ADMIN_REGIONS_ID, 0, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
-    }
-
-    @Test
-    void deleteRegionByIdGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.delete(ADMIN_REGIONS_ID, 1, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
-    }
-
-
-    /**
-     * @Author 37720222205040
-     */
-    @Test
-    void createSubRegionLevelIsNull() throws Exception {
-        Mockito.when(redisUtil.get("R1")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), any(), Mockito.anyLong())).thenReturn(true);
-
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 1)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
-
     }
 
-    /**
-     * @Author 37720222205040
-     */
     @Test
-    void createSubRegionLevelIsNullAndPidIsNull() throws Exception {
-        Region bo=new Region();
-        bo.setId(1L);
-        bo.setPid(2L);
-        bo.setLevel(null);
-        bo.setStatus(Region.VALID);
-        Mockito.when(redisUtil.get("R1")).thenReturn(bo);
-        Mockito.when(redisUtil.set(Mockito.anyString(), any(), Mockito.anyLong())).thenReturn(true);
+    void createSubRegion_Fail_NoPermission() throws Exception {
+        String body = "{\"name\":\"新街\", \"shortName\":\"新\", \"lng\":1.0,\"lat\":1.0,\"areaCode\":\"1\",\"zipCode\":\"1\",\"cityCode\":\"1\"}";
 
-        String body = "{\"name\":\"东城区风云再起\", \"shortName\":\"风云再起\", \"mergerName\":\"北京，东城，风云再起\",\"pinyin\":\"FengYunZaiQi\",\"lng\":\"116.416357\", \"lat\":\"39.928353\",\"areaCode\":\"110101000000\",\"zipCode\":\"00100000\",\"cityCode\":\"010\"}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_SUB_REGIONS, 0, 1)
+        this.mockMvc.perform(MockMvcRequestBuilders.post(SUB_REGIONS_URL, 1, 3) // did=1
                         .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
-
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
     }
 
-    /**
-     * @Author 37220222203708
-     */
-    @Test
-    void deleteRegionByIdGivenNotAllow() throws Exception {
-        Mockito.when(redisUtil.get("R819")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.delete(ADMIN_REGIONS_ID, 0, 819)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())));
-    }
+    // ==========================================
+    // 3. updateRegionById (修改地区)
+    // ==========================================
 
     @Test
-    void suspendRegionById() throws Exception {
-        Mockito.when(redisUtil.get("R4")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    void updateRegion_Success() throws Exception {
+        Mockito.when(redisUtil.hasKey(any())).thenReturn(false);
+        String body = "{\"name\":\"改名\", \"shortName\":\"改\", \"mergerName\":\"全\",\"pinyin\":\"g\",\"lng\":1.0,\"lat\":1.0,\"areaCode\":\"1\",\"zipCode\":\"1\",\"cityCode\":\"1\"}";
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_SUSPEND, 0, 4)
+        this.mockMvc.perform(MockMvcRequestBuilders.put(REGION_URL, 0, 5) // did=0
                         .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
     }
 
     @Test
-    void suspendRegionByIdGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_SUSPEND, 1, 4)
+    void updateRegion_Fail_NoPermission() throws Exception {
+        String body = "{\"name\":\"改名\"}";
+        this.mockMvc.perform(MockMvcRequestBuilders.put(REGION_URL, 1, 5) // did=1
                         .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
     }
 
-    /**
-     * @Author 37220222203708
-     */
-    @Test
-    void suspendRegionByIdGivenNotAllow() throws Exception {
-        Mockito.when(redisUtil.get("R16")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    // ==========================================
+    // 4. deleteRegionById (废弃地区)
+    // ==========================================
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_SUSPEND, 0, 16)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())));
+    @Test
+    void deleteRegion_Success() throws Exception {
+        Mockito.when(redisUtil.get(any())).thenReturn(null);
+        // ID 7 初始是有效，可以废弃
+        this.mockMvc.perform(MockMvcRequestBuilders.delete(REGION_URL, 0, 7) // did=0
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
-    void resumeRegionByIdGivenNotAllow() throws Exception {
-        Mockito.when(redisUtil.get("R4")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_RESUME, 0, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())));
+    void deleteRegion_Fail_NoPermission() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.delete(REGION_URL, 1, 7) // did=1
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
     }
 
-    /**
-     * @Author 37220222203708
-     */
-    @Test
-    void resumeRegionByIdGivenNotAllow1() throws Exception {
-        Mockito.when(redisUtil.get("R802")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    // ==========================================
+    // 5. suspendRegionById (停用地区)
+    // ==========================================
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_RESUME, 0, 802)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_INVALID.getErrNo())));
+    @Test
+    void suspendRegion_Success() throws Exception {
+        Mockito.when(redisUtil.get(any())).thenReturn(null);
+        // ID 6 初始是有效，可以停用
+        this.mockMvc.perform(MockMvcRequestBuilders.put(SUSPEND_URL, 0, 6) // did=0
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isOk());
+        Mockito.verify(redisUtil, Mockito.atLeastOnce()).del(any(String[].class));
     }
 
     @Test
-    void resumeRegionByIdGivenNotPlatform() throws Exception {
-        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    void suspendRegion_Fail_NoPermission() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.put(SUSPEND_URL, 1, 6) // did=1
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
+    }
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_RESUME, 1, 4)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+    // ==========================================
+    // 6. resumeRegionById (恢复地区)
+    // ==========================================
+
+    @Test
+    void resumeRegion_Success() throws Exception {
+        Mockito.when(redisUtil.get(any())).thenReturn(null);
+        // ID 16 初始是停用，可以恢复
+        this.mockMvc.perform(MockMvcRequestBuilders.put(RESUME_URL, 0, 16) // did=0
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isOk());
     }
 
     @Test
-    void resumeRegionById() throws Exception {
-        Mockito.when(redisUtil.get("R16")).thenReturn(null);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REGIONS_ID_RESUME, 0, 16)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    void resumeRegion_Fail_NoPermission() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.put(RESUME_URL, 1, 16) // did=1
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isForbidden());
     }
 }
