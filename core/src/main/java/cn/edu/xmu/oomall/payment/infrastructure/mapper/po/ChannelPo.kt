@@ -1,68 +1,62 @@
-package cn.edu.xmu.oomall.payment.infrastructure.mapper.po;
+package cn.edu.xmu.oomall.payment.infrastructure.mapper.po
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
+import jakarta.persistence.*
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
+import org.hibernate.annotations.ColumnDefault
+import java.time.Instant
 
-import java.time.Instant;
-
-@Getter
-@Setter
 @Entity
 @Table(name = "payment_channel", schema = "payment")
-public class PaymentChannel {
+open class ChannelPo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", columnDefinition = "int UNSIGNED not null")
-    private Long id;
+    open var id: Long? = null
 
     @Size(max = 128)
     @NotNull
     @Column(name = "sp_appid", nullable = false, length = 128)
-    private String spAppid;
+    open var spAppid: String? = null
 
     @Size(max = 128)
     @NotNull
     @Column(name = "name", nullable = false, length = 128)
-    private String name;
+    open var name: String? = null
 
     @Size(max = 128)
     @NotNull
     @Column(name = "sp_mchid", nullable = false, length = 128)
-    private String spMchid;
+    open var spMchid: String? = null
 
     @Column(name = "begin_time")
-    private Instant beginTime;
+    open var beginTime: Instant? = null
 
     @Column(name = "end_time")
-    private Instant endTime;
+    open var endTime: Instant? = null
 
     @NotNull
     @ColumnDefault("1")
     @Column(name = "status", nullable = false)
-    private Byte status;
+    open var status: Byte? = null
 
     @Size(max = 256)
     @Column(name = "bean_name", length = 256)
-    private String beanName;
+    open var beanName: String? = null
 
     @Size(max = 128)
     @Column(name = "creator", length = 128)
-    private String creator;
+    open var creator: String? = null
 
     @Size(max = 128)
     @Column(name = "modifier", length = 128)
-    private String modifier;
+    open var modifier: String? = null
 
     @NotNull
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "gmt_create", nullable = false)
-    private Instant gmtCreate;
+    open var gmtCreate: Instant? = null
 
     @Column(name = "gmt_modified")
-    private Instant gmtModified;
-
+    open var gmtModified: Instant? = null
 }

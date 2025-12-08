@@ -1,79 +1,69 @@
-package cn.edu.xmu.oomall.payment.infrastructure.mapper.po;
+package cn.edu.xmu.oomall.payment.infrastructure.mapper.po
 
-import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
+import jakarta.persistence.*
+import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
+import org.hibernate.annotations.ColumnDefault
+import java.time.Instant
 
-import java.time.Instant;
-
-@Getter
-@Setter
 @Entity
 @Table(name = "payment_refund_trans", schema = "payment")
-public class PaymentRefundTran {
+open class RefundTranPo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", columnDefinition = "int UNSIGNED not null")
-    private Long id;
+    open var id: Long? = null
 
     @Size(max = 128)
     @Column(name = "out_no", length = 128)
-    private String outNo;
+    open var outNo: String? = null
 
     @Size(max = 128)
     @Column(name = "trans_no", length = 128)
-    private String transNo;
+    open var transNo: String? = null
 
     @ColumnDefault("'0'")
     @Column(name = "amount", columnDefinition = "int UNSIGNED not null")
-    private Long amount;
+    open var amount: Long? = null
 
     @NotNull
     @ColumnDefault("0")
     @Column(name = "status", nullable = false)
-    private Byte status;
+    open var status: Byte? = null
 
     @Column(name = "success_time")
-    private Instant successTime;
+    open var successTime: Instant? = null
 
     @Size(max = 128)
     @Column(name = "user_received_account", length = 128)
-    private String userReceivedAccount;
+    open var userReceivedAccount: String? = null
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pay_trans_id", nullable = false)
-    private PaymentPayTran payTrans;
+    @Column(name = "pay_trans_id", columnDefinition = "int UNSIGNED not null")
+    open var payTransId: Long? = null
 
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "account_id", nullable = false)
-    private PaymentAccount account;
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED not null")
+    open var accountId: Long? = null
 
     @Size(max = 128)
     @Column(name = "creator", length = 128)
-    private String creator;
+    open var creator: String? = null
 
     @Size(max = 128)
     @Column(name = "modifier", length = 128)
-    private String modifier;
+    open var modifier: String? = null
 
     @NotNull
     @ColumnDefault("CURRENT_TIMESTAMP")
     @Column(name = "gmt_create", nullable = false)
-    private Instant gmtCreate;
+    open var gmtCreate: Instant? = null
 
     @Column(name = "gmt_modified")
-    private Instant gmtModified;
+    open var gmtModified: Instant? = null
 
     @ColumnDefault("'0'")
     @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
+    open var divAmount: Long? = null
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED")
-    private Long shopId;
-
+    open var shopId: Long? = null
 }
