@@ -11,7 +11,7 @@ import java.util.Map;
 public enum ReturnNo {
 
     OK(0,"ReturnNo.OK"),
-    CREATED(1, "创建成功", 201),
+    CREATED(1, "ReturnNo.CREATED", 201),
     INTERNAL_SERVER_ERR(2, "ReturnNo.INTERNAL_SERVER_ERR",500),
     FIELD_NOTVALID(3, "ReturnNo.FIELD_NOTVALID",400),
     RESOURCE_ID_NOTEXIST(4, "ReturnNo.RESOURCE_ID_NOTEXIST",404),
