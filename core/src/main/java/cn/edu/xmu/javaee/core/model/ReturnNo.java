@@ -17,6 +17,14 @@ public enum ReturnNo {
     RESOURCE_ID_NOTEXIST(4, "ReturnNo.RESOURCE_ID_NOTEXIST",404),
     STATENOTALLOW(7,"ReturnNo.STATENOTALLOW"),
     RESOURCE_ID_OUTSCOPE(17, "ReturnNo.RESOURCE_ID_OUTSCOPE",403),
+
+    /**
+     * 认证与权限相关错误码
+     * 为避免与已有错误码冲突，这里使用独立的业务码区间（1000+），HTTP 状态码保持 401/403。
+     */
+    AUTH_INVALID_JWT(1000, "ReturnNo.AUTH_INVALID_JWT", 401),
+    AUTH_NEED_LOGIN(1001, "ReturnNo.AUTH_NEED_LOGIN", 401),
+    AUTH_NO_RIGHT(1002, "ReturnNo.AUTH_NO_RIGHT", 403),
     CREATEOBJ_NOTEXIST(18, "ReturnNo.CREATEOBJ_NOTEXIST"),
     SAMEOBJECT(19, "ReturnNo.SAMEOBJECT"),
     APPLICATION_PARAM_ERR(24, "ReturnNo.APPLICATION_PARAM_ERR",500),
@@ -110,8 +118,8 @@ public enum ReturnNo {
     /**************************************
      *  地区模块
      ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
+    REGION_ABANDONE(901, "ReturnNo.REGION_ABANDONE"),
+    REGION_INVALID(902, "ReturnNo.REGION_INVALID"),
 
 
     /**************************************
