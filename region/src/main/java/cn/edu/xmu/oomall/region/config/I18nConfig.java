@@ -17,7 +17,6 @@ public class I18nConfig {
     public ResourceBundleMessageSource messageSource() {
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
         source.setDefaultEncoding(StandardCharsets.UTF_8.name());
-        // 关键：这里定义了资源文件的路径
         // "i18n/messages" -> 对应 Core 包或通用的
         // "i18n/region-messages" -> 对应 Region 模块特有的
         source.setBasenames("i18n/messages", "i18n/region-messages");

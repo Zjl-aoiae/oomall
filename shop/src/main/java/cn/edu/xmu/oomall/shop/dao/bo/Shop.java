@@ -4,22 +4,27 @@ package cn.edu.xmu.oomall.shop.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.shop.controller.dto.ShopConsigneeDto;
-import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
-import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
-import cn.edu.xmu.oomall.shop.dao.ShopDao;
-import cn.edu.xmu.oomall.shop.dao.TemplateDao;
-import cn.edu.xmu.oomall.shop.dao.openfeign.RegionDao;
-import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
+import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopConsigneeDto;
+import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopDto;
+import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopModifyDto;
+import cn.edu.xmu.oomall.freight.domain.RegionRepository;
+import cn.edu.xmu.oomall.freight.domain.ShopDao;
+import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import lombok.*;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * 商铺对象
@@ -194,12 +199,12 @@ public class Shop extends OOMallObject implements Serializable {
     @Setter
     @JsonIgnore
     @ToString.Exclude
-    private RegionDao regionDao;
+    private RegionRepository regionRepository;
 
 
     public Region getRegion() {
-        if (this.region.equals(null) && !this.regionDao.equals(null)) {
-            this.region = this.regionDao.findById(this.regionId);
+        if (this.region.equals(null) && !this.regionRepository.equals(null)) {
+            this.region = this.regionRepository.findById(this.regionId);
         }
         return this.region;
     }
@@ -222,7 +227,7 @@ public class Shop extends OOMallObject implements Serializable {
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private TemplateDao templateDao;
+    private TemplateRepository templateRepository;
 
     /**
      * 商铺审核通过

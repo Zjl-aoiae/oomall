@@ -50,7 +50,6 @@ public class AdminRegionController {
                                               @RequestParam(required = false, defaultValue = "1") Integer page,
                                               @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         if (!PLATFORM.equals(did)) {
-            // 修改点：直接传参 ("地区", id, did)，对应 properties 中的 {0}, {1}, {2}
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         List<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);

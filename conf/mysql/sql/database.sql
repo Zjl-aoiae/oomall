@@ -46,4 +46,8 @@ CREATE DATABASE IF NOT EXISTS nacos;
 GRANT ALL ON nacos.* TO 'demouser'@'localhost';
 GRANT ALL ON nacos.* TO 'demouser'@'%';
 
+CREATE DATABASE IF NOT EXISTS logistics;
+GRANT ALL ON logistics.* TO 'demouser'@'localhost';
+GRANT ALL ON logistics.* TO 'demouser'@'%';
+
 FLUSH PRIVILEGES;

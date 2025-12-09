@@ -1,7 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.product;
 
-import cn.edu.xmu.javaee.core.jpa.SelectiveUpdateJpaRepositoryImpl;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.client.discovery.EnableDiscoveryClient;
@@ -14,8 +13,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
  */
 @SpringBootApplication(scanBasePackages = {"cn.edu.xmu.javaee.core",
         "cn.edu.xmu.oomall.product"})
-@EnableJpaRepositories(value = "cn.edu.xmu.javaee.core.jpa", repositoryBaseClass = SelectiveUpdateJpaRepositoryImpl.class, basePackages = "cn.edu.xmu.oomall.product.mapper.jpa")
-@EnableMongoRepositories(basePackages = "cn.edu.xmu.oomall.product.mapper.mongo")
+@EnableMongoRepositories(basePackages = "cn.edu.xmu.oomall.product.infrastructure.mongo")
 @EnableFeignClients
 @EnableDiscoveryClient
 public class ProductApplication {

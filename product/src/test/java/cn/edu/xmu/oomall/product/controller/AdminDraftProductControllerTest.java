@@ -2,8 +2,8 @@ package cn.edu.xmu.oomall.product.controller;
 
 import java.util.Objects;
 
-import cn.edu.xmu.oomall.product.mapper.openfeign.SearchMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.ProductEs;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.SearchClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.ProductEs;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -27,9 +27,9 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.controller.dto.ProductDraftDto;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.adaptor.controller.dto.ProductDraftDto;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
 
 import static org.hamcrest.CoreMatchers.is;
 
@@ -47,9 +47,9 @@ public class AdminDraftProductControllerTest {
     @MockBean
     private RedisUtil redisUtil;
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
     @MockBean
-    private SearchMapper searchMapper;
+    private SearchClient searchClient;
 
     ObjectMapper objectMapper = new ObjectMapper();
 
@@ -151,7 +151,7 @@ public class AdminDraftProductControllerTest {
         shop.setId(10l);
         internalReturnObject.setErrno(ReturnNo.OK.getErrNo());
         internalReturnObject.setData(shop);
-        Mockito.when(shopMapper.getShopById(10l)).thenReturn(internalReturnObject);
+        Mockito.when(shopClient.getShopById(10l)).thenReturn(internalReturnObject);
         mockMvc.perform(MockMvcRequestBuilders.get(FIND_DRAFT_BY_ID, 10, 70)
                         .header("authorization", shop10)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -170,7 +170,7 @@ public class AdminDraftProductControllerTest {
         shop.setId(10l);
         internalReturnObject.setErrno(ReturnNo.OK.getErrNo());
         internalReturnObject.setData(shop);
-        Mockito.when(shopMapper.getShopById(10l)).thenReturn(internalReturnObject);
+        Mockito.when(shopClient.getShopById(10l)).thenReturn(internalReturnObject);
         mockMvc.perform(MockMvcRequestBuilders.get(FIND_DRAFT_BY_ID, 0, 70)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -269,7 +269,7 @@ public class AdminDraftProductControllerTest {
         shop.setId(10l);
         internalReturnObject.setErrno(ReturnNo.OK.getErrNo());
         internalReturnObject.setData(shop);
-        Mockito.when(shopMapper.getShopById(10l)).thenReturn(internalReturnObject);
+        Mockito.when(shopClient.getShopById(10l)).thenReturn(internalReturnObject);
         mockMvc.perform(MockMvcRequestBuilders.delete(DELETE_DRAFT, 0, 70)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -361,7 +361,7 @@ public class AdminDraftProductControllerTest {
      */
     @Test
     public void testPublicProductGivenSuccess() throws Exception {
-        Mockito.when(searchMapper.saveOrUpdateProduct(Mockito.any(ProductEs.class))).thenReturn(null);
+        Mockito.when(searchClient.saveOrUpdateProduct(Mockito.any(ProductEs.class))).thenReturn(null);
 
         String body = "{\"commissionRatio\":1}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/platforms/{shopId}/draftproducts/{id}/publish",0,70)

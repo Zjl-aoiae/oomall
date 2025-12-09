@@ -11,7 +11,7 @@ import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
+import org.springframework.stereotype.Component;
 import java.util.*;
 
 /**
@@ -21,6 +21,7 @@ import java.util.*;
  *      modifiedBy Ming Qiu
  *         增加departId 到createToken
  */
+@Component
 public class JwtHelper {
 
     private Logger logger = LoggerFactory.getLogger(JwtHelper.class);

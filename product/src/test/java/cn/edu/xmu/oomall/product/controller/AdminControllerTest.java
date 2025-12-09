@@ -9,12 +9,12 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 
 import cn.edu.xmu.oomall.product.ProductTestApplication;
 
-import cn.edu.xmu.oomall.product.mapper.openfeign.FreightMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Freight;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Logistics;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Template;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.FreightClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Freight;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Logistics;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Template;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -49,10 +49,10 @@ public class AdminControllerTest {
     private RedisUtil redisUtil;
 
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
 
     @MockBean
-    private FreightMapper freightMapper;
+    private FreightClient freightClient;
 
     JwtHelper jwtHelper = new JwtHelper();
 
@@ -128,9 +128,9 @@ public class AdminControllerTest {
         logistics.add(new Logistics(2L,"京东"));
         freight.setLogistics(logistics);
         retFreight.setData(freight);
-        Mockito.when(freightMapper.getAllLogisticsById(10L,0, MAX_RETURN)).thenReturn(retFreight);
-        Mockito.when(shopMapper.getShopById(3L)).thenReturn(retObj);
-        Mockito.when(shopMapper.getTemplateById(3L,19L)).thenReturn(retTemplate);
+        Mockito.when(freightClient.getAllLogisticsById(10L,0, MAX_RETURN)).thenReturn(retFreight);
+        Mockito.when(shopClient.getShopById(3L)).thenReturn(retObj);
+        Mockito.when(shopClient.getTemplateById(3L,19L)).thenReturn(retTemplate);
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/products/{id}", 3, 1551)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))

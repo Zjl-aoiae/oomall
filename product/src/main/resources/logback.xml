@@ -65,9 +65,9 @@
     <!-- 日志输出级别 -->
     <logger name="cn.edu.xmu.oomall.product" level = "DEBUG"/>
     <logger name="cn.edu.xmu.oomall.product.controller" level = "DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.product.service" level = "DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.product.dao" level = "DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.product.dao.bo" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.product.application" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.product.repository" level = "DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.product.repository.bo" level = "DEBUG"/>
     <logger name="cn.edu.xmu.oomall.product.mapper" level = "DEBUG"/>
     <logger name="cn.edu.xmu.javaee.core" level = "DEBUG"/>
     <logger name="cn.edu.xmu.javaee.core.aop" level = "DEBUG"/>

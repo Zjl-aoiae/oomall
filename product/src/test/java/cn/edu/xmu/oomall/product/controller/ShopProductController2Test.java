@@ -6,10 +6,10 @@ import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.controller.dto.OnSaleDto;
-import cn.edu.xmu.oomall.product.controller.dto.RelateProductDto;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
+import cn.edu.xmu.oomall.product.adaptor.controller.dto.OnSaleDto;
+import cn.edu.xmu.oomall.product.adaptor.controller.dto.RelateProductDto;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -59,7 +59,7 @@ public class ShopProductController2Test {
 
 
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
 
 
     @BeforeAll
@@ -86,7 +86,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(retObj);
         OnSaleDto vo = new OnSaleDto();
         vo.setPrice(1L);
         vo.setBeginTime(LocalDateTime.parse("2022-11-06T12:00:00", DateTimeFormatter.ISO_DATE_TIME));
@@ -123,7 +123,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(retObj);
         OnSaleDto vo = new OnSaleDto();
         vo.setPrice(1L);
         vo.setBeginTime(LocalDateTime.parse("2030-11-06T12:00:00", DateTimeFormatter.ISO_DATE_TIME));
@@ -161,7 +161,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(retObj);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/10/products/1550/onsales")
                         .header("authorization", adminToken)
@@ -193,7 +193,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(retObj);
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/10/products/1522350/onsales")
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -224,7 +224,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(4L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(4L)).thenReturn(retObj);
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/onsales/{id}",4,19)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -253,7 +253,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(9L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(9L)).thenReturn(retObj);
 
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/4/onsales/14")
                         .header("authorization", adminToken)
@@ -283,7 +283,7 @@ public class ShopProductController2Test {
         shop.setName("商铺10");
         retObj.setData(shop);
 
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(retObj);
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(retObj);
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/10/onsales/23456")
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -329,7 +329,7 @@ public class ShopProductController2Test {
         Shop shop = new Shop();
         shop.setId(10L);
         shop.setName("商铺10");
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(new InternalReturnObject<>(shop));
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(new InternalReturnObject<>(shop));
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(DRAFT, "0")
                         .header("authorization", adminToken)
@@ -349,7 +349,7 @@ public class ShopProductController2Test {
         Shop shop = new Shop();
         shop.setId(10L);
         shop.setName("商铺10");
-        Mockito.when(shopMapper.getShopById(10L)).thenReturn(new InternalReturnObject<>(shop));
+        Mockito.when(shopClient.getShopById(10L)).thenReturn(new InternalReturnObject<>(shop));
         this.mockMvc.perform(MockMvcRequestBuilders.get(DRAFT, "10")
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)

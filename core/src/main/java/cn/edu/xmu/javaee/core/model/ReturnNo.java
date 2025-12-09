@@ -11,7 +11,7 @@ import java.util.Map;
 public enum ReturnNo {
 
     OK(0,"ReturnNo.OK"),
-    CREATED(1, "return.created", 201),
+    CREATED(1, "ReturnNo.CREATED", 201),
     INTERNAL_SERVER_ERR(2, "ReturnNo.INTERNAL_SERVER_ERR",500),
     FIELD_NOTVALID(3, "ReturnNo.FIELD_NOTVALID",400),
     RESOURCE_ID_NOTEXIST(4, "ReturnNo.RESOURCE_ID_NOTEXIST",404),
@@ -24,109 +24,100 @@ public enum ReturnNo {
     GET_FILE_FAILED(29, "ReturnNo.GET_FILE_FAILED"),
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
+    INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
 
     /**************************************
      * 权限/认证模块
      ************************************/
-    // 501: 错误码ID, "auth.need.login": 国际化Key, 401: HTTP状态码
-    AUTH_NEED_LOGIN(501, "auth.need.login", 401),
-    AUTH_INVALID_JWT(502, "auth.invalid.jwt", 401),
-    AUTH_NO_RIGHT(503, "auth.no.right", 403), // 建议顺便加上“无权限”
+    AUTH_NEED_LOGIN(501, "ReturnNo.AUTH_NEED_LOGIN", 401),
+    AUTH_INVALID_JWT(502, "ReturnNo.AUTH_INVALID_JWT", 401),
+    AUTH_NO_RIGHT(503, "ReturnNo.AUTH_NO_RIGHT", 403),
 
     /**************************************
-     *  支付模块
+     * 支付模块
      ************************************/
-    PAY_CHANNEL_INVALID(102,"%s支付渠道无效"),
-    PAY_CHANNEL_EXIST(103,"商铺(id=%d)的支付渠道(id=%d)已经存在"),
-    PAY_REFUND_MORE(104,"退款金额超过支付对象(id=%d)的金额"),
-    PAY_DIVREFUND_MORE(105,"分账退回金额超过支付对象(id=%d)的支付分账金额"),
-
-    PAY_INVOKEAPI_ERROR(106, "调用%s接口失败"),
+    PAY_CHANNEL_INVALID(102, "ReturnNo.PAY_CHANNEL_INVALID"),
+    PAY_CHANNEL_EXIST(103, "ReturnNo.PAY_CHANNEL_EXIST"),
+    PAY_REFUND_MORE(104, "ReturnNo.PAY_REFUND_MORE"),
+    PAY_DIVREFUND_MORE(105, "ReturnNo.PAY_DIVREFUND_MORE"),
+    PAY_INVOKEAPI_ERROR(106, "ReturnNo.PAY_INVOKEAPI_ERROR"),
 
     /***************************************************
-     *    商铺模块错误码
+     * 商铺模块错误码
      **************************************************/
-    SHOP_USER_HASSHOP(199,"用户(id= %d)已经有店铺"),
-    FREIGHT_REGION_NOTREACH(198,"该地区不可达（包括暂停和不在配送范围）"),
-    FREIGHT_REGIONOBSOLETE(197,"地区已废弃"),
-    FREIGHT_TEMPLATENOTMATCH(196,"运费模板的类型不匹配"),
-    FREIGHT_REGIONEXIST(195,"该运费模板中该地区(id=%d)已经定义"),
-
-
+    SHOP_USER_HASSHOP(199, "ReturnNo.SHOP_USER_HASSHOP"),
+    FREIGHT_REGION_NOTREACH(198, "ReturnNo.FREIGHT_REGION_NOTREACH"),
+    FREIGHT_REGIONOBSOLETE(197, "ReturnNo.FREIGHT_REGIONOBSOLETE"),
+    FREIGHT_TEMPLATENOTMATCH(196, "ReturnNo.FREIGHT_TEMPLATENOTMATCH"),
+    FREIGHT_REGIONEXIST(195, "ReturnNo.FREIGHT_REGIONEXIST"),
 
     /***************************************************
-     *    商品模块错误码
+     * 商品模块错误码
      **************************************************/
-    CATEGORY_NOTPERMIT(201, "分类(id = %d)不允许增加新的下级分类"),
-    CATEGORY_SAME(202, "类目(id = %d)名称已存在"),
-    CATEGORY_NOTALLOW(203, "商品不允许加入到一级分类(id = %d)"),
+    CATEGORY_NOTPERMIT(201, "ReturnNo.CATEGORY_NOTPERMIT"),
+    CATEGORY_SAME(202, "ReturnNo.CATEGORY_SAME"),
+    CATEGORY_NOTALLOW(203, "ReturnNo.CATEGORY_NOTALLOW"),
 
+    SHARE_UNSHARABLE(214, "ReturnNo.SHARE_UNSHARABLE"),
+    ADVSALE_NOTCOEXIST(215, "ReturnNo.ADVSALE_NOTCOEXIST"),
+    GROUPON_NOTCOEXIST(216, "ReturnNo.GROUPON_NOTCOEXIST"),
 
-    SHARE_UNSHARABLE(214, "货品不可分享"),
-    ADVSALE_NOTCOEXIST(215, "预售不能与销售(id=%d)中的其他活动共存"),
-    GROUPON_NOTCOEXIST(216, "团购不能与销售(id=%d)中的其他活动共存"),
+    GOODS_STOCK_SHORTAGE(296, "ReturnNo.GOODS_STOCK_SHORTAGE"),
+    GOODS_ONSALE_NOTEFFECTIVE(297, "ReturnNo.GOODS_ONSALE_NOTEFFECTIVE"),
+    GOODS_ONSALE_CONFLICT(299, "ReturnNo.GOODS_ONSALE_CONFLICT"),
 
-    GOODS_STOCK_SHORTAGE(296,"货品（id = %d）库存不足"),
-    GOODS_ONSALE_NOTEFFECTIVE(297, "货品(id=%d)不在有效的销售状态和时间"),
-    GOODS_ONSALE_CONFLICT(299,"与销售(id = %d)时间冲突"),
-
-    LATE_BEGINTIME(19, "开始时间不能晚于结束时间"),
-    ADV_SALE_TIMELATE(220, "尾款支付时间晚于活动结束时间"),
-    ADV_SALE_TIMEEARLY(221, "尾款支付时间早于活动开始时间"),
-    COUPON_TIMELATE(217, "优惠卷领卷时间晚于活动开始时间"),
-    /***************************************************
-     *    顾客模块错误码
-     **************************************************/
-    ADDRESS_OUTLIMIT(601,"达到地址簿上限"),
-
-    ORDERITEM_NOTSHARED(606,"订单明细无分享记录"),
-    CUSTOMERID_NOTEXIST(608,"登录用户id不存在"),
-    CUSTOMER_INVALID_ACCOUNT(609, "用户名不存在或者密码错误"),
-    CUSTOMER_FORBIDDEN(610,"用户被禁止登录"),
-    CUSTOMER_NAMEEXIST(611,"用户名已被注册"),
-    CUSTOMER_PASSWORDSAME(612,"不能与旧密码相同"),
-    CUSTOMER_MOBILEEXIST(613,"电话已被注册"),
-    CUSTOMER_MOBILEDIFF(614,"与系统预留的电话不一致"),
-    CUSTOMER_CARTNOTALLOW(615,"商品(id = %d)不能加入购物车"),
-
-    COUPON_NOTBEGIN(696,"未到优惠卷领取时间"),
-    COUPON_FINISH(697,"优惠卷领罄"),
-    COUPON_END(698,"优惠卷活动终止"),
-    COUPON_EXIST(699,"不可重复领优惠卷"),
-    /**************************************
-     *  售后模块
-     ************************************/
-    ARBITRATION_NOTSELF(701, "仲裁(id=%d)非本用户受理的仲裁"),
-    ARBITRATION_NOT_APPLICANT(702, "仲裁(id=%d)仅申请人可以撤销"),
-    AFTERSALE_NOT_RETURNCHANGE(703, "(id=%d)不是退换货售后"),
-    AFTERSALE_NOT_SELFSENDBACK(704, "(id=%d)不是自行寄回售后"),
-    AFTERSALE_INARBITRATION(705, "售后(id=%d)在仲裁中"),
-
-    /**************************************
-     *  服务模块
-     ************************************/
-
+    LATE_BEGINTIME(19, "ReturnNo.LATE_BEGINTIME"),
+    ADV_SALE_TIMELATE(220, "ReturnNo.ADV_SALE_TIMELATE"),
+    ADV_SALE_TIMEEARLY(221, "ReturnNo.ADV_SALE_TIMEEARLY"),
+    COUPON_TIMELATE(217, "ReturnNo.COUPON_TIMELATE"),
 
     /***************************************************
-     *    订单模块错误码
+     * 顾客模块错误码
      **************************************************/
-    ORDER_CHANGENOTALLOW(801,"订单(id=%d)地址费用变化"),
-    ITEM_OVERMAXQUANTITY(802,"销售对象(id=%d)的数量(%d)操过单次可购买数量(%d)"),
+    ADDRESS_OUTLIMIT(601, "ReturnNo.ADDRESS_OUTLIMIT"),
 
+    ORDERITEM_NOTSHARED(606, "ReturnNo.ORDERITEM_NOTSHARED"),
+    CUSTOMERID_NOTEXIST(608, "ReturnNo.CUSTOMERID_NOTEXIST"),
+    CUSTOMER_INVALID_ACCOUNT(609, "ReturnNo.CUSTOMER_INVALID_ACCOUNT"),
+    CUSTOMER_FORBIDDEN(610, "ReturnNo.CUSTOMER_FORBIDDEN"),
+    CUSTOMER_NAMEEXIST(611, "ReturnNo.CUSTOMER_NAMEEXIST"),
+    CUSTOMER_PASSWORDSAME(612, "ReturnNo.CUSTOMER_PASSWORDSAME"),
+    CUSTOMER_MOBILEEXIST(613, "ReturnNo.CUSTOMER_MOBILEEXIST"),
+    CUSTOMER_MOBILEDIFF(614, "ReturnNo.CUSTOMER_MOBILEDIFF"),
+    CUSTOMER_CARTNOTALLOW(615, "ReturnNo.CUSTOMER_CARTNOTALLOW"),
+
+    COUPON_NOTBEGIN(696, "ReturnNo.COUPON_NOTBEGIN"),
+    COUPON_FINISH(697, "ReturnNo.COUPON_FINISH"),
+    COUPON_END(698, "ReturnNo.COUPON_END"),
+    COUPON_EXIST(699, "ReturnNo.COUPON_EXIST"),
 
     /**************************************
-     *  地区模块
+     * 售后模块
      ************************************/
-    REGION_ABANDONE(901, "region.abandoned"),
-    REGION_INVALID(902, "region.invalid"),
+    ARBITRATION_NOTSELF(701, "ReturnNo.ARBITRATION_NOTSELF"),
+    ARBITRATION_NOT_APPLICANT(702, "ReturnNo.ARBITRATION_NOT_APPLICANT"),
+    AFTERSALE_NOT_RETURNCHANGE(703, "ReturnNo.AFTERSALE_NOT_RETURNCHANGE"),
+    AFTERSALE_NOT_SELFSENDBACK(704, "ReturnNo.AFTERSALE_NOT_SELFSENDBACK"),
+    AFTERSALE_INARBITRATION(705, "ReturnNo.AFTERSALE_INARBITRATION"),
 
+    /***************************************************
+     * 订单模块错误码
+     **************************************************/
+    ORDER_CHANGENOTALLOW(801, "ReturnNo.ORDER_CHANGENOTALLOW"),
+    ITEM_OVERMAXQUANTITY(802, "ReturnNo.ITEM_OVERMAXQUANTITY"),
 
     /**************************************
-     *  物流模块
+     * 地区模块
      ************************************/
-    FREIGHT_WAREHOUSEREGION_EXIST(997, "重复设置地区"),
-    FREIGHT_WAREHOUSELOGISTIC_EXIST(998, "重复设置物流"),
-    FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)");
+    REGION_ABANDONE(901, "ReturnNo.REGION_ABANDONE"),
+    REGION_INVALID(902, "ReturnNo.REGION_INVALID"),
+
+    /**************************************
+     * 物流模块
+     ************************************/
+    FREIGHT_WAREHOUSEREGION_EXIST(997, "ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST"),
+    FREIGHT_WAREHOUSELOGISTIC_EXIST(998, "ReturnNo.FREIGHT_WAREHOUSELOGISTIC_EXIST"),
+    FREIGHT_LOGISTIC_EXIST(999, "ReturnNo.FREIGHT_LOGISTIC_EXIST");
 
 
     private int errNo;
@@ -166,4 +157,4 @@ public enum ReturnNo {
     }
 
     public int getHttpStatus() {return httpStatus;}
-    }
+}

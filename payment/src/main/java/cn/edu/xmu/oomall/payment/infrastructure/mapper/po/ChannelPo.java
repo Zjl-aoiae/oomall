@@ -12,7 +12,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Entity
-@Table(name = "payment_channel", schema = "payment")
+@Table(name = "payment_channel")
 public class ChannelPo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
