@@ -2,62 +2,90 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "*" # 暴露所有监控端点
+
 spring:
+  # ============================
+  # 国际化 (i18n) 配置
+  # ============================
+  messages:
+    # 指定资源文件路径：resources/i18n/ 目录下的 messages 开头文件
+    basename: i18n/messages
+    encoding: UTF-8
+    cache-duration: 3600
+
+  # ============================
+  # Nacos 服务发现配置
+  # ============================
   cloud:
     nacos:
       discovery:
         server-addr: nacos:8848
+
+  # ============================
+  # Redis 缓存配置
+  # ============================
   data:
     redis:
       repositories:
-        #forbid redis to scan repositories
-        enabled: false
-  # redis:
+        enabled: false # 禁用 Redis Repositories 自动扫描
       host: redis
       database: 0
       password: 123456
+
+  # ============================
+  # 数据库 (MySQL + Druid) 配置
+  # ============================
   datasource:
-    #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
-    #database url
-    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
-    #database username and password
-    username: demouser
-    password: 20251010
-    #database connection pool
+    # 数据库连接 URL (含时区配置)
+    url: jdbc:mysql://mysql:3306/oomall_demo?serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    # 使用 Druid 连接池
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
-      initial-size: 3
-      min-idle: 3
-      max-active: 100
-      max-wait: 60000
+      initial-size: 3   # 初始化连接数
+      min-idle: 3       # 最小空闲连接
+      max-active: 100   # 最大活跃连接
+      max-wait: 60000   # 获取连接超时时间(ms)
+      # Druid 监控页面配置
       stat-view-servlet:
         login-username: admin
         login-password: 123456
         enabled: true
         url-pattern: /druid/*
-
+      # SQL 监控过滤
       filter:
         stat:
-          log-slow-sql: true
-          slow-sql-millis: 100
-      validation-query: select 1
+          log-slow-sql: true    # 开启慢 SQL 记录
+          slow-sql-millis: 100  # 慢 SQL 阈值(ms)
+      validation-query: select 1 # 连接有效性检测 SQL
+
+  # ============================
+  # JSON & JPA 配置
+  # ============================
   jackson:
-    time-zone: GMT+8
+    time-zone: GMT+8 # JSON 序列化时区
   jpa:
-    show-sql: true
+    show-sql: true # 控制台打印 SQL
     properties:
       hibernate:
-        format_sql: false
+        format_sql: false # 是否格式化打印的 SQL
 
+# ============================
+# Web 服务器配置
+# ============================
 server:
   port: 8085
   tomcat:
     threads:
-      max: 100
-      min-spare: 3
+      max: 100      # 最大工作线程数
+      min-spare: 3  # 最小空闲线程数
 
+# ============================
+# OOMall 业务自定义配置
+# ============================
 oomall:
   core:
     page-size:
@@ -66,6 +94,9 @@ oomall:
   region:
     timeout: 3600
 
+# ============================
+# 日志级别配置
+# ============================
 logging:
   level:
     cn.edu.xmu.javaee.core: debug

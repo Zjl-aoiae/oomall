@@ -8,7 +8,7 @@ import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.clonefactory.CloneFactory; // 注意：引用新的 CloneFactory
 import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.javaee.core.validation.UpdateGroup;
 import cn.edu.xmu.oomall.region.controller.dto.RegionDto;
@@ -21,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
@@ -51,7 +50,7 @@ public class AdminRegionController {
                                               @RequestParam(required = false, defaultValue = "1") Integer page,
                                               @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         List<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
         return new ReturnObject(new PageDto<>(regionList, page, pageSize));
@@ -70,7 +69,7 @@ public class AdminRegionController {
     public ReturnObject createSubRegions(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
                                          @Validated(NewGroup.class) @RequestBody RegionDto dto) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         Region region = CloneFactory.copy(new Region(), dto);
         IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
@@ -91,7 +90,7 @@ public class AdminRegionController {
     public ReturnObject updateRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
                                          @RequestBody @Validated(UpdateGroup.class) RegionDto dto) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         Region region = CloneFactory.copy(new Region(), dto);
         region.setId(id);
@@ -112,7 +111,7 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         this.regionService.abandonRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
@@ -130,7 +129,7 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         this.regionService.suspendRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
@@ -149,10 +148,9 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "地区", id, did));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
         }
         this.regionService.resumeRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
     }
-
 }

@@ -3,10 +3,8 @@ package cn.edu.xmu.oomall.region.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
@@ -14,12 +12,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -223,8 +218,9 @@ public class Region implements Serializable {
      */
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            // 修改点1：直接传入参数 "地区", id, 状态名
+            // 对应 properties: return.state.notallow={0}(id={1})的状态{2}不允许变动
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "地区", this.id, STATUSNAMES.get(this.status));
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -232,7 +228,10 @@ public class Region implements Serializable {
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_INVALID, String.format("上级地区%s不是正常的状态", invalidRegions.get(0).getName()));
+            // 修改点2：统一使用 REGION_INVALID 异常
+            // 原代码手动拼了字符串，这里改为传入无效的上级地区的 ID
+            // 对应 properties: region.invalid=地区(id={0})不是有效状态
+            throw new BusinessException(ReturnNo.REGION_INVALID, invalidRegions.get(0).getId());
         }
     }
 
@@ -245,8 +244,8 @@ public class Region implements Serializable {
         log.debug("changeStatus: id = {}, status = {}", this.id, status);
 
         if (!this.allowTransitStatus(status)) {
-            // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            // 修改点3：直接传入参数
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "地区", this.id, STATUSNAMES.get(this.status));
         }
 
         Region region = new Region();
@@ -287,8 +286,9 @@ public class Region implements Serializable {
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), this.id));
+            // 修改点4：直接传入 ID
+            // 对应 properties: region.abandoned=地区(id={0})已废弃
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.id);
         }
-
     }
 }

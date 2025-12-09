@@ -22,22 +22,30 @@ import jakarta.validation.constraints.NotNull;
 @CopyTo(Region.class)
 @Data
 public class RegionDto {
-    @NotBlank(message = "地区名不能为空", groups = {NewGroup.class})
+    @NotBlank(message = "{region.name.notnull}", groups = {NewGroup.class})
     private String name;
-    @NotBlank(message = "地区简称不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.shortname.notnull}", groups = {NewGroup.class})
     private String shortName;
-    @NotBlank(message = "地区全称不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.mergername.notnull}", groups = {NewGroup.class})
     private String mergerName;
-    @NotBlank(message = "地区拼音不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.pinyin.notnull}", groups = {NewGroup.class})
     private String pinyin;
-    @NotNull(message = "经度不能为空", groups = {NewGroup.class})
+
+    @NotNull(message = "{region.lng.notnull}", groups = {NewGroup.class})
     private Double lng;
-    @NotNull(message = "纬度不能为空", groups = {NewGroup.class})
+
+    @NotNull(message = "{region.lat.notnull}", groups = {NewGroup.class})
     private Double lat;
-    @NotBlank(message = "地区码不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.areacode.notnull}", groups = {NewGroup.class})
     private String areaCode;
-    @NotBlank(message = "邮政编码不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.zipcode.notnull}", groups = {NewGroup.class})
     private String zipCode;
-    @NotBlank(message = "电话区号不能为空", groups = {NewGroup.class})
+
+    @NotBlank(message = "{region.citycode.notnull}", groups = {NewGroup.class})
     private String cityCode;
 }
