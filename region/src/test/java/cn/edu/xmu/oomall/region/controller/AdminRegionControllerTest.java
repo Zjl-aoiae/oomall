@@ -1,12 +1,18 @@
 package cn.edu.xmu.oomall.region.controller;
 
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.region.RegionApplication;
+import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
+import cn.edu.xmu.oomall.region.service.RegionService;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -230,6 +236,72 @@ public class AdminRegionControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
 
+    }
+
+    @Test
+    void createSubRegionsAnemiaGivenValidParent() {
+        RegionDao regionDao = Mockito.mock(RegionDao.class);
+        RedisUtil redisUtil = Mockito.mock(RedisUtil.class);
+        RegionService regionService = new RegionService(regionDao, redisUtil);
+
+        Region parent = new Region();
+        parent.setId(3L);
+        parent.setLevel((byte) 1);
+        parent.setStatus(Region.VALID);
+
+        Mockito.when(regionDao.findById(3L)).thenReturn(parent);
+        Mockito.when(regionDao.insert(Mockito.any(Region.class), any(UserToken.class)))
+                .thenAnswer(invocation -> {
+                    Region newRegion = invocation.getArgument(0);
+                    newRegion.setId(9999L);
+                    return newRegion;
+                });
+
+        Region region = new Region();
+        region.setName("东城区风云再起");
+        region.setShortName("风云再起");
+        region.setMergerName("北京，东城，风云再起");
+        region.setPinyin("FengYunZaiQi");
+        region.setLng(116.416357);
+        region.setLat(39.928353);
+        region.setAreaCode("110101000000");
+        region.setZipCode("00100000");
+        region.setCityCode("010");
+
+        UserToken admin = UserToken.builder().id(1L).departId(0L).userLevel(1).name("admin").build();
+
+        IdNameTypeVo vo = regionService.createSubRegionsAnemia(3L, region, admin);
+
+        Mockito.verify(regionDao).findById(3L);
+        Mockito.verify(regionDao).insert(region, admin);
+
+        Assertions.assertEquals(Region.SUSPENDED, region.getStatus());
+        Assertions.assertEquals(Byte.valueOf((byte) (parent.getLevel() + 1)), region.getLevel());
+        Assertions.assertEquals(parent.getId(), region.getPid());
+        Assertions.assertEquals(9999L, vo.getId());
+        Assertions.assertEquals(region.getName(), vo.getName());
+    }
+
+    @Test
+    void createSubRegionsAnemiaGivenAbandonedParent() {
+        RegionDao regionDao = Mockito.mock(RegionDao.class);
+        RedisUtil redisUtil = Mockito.mock(RedisUtil.class);
+        RegionService regionService = new RegionService(regionDao, redisUtil);
+
+        Region parent = new Region();
+        parent.setId(3L);
+        parent.setLevel((byte) 1);
+        parent.setStatus(Region.ABANDONED);
+        Mockito.when(regionDao.findById(3L)).thenReturn(parent);
+
+        Region region = new Region();
+        region.setName("东城区风云再起");
+
+        UserToken admin = UserToken.builder().id(1L).departId(0L).userLevel(1).name("admin").build();
+
+        BusinessException ex = Assertions.assertThrows(BusinessException.class,
+                () -> regionService.createSubRegionsAnemia(3L, region, admin));
+        Assertions.assertEquals(ReturnNo.REGION_ABANDONE, ex.getErrno());
     }
 
     @Test

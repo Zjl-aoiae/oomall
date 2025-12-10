@@ -25,7 +25,10 @@ public enum ReturnNo {
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
-
+    // 登录 & 权限相关错误码
+    AUTH_INVALID_JWT(6, "JWT不合法", 401),
+    AUTH_NEED_LOGIN(15, "需要先登录", 401),
+    AUTH_NO_RIGHT(16, "无权限", 403),
     /**************************************
      *  支付模块
      ************************************/
@@ -110,8 +113,8 @@ public enum ReturnNo {
     /**************************************
      *  地区模块
      ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
+    REGION_ABANDONE(901, "ReturnNo.REGION_ABANDONE"),
+    REGION_INVALID(902, "ReturnNo.REGION_INVALID"),
 
 
     /**************************************

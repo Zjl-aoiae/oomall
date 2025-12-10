@@ -1,31 +1,36 @@
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
 spring:
+  application:
+    name: region-service
   cloud:
     nacos:
+      config:
+        enabled: false
       discovery:
-        server-addr: nacos:8848
+        enabled: false
+  # 原来的 Nacos 连接信息已停用；如需恢复，改回 enabled 为 true 并配置 server-addr
   data:
     redis:
       repositories:
         #forbid redis to scan repositories
         enabled: false
-  # redis:
-      host: redis
-      database: 0
-      password: 123456
+
+  messages:
+    # 这里的名字对应的是 classpath 下的资源文件名
+    # core 模块里是 messages*.properties
+    # region 模块里是 region-messages*.properties
+    basename: messages,region-messages
+    encoding: UTF-8
+
+  redis:
+    host:  113.44.223.166
+    database: 0
+    password: xigouzu
+
   datasource:
-    #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
-    #database url
-    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
-    #database username and password
-    username: demouser
-    password: 20251010
-    #database connection pool
+    url: jdbc:mysql://121.36.109.230:3306/region?serverTimezone=Asia/Shanghai
+    username: root
+    password: JavaEE2025-10-09
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 3
@@ -37,7 +42,6 @@ spring:
         login-password: 123456
         enabled: true
         url-pattern: /druid/*
-
       filter:
         stat:
           log-slow-sql: true

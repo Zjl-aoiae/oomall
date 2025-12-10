@@ -88,7 +88,8 @@ public class RegionService {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), parent.getId()));
+            // 地区已废弃：交给国际化模板处理
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, parent.getId());
         }
     }
 
@@ -103,7 +104,8 @@ public class RegionService {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), region.getId()));
+            // 地区已废弃
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, region.getId());
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);
