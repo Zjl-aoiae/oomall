@@ -224,7 +224,7 @@ public class Region implements Serializable {
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "地区", this.id, STATUSNAMES.get(this.status));
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -232,7 +232,8 @@ public class Region implements Serializable {
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_INVALID, String.format("上级地区%s不是正常的状态", invalidRegions.get(0).getName()));
+            // 上级地区不是有效状态，使用地区模块自己的国际化消息
+            throw new BusinessException(ReturnNo.REGION_INVALID, invalidRegions.get(0).getName());
         }
     }
 
@@ -246,7 +247,7 @@ public class Region implements Serializable {
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "地区", this.id, STATUSNAMES.get(this.status));
         }
 
         Region region = new Region();
@@ -287,7 +288,8 @@ public class Region implements Serializable {
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), this.id));
+            // 当前地区已废弃，使用地区模块自己的国际化错误信息
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.id);
         }
 
     }

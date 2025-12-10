@@ -5,6 +5,8 @@ management:
         include: "*"
 spring:
   cloud:
+    compatibility-verifier:
+      enabled: false
     nacos:
       discovery:
         server-addr: nacos:8848
@@ -22,9 +24,10 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     #database url
     url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
-    #database username and password
+    # #database username and password
     username: demouser
     password: 20251010
+    #database username and password
     #database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
@@ -50,6 +53,9 @@ spring:
     properties:
       hibernate:
         format_sql: false
+  messages:
+    basename: messages
+    encoding: UTF-8
 
 server:
   port: 8085
