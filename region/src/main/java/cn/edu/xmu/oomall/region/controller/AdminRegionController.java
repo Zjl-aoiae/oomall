@@ -73,7 +73,7 @@ public class AdminRegionController{
         validatePlatformPermission(did, id);
         Region region = CloneFactory.copy(new Region(), dto);
         IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
-        return new ReturnObject(ReturnNo.CREATED, vo);
+        return new ReturnObject(ReturnNo.CREATED, messageSource.getMessage(ReturnNo.CREATED.getMessage(), null,LocaleContextHolder.getLocale()),vo);
     }
 
     /**
@@ -94,7 +94,7 @@ public class AdminRegionController{
         region.setId(id);
         log.debug("updateRegionById: region = {}", region);
         this.regionService.updateById(region, user);
-        return new ReturnObject(ReturnNo.OK);
+        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
     }
 
     /**
@@ -110,7 +110,7 @@ public class AdminRegionController{
     public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.abandonRegion(id, user);
-        return new ReturnObject(ReturnNo.OK);
+        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
     }
 
     /**
@@ -126,7 +126,7 @@ public class AdminRegionController{
     public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.suspendRegion(id, user);
-        return new ReturnObject(ReturnNo.OK);
+        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
     }
 
     /**
@@ -143,7 +143,7 @@ public class AdminRegionController{
     public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.resumeRegion(id, user);
-        return new ReturnObject(ReturnNo.OK);
+        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
     }
 
     /**
