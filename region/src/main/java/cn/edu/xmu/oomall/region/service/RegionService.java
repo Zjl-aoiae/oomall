@@ -13,6 +13,8 @@ import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,11 +26,11 @@ import java.util.stream.Collectors;
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
 @Slf4j
-public class RegionService {
+public class RegionService  {
 
     private final RegionDao regionDao;
     private final RedisUtil redisUtil;
-
+    private final MessageSource messageSource;
 
     /**
      * 获取所有的下级地区
@@ -88,7 +90,7 @@ public class RegionService {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), parent.getId()));
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(),new Object[]{id},LocaleContextHolder.getLocale()));
         }
     }
 
@@ -103,7 +105,7 @@ public class RegionService {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), region.getId()));
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), new Object[]{region.getId()},LocaleContextHolder.getLocale()));
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);
@@ -175,5 +177,4 @@ public class RegionService {
         Region region = this.regionDao.findById(id);
         return this.regionDao.retrieveParentsRegions(region).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
-
 }
