@@ -106,14 +106,6 @@ public class Region implements Serializable{
         return ret;
     }
 
-    /**
-     * 获得当前状态名称
-     */
-    @JsonIgnore
-    public String getStatusName() {
-        return STATUSNAMES.get(this.status);
-    }
-
     @Setter
     @Getter
     private Long id;
@@ -195,6 +187,14 @@ public class Region implements Serializable{
     @ToString.Exclude
     private MessageSource messageSource;
 
+    /**
+     * 获得当前状态名称
+     */
+    @JsonIgnore
+    public String getStatusName() {
+        return messageSource.getMessage(STATUSNAMES.get(this.status), null, LocaleContextHolder.getLocale());
+    }
+
     @JsonIgnore
     public Region getParentRegion() {
         log.debug("getParentRegion: pid = {}", this.pid);
@@ -229,7 +229,7 @@ public class Region implements Serializable{
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
-            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),STATUSNAMES.get(this.status)};
+            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, this.messageSource.getMessage(ReturnNo.STATENOTALLOW.getMessage(), args, LocaleContextHolder.getLocale()));
         }
 
@@ -252,7 +252,7 @@ public class Region implements Serializable{
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),STATUSNAMES.get(this.status)};
+            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, this.messageSource.getMessage(ReturnNo.STATENOTALLOW.getMessage(), args, LocaleContextHolder.getLocale()));
         }
 
