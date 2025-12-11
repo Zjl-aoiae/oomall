@@ -151,7 +151,11 @@ public class RegionService  {
      * @return
      */
     public List<StatusDto> retrieveRegionsStates() {
-        return Region.STATUSNAMES.keySet().stream().map(key -> new StatusDto(key, Region.STATUSNAMES.get(key))).collect(Collectors.toList());
+        return Region.STATUSNAMES.keySet().stream().map(key -> {
+            String statusKey = Region.STATUSNAMES.get(key);
+            String statusName = this.messageSource.getMessage(statusKey, null, LocaleContextHolder.getLocale());
+            return new StatusDto(key, statusName);
+        }).collect(Collectors.toList());
     }
 
     /**

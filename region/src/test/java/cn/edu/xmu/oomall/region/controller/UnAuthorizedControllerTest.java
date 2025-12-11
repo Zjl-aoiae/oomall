@@ -44,6 +44,7 @@ class UnAuthorizedControllerTest {
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(STATES)
+                        .header("Accept-Language", "zh-CN")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
