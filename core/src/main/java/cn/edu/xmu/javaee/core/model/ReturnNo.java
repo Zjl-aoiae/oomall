@@ -110,8 +110,8 @@ public enum ReturnNo {
     /**************************************
      *  地区模块
      ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
+    REGION_ABANDONE(901, "ReturnNo.REGION_ABANDONE"),
+    REGION_INVALID(902, "ReturnNo.REGION_INVALID"),
 
 
     /**************************************
