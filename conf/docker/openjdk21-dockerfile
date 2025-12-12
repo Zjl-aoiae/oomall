@@ -1,37 +1,10 @@
-# OpenJDK 21 on Alpine Linux
-# 使用阿里云镜像加速
-FROM registry.cn-hangzhou.aliyuncs.com/acs/alpine:latest
+#罗芳魁
+FROM alpine:3.19
 
 LABEL maintainer="mingqiu@xmu.edu.cn" \
       description="OpenJDK 21 on Alpine Linux" \
       version="21"
 
-# 设置环境变量
-ENV LANG=C.UTF-8 \
-    LC_ALL=C.UTF-8 \
-    JAVA_HOME=/usr/lib/jvm/java-21-openjdk
-
-# 确保 PATH 包含 Java bin 目录（使用单独的 ENV 确保生效）
-ENV PATH="${JAVA_HOME}/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
-
-# 使用阿里云 Alpine 镜像源
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
-
-RUN echo "http://dl-cdn.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories && \
-    apk update && \
-    apk add --no-cache \
-    openjdk21 \
-    musl \
-    libc6-compat && \
-    rm -rf /var/cache/apk/* && \
-    rm -rf /tmp/* && \
-    # 确保 Java 可执行文件有正确的权限
-    chmod +x /usr/bin/java && \
-    chmod +x /usr/lib/jvm/java-21-openjdk/bin/java && \
-    chmod +x /usr/lib/jvm/java-21-openjdk/bin/javac
-
-#RUN java -version && \
-#    javac -version
-
-WORKDIR /app
-CMD ["java", "-version"]
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories \
+    && apk update \
+    && apk add --no-cache openjdk21
