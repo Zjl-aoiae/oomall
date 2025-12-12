@@ -11,6 +11,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
+import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -90,7 +91,7 @@ public class RegionService  {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(),new Object[]{id},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(),new Object[]{id},LocaleContextHolder.getLocale()));
         }
     }
 
@@ -105,7 +106,7 @@ public class RegionService  {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), new Object[]{region.getId()},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(), new Object[]{region.getId()},LocaleContextHolder.getLocale()));
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);

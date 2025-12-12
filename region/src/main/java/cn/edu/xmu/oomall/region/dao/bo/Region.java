@@ -10,6 +10,7 @@ import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
+import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
@@ -238,7 +239,7 @@ public class Region implements Serializable{
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_INVALID, this.messageSource.getMessage(ReturnNo.REGION_INVALID.getMessage(), new Long[]{this.id},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_INVALID, this.messageSource.getMessage(RegionReturnNo.REGION_INVALID.getMessage(), new Long[]{this.id},LocaleContextHolder.getLocale()));
         }
     }
 
@@ -294,7 +295,7 @@ public class Region implements Serializable{
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), new Object[]{this.id}, LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, this.messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(),new Object[]{this.id}, LocaleContextHolder.getLocale()));
         }
 
     }
