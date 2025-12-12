@@ -294,7 +294,7 @@ public class Region implements Serializable{
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), new String[]{String.valueOf(region.getId())}, LocaleContextHolder.getLocale()));
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.messageSource.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), new Object[]{this.id}, LocaleContextHolder.getLocale()));
         }
 
     }
