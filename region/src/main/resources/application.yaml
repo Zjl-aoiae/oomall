@@ -54,7 +54,7 @@ spring:
       hibernate:
         format_sql: false
   messages:
-    basename: messages
+    basename: messages,i18n/region/messages
     encoding: UTF-8
 
 server:
