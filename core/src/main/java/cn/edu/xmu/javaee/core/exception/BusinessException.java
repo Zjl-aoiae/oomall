@@ -1,25 +1,22 @@
-//School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.javaee.core.exception;
 
-
-import cn.edu.xmu.javaee.core.model.ReturnNo;
-
+import cn.edu.xmu.javaee.core.model.ErrorCode;
 
 public class BusinessException extends RuntimeException{
 
-    private ReturnNo errno;
+    private final ErrorCode errno;
 
-    public BusinessException(ReturnNo errno, String message) {
+    public BusinessException(ErrorCode errno, String message) {
         super(message);
         this.errno = errno;
     }
 
-    public BusinessException(ReturnNo errno) {
+    public BusinessException(ErrorCode errno) {
         super(errno.getMessage());
         this.errno = errno;
     }
 
-    public ReturnNo getErrno(){
+    public ErrorCode getErrno(){
         return this.errno;
     }
 }
