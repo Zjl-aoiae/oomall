@@ -14,6 +14,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.MessageSource;
+import org.springframework.context.MessageSourceAware;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -21,20 +25,15 @@ import org.springframework.stereotype.Repository;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
 
 
 @Repository
 @RefreshScope
 @RequiredArgsConstructor
 @Slf4j
-public class RegionDao {
+public class RegionDao  implements MessageSourceAware  {
     //Region缓存
     private final static String KEY = "R%d";
     //Region上级地区缓存
@@ -44,6 +43,8 @@ public class RegionDao {
 
     @Value("${oomall.region.timeout}")
     private int timeout;
+
+    private MessageSourceAccessor messageSourceAccessor;
 
     private final RegionPoMapper regionPoMapper;
     private final RedisUtil redisUtil;
@@ -175,9 +176,16 @@ public class RegionDao {
      * @return po对象
      */
     private RegionPo findPoById(Long id){
+        String[] args = new String[]{this.messageSourceAccessor.getMessage("Region.name"),id.toString()};
         return this.regionPoMapper.findById(id)
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
-                        "地区", id));
+                        this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(),args)));
 
+    }
+
+    @Override
+    public void setMessageSource(MessageSource messageSource) {
+        Locale locale = LocaleContextHolder.getLocale();
+        this.messageSourceAccessor = new MessageSourceAccessor(messageSource, locale);
     }
 }

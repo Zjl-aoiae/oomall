@@ -3,32 +3,39 @@ package cn.edu.xmu.oomall.region.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
+
 import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.oomall.region.dao.model.ReturnNo;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.MessageSourceAware;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
 @Slf4j
-public class RegionService {
+public class RegionService implements MessageSourceAware {
 
     private final RegionDao regionDao;
     private final RedisUtil redisUtil;
 
+    private MessageSourceAccessor messageSourceAccessor;
 
     /**
      * 获取所有的下级地区
@@ -87,12 +94,13 @@ public class RegionService {
             region.setPid(parent.getId());
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
-        } else {
+        }else {
             // 地区已废弃：交给国际化模板处理
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, parent.getId());
+            String[] args = {id.toString()};
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.messageSourceAccessor.getMessage(ReturnNo.REGION_ABANDONE.getMessage(), args));
         }
-    }
 
+    }
     /**
      * 通过id更新地区
      * 废弃地区不能修改
@@ -105,7 +113,8 @@ public class RegionService {
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
             // 地区已废弃
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, region.getId());
+            String[] args = {region.getId().toString()};
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.messageSourceAccessor.getMessage(ReturnNo.REGION_ABANDONE.getMessage(),args));
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);
@@ -176,6 +185,12 @@ public class RegionService {
         log.debug("retrieveParentsRegionsById: id = {}", id);
         Region region = this.regionDao.findById(id);
         return this.regionDao.retrieveParentsRegions(region).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
+    }
+
+    @Override
+    public void setMessageSource(MessageSource messageSource) {
+        Locale locale = LocaleContextHolder.getLocale();
+        this.messageSourceAccessor = new MessageSourceAccessor(messageSource, locale);
     }
 
 }

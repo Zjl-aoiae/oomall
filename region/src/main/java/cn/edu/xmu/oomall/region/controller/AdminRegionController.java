@@ -16,11 +16,16 @@ import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.service.RegionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.MessageSourceAware;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
@@ -33,8 +38,10 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 @Transactional
 @RequiredArgsConstructor
 @Slf4j
-public class AdminRegionController {
+public class AdminRegionController implements MessageSourceAware {
     private final RegionService regionService;
+
+    private MessageSourceAccessor messageSourceAccessor;
 
     /**
      * 管理员查询在地区下的子地区
@@ -51,8 +58,10 @@ public class AdminRegionController {
                                               @RequestParam(required = false, defaultValue = "1") Integer page,
                                               @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         if (!PLATFORM.equals(did)) {
-            // 原来是 String.format(...)，现在改成使用带参数的 BusinessException 构造函数
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         List<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
         return new ReturnObject(new PageDto<>(regionList, page, pageSize));
@@ -71,7 +80,9 @@ public class AdminRegionController {
     public ReturnObject createSubRegions(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
                                          @Validated(NewGroup.class) @RequestBody RegionDto dto) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         Region region = CloneFactory.copy(new Region(), dto);
         IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
@@ -92,7 +103,9 @@ public class AdminRegionController {
     public ReturnObject updateRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
                                          @RequestBody @Validated(UpdateGroup.class) RegionDto dto) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         Region region = CloneFactory.copy(new Region(), dto);
         region.setId(id);
@@ -113,7 +126,9 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         this.regionService.abandonRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
@@ -131,7 +146,9 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         this.regionService.suspendRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
@@ -150,10 +167,18 @@ public class AdminRegionController {
     @Audit(departName = "platforms")
     public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "地区", id, did);
+            String[] args = {this.messageSourceAccessor.getMessage("Region.name"), id.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE,
+                    this.messageSourceAccessor.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(),args));
         }
         this.regionService.resumeRegion(id, user);
         return new ReturnObject(ReturnNo.OK);
+    }
+
+    @Override
+    public void setMessageSource(MessageSource messageSource) {
+        Locale locale = LocaleContextHolder.getLocale();
+        this.messageSourceAccessor = new MessageSourceAccessor(messageSource, locale);
     }
 
 }

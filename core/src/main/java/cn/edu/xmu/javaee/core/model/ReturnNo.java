@@ -8,7 +8,7 @@ import java.util.Map;
  * 各模块公用的错误码
  * @author Ming Qiu
  */
-public enum ReturnNo {
+public enum ReturnNo implements ErrorCode {
 
     OK(0,"ReturnNo.OK"),
     CREATED(1, "ReturnNo.CREATED", 201),
@@ -153,13 +153,16 @@ public enum ReturnNo {
         return returnNoMap.get(code);
     }
 
+    @Override
     public int getErrNo() {
         return errNo;
     }
 
+    @Override
     public String getMessage(){
         return message;
     }
 
+    @Override
     public int getHttpStatus() {return httpStatus;}
-    }
+}

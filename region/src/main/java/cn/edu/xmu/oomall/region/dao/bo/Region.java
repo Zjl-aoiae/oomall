@@ -224,8 +224,7 @@ public class Region implements Serializable {
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动 —— 交给国际化模板处理
-            throw new BusinessException(ReturnNo.STATENOTALLOW,
-                    "地区", this.id, STATUSNAMES.get(this.status));
+            throw new BusinessException(ReturnNo.STATENOTALLOW);
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -236,7 +235,7 @@ public class Region implements Serializable {
             return this.changeStatus(Region.VALID, user);
         } else {
             // 上级地区状态不正常：只传上级地区名字，由模板拼出整句话
-            throw new BusinessException(ReturnNo.REGION_INVALID,
+            throw new BusinessException(cn.edu.xmu.oomall.region.dao.model.ReturnNo.REGION_INVALID,
                     invalidRegions.get(0).getName());
         }
     }
@@ -251,8 +250,7 @@ public class Region implements Serializable {
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW,
-                    "地区", this.id, STATUSNAMES.get(this.status));
+            throw new BusinessException(ReturnNo.STATENOTALLOW);
         }
 
         Region region = new Region();
@@ -294,8 +292,10 @@ public class Region implements Serializable {
             return this.regionDao.insert(region, user);
         } else {
             // 地区已废弃
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, this.id);
+            throw new BusinessException(cn.edu.xmu.oomall.region.dao.model.ReturnNo.REGION_ABANDONE,
+                    String.valueOf(this.id));
         }
 
     }
 }
+

@@ -64,7 +64,7 @@ public class ControllerAspect {
             retVal = new ReturnObject(exception.getErrno(), exception.getMessage());
         }
 
-        ReturnNo code = retVal.getCode();
+        cn.edu.xmu.javaee.core.model.ErrorCode code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;

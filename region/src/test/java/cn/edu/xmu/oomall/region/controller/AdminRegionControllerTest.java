@@ -21,6 +21,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.context.support.ResourceBundleMessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -82,7 +83,7 @@ public class AdminRegionControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                        
+
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
@@ -243,6 +244,10 @@ public class AdminRegionControllerTest {
         RegionDao regionDao = Mockito.mock(RegionDao.class);
         RedisUtil redisUtil = Mockito.mock(RedisUtil.class);
         RegionService regionService = new RegionService(regionDao, redisUtil);
+        ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+        messageSource.setBasenames("region-messages", "messages");
+        messageSource.setDefaultEncoding("UTF-8");
+        regionService.setMessageSource(messageSource);
 
         Region parent = new Region();
         parent.setId(3L);
@@ -287,6 +292,10 @@ public class AdminRegionControllerTest {
         RegionDao regionDao = Mockito.mock(RegionDao.class);
         RedisUtil redisUtil = Mockito.mock(RedisUtil.class);
         RegionService regionService = new RegionService(regionDao, redisUtil);
+        ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
+        messageSource.setBasenames("region-messages", "messages");
+        messageSource.setDefaultEncoding("UTF-8");
+        regionService.setMessageSource(messageSource);
 
         Region parent = new Region();
         parent.setId(3L);
@@ -301,7 +310,7 @@ public class AdminRegionControllerTest {
 
         BusinessException ex = Assertions.assertThrows(BusinessException.class,
                 () -> regionService.createSubRegionsAnemia(3L, region, admin));
-        Assertions.assertEquals(ReturnNo.REGION_ABANDONE, ex.getErrno());
+        Assertions.assertEquals(cn.edu.xmu.oomall.region.dao.model.ReturnNo.REGION_ABANDONE, ex.getErrno());
     }
 
     @Test
