@@ -3,7 +3,6 @@ package cn.edu.xmu.javaee.core.exception;
 
 
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.I18nUtil;
 
 /**
  * 业务异常
@@ -11,6 +10,14 @@ import cn.edu.xmu.javaee.core.util.I18nUtil;
 public class BusinessException extends RuntimeException{
 
     private ReturnNo errno;
+    /**
+     * 国际化消息编码
+     */
+    private String messageCode;
+    /**
+     * 国际化占位参数
+     */
+    private Object[] args;
 
     /**
      * 使用自定义消息的构造函数（不做国际化解析）
@@ -18,6 +25,8 @@ public class BusinessException extends RuntimeException{
     public BusinessException(ReturnNo errno, String message) {
         super(message);
         this.errno = errno;
+        this.messageCode = null;
+        this.args = null;
     }
 
     /**
@@ -26,6 +35,8 @@ public class BusinessException extends RuntimeException{
     public BusinessException(ReturnNo errno) {
         super(errno.getMessage());
         this.errno = errno;
+        this.messageCode = errno.getMessage();
+        this.args = new Object[0];
     }
 
     /**
@@ -36,11 +47,21 @@ public class BusinessException extends RuntimeException{
      * @param args  占位参数
      */
     public BusinessException(ReturnNo errno, Object... args) {
-        super(I18nUtil.getMessage(errno.getMessage(), args));
+        super(errno.getMessage());
         this.errno = errno;
+        this.messageCode = errno.getMessage();
+        this.args = args;
     }
 
     public ReturnNo getErrno(){
         return this.errno;
+    }
+
+    public String getMessageCode() {
+        return messageCode;
+    }
+
+    public Object[] getArgs() {
+        return args;
     }
 }
