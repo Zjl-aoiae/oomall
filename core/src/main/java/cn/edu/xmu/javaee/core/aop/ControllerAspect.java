@@ -2,7 +2,7 @@
 package cn.edu.xmu.javaee.core.aop;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.ErrorCode;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -64,7 +64,7 @@ public class ControllerAspect {
             retVal = new ReturnObject(exception.getErrno(), exception.getMessage());
         }
 
-        ReturnNo code = retVal.getCode();
+        ErrorCode code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;

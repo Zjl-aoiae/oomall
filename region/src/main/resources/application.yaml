@@ -8,6 +8,9 @@ spring:
     nacos:
       discovery:
         server-addr: nacos:8848
+  messages:
+    basename: messages,i18n/region/messages
+    encoding: UTF-8
   data:
     redis:
       repositories:

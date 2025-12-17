@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 
+import cn.edu.xmu.javaee.core.model.ErrorCode;
+
 /**
  * 返回对象
  * @author Ming Qiu
@@ -18,7 +20,7 @@ public class ReturnObject {
      * 错误号
      */
     @JsonIgnore
-    ReturnNo code;
+    ErrorCode code;
 
     /**
      * 自定义的错误码
@@ -37,7 +39,7 @@ public class ReturnObject {
      */
     public ReturnObject() {
         this.code = ReturnNo.OK;
-        this.errMsg = ReturnNo.OK.getMessage();
+        this.errMsg = this.code.getMessage();
     }
 
     /**
@@ -53,7 +55,7 @@ public class ReturnObject {
      * 有错误码的构造函数
      * @param code 错误码
      */
-    public ReturnObject(ReturnNo code) {
+    public ReturnObject(ErrorCode code) {
         this.code = code;
         this.errMsg = code.getMessage();
     }
@@ -63,7 +65,7 @@ public class ReturnObject {
      * @param code 错误码
      * @param errMsg 自定义message
      */
-    public ReturnObject(ReturnNo code, String errMsg) {
+    public ReturnObject(ErrorCode code, String errMsg) {
         this(code);
         this.errMsg = errMsg;
     }
@@ -73,7 +75,7 @@ public class ReturnObject {
      * @param code 错误码
      * @param data 返回值
      */
-    public ReturnObject(ReturnNo code, Object data) {
+    public ReturnObject(ErrorCode code, Object data) {
         this(code);
         this.data = data;
     }
@@ -84,7 +86,7 @@ public class ReturnObject {
      * @param errMsg 自定义message
      * @param data 返回值
      */
-    public ReturnObject(ReturnNo code, String errMsg, Object data) {
+    public ReturnObject(ErrorCode code, String errMsg, Object data) {
         this(code, errMsg);
         this.data = data;
     }
