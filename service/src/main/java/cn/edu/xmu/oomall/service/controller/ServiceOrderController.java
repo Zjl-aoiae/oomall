@@ -3,7 +3,6 @@ package cn.edu.xmu.oomall.service.controller;
 import cn.edu.xmu.javaee.core.aop.Audit;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import cn.edu.xmu.oomall.service.service.ServiceOrderService;
 import lombok.RequiredArgsConstructor;
@@ -32,10 +31,9 @@ public class ServiceOrderController {
     @PostMapping("/shops/{shopId}/aftersales/{id}/serviceorders")
     @Audit(departName = "shops")
     public ReturnObject createServiceOrder(@PathVariable Long shopId,
-                                           @PathVariable Long id,
-                                           @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+                                           @PathVariable Long id) {
         log.debug("createServiceOrder: shopId = {}, aftersaleId = {}", shopId, id);
-        ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id, user);
+        ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id);
         return new ReturnObject(ReturnNo.CREATED, serviceOrder);
     }
 }

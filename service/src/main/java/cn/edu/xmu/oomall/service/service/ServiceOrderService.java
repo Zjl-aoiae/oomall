@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.service.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import lombok.extern.slf4j.Slf4j;
@@ -21,10 +20,9 @@ public interface ServiceOrderService {
      *
      * @param shopId    店铺 ID
      * @param serviceId 服务关联 ID（时序图中的 id，例如售后单 ID）
-     * @param user      操作人信息
      * @return 创建成功的服务单 BO
      */
-    ServiceOrder createService(Long shopId, Long serviceId, UserToken user);
+    ServiceOrder createService(Long shopId, Long serviceId);
 }
 
 /**
@@ -46,13 +44,13 @@ class ServiceOrderServiceImpl implements ServiceOrderService {
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ServiceOrder createService(Long shopId, Long serviceId, UserToken user) {
+    public ServiceOrder createService(Long shopId, Long serviceId) {
         // 对应 [shopId == NULL] → SHOP_ERROR
         if (shopId == null) {
             throw new BusinessException(ReturnNo.SHOP_ERROR);
         }
         // 时序图 2：调用 Dao 的 create(serviceId)
-        return serviceOrderDao.create(serviceId, user);
+        return serviceOrderDao.create(serviceId);
     }
 }
 

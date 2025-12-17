@@ -1,6 +1,5 @@
 package cn.edu.xmu.oomall.service.dao;
 
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import cn.edu.xmu.oomall.service.mapper.ServiceOrderPoMapper;
 import cn.edu.xmu.oomall.service.mapper.po.ServiceOrderPo;
@@ -51,7 +50,7 @@ public class ServiceOrderDao {
      * 时序图 5：save(serviceId)
      * 这里用于保存已有服务单（例如状态变更等场景）
      */
-    public void save(ServiceOrder order, UserToken user) {
+    public void save(ServiceOrder order) {
         ServiceOrderPo po = bo2po(order);
         serviceOrderMapper.save(po);
     }
@@ -68,7 +67,7 @@ public class ServiceOrderDao {
      * 4. getAllservicedata(serviceId)   （目前仅作为占位，真实实现可在此补充）
      * 5. save(serviceId)
      */
-    public ServiceOrder create(Long serviceId, UserToken user) {
+    public ServiceOrder create(Long serviceId) {
         log.debug("create: serviceId = {}", serviceId);
         ServiceOrder order = new ServiceOrder();
         order.setStatus(ServiceOrder.STATUS_VALID);
