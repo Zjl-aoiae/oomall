@@ -119,7 +119,8 @@ public enum ReturnNo {
      ************************************/
     FREIGHT_WAREHOUSEREGION_EXIST(997, "重复设置地区"),
     FREIGHT_WAREHOUSELOGISTIC_EXIST(998, "重复设置物流"),
-    FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)");
+    FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)"),
+    SHOP_ERROR(900,"店铺不能为空" );
 
 
     private int errNo;
