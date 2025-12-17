@@ -5,12 +5,12 @@ import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.dao.bo.Activity;
-import cn.edu.xmu.oomall.product.dao.bo.GrouponAct;
-import cn.edu.xmu.oomall.product.mapper.jpa.OnsalePoMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.po.OnsalePo;
+import cn.edu.xmu.oomall.product.model.Activity;
+import cn.edu.xmu.oomall.product.model.GrouponAct;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.OnsalePoMapper;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.po.OnsalePo;
 import cn.edu.xmu.oomall.product.model.Threshold;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ public class AdminGrouponActControllerTest {
     private RedisUtil redisUtil;
 
     @SpyBean
-    ShopMapper shopMapper;
+    ShopClient shopClient;
 
     @SpyBean
     private OnsalePoMapper onsalePoMapper;
@@ -432,7 +432,7 @@ public class AdminGrouponActControllerTest {
 
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
         Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        doReturn(ret).when(shopMapper).getShopById(2L);
+        doReturn(ret).when(shopClient).getShopById(2L);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/groupons/{id}", 2, 4)
                         .header("authorization", shopToken3)
@@ -451,7 +451,7 @@ public class AdminGrouponActControllerTest {
 
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
         Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
-        Mockito.doReturn(ret).when(shopMapper).getShopById(2L);
+        Mockito.doReturn(ret).when(shopClient).getShopById(2L);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/groupons/{id}", 2, 4)
                         .header("authorization", shopToken3)

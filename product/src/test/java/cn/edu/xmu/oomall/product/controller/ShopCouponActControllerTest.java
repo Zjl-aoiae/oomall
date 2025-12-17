@@ -4,12 +4,11 @@ import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
-import cn.edu.xmu.oomall.product.ProductApplication;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.mapper.jpa.ActivityPoMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.mapper.po.ActivityPo;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.ActivityPoMapper;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.infrastructure.mapper.po.ActivityPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -42,7 +41,7 @@ public class ShopCouponActControllerTest {
 
     @MockBean
     @Autowired
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
 
     @SpyBean
     private ActivityPoMapper activityPoMapper;
@@ -128,7 +127,7 @@ public class ShopCouponActControllerTest {
         internalReturnObject.setErrno(0);
         internalReturnObject.setErrmsg("成功");
         internalReturnObject.setData(shop);
-        Mockito.when(shopMapper.getShopById(Mockito.anyLong())).thenReturn(internalReturnObject);
+        Mockito.when(shopClient.getShopById(Mockito.anyLong())).thenReturn(internalReturnObject);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/couponactivities", 2L)
                 .header("authorization", adminToken)
@@ -341,7 +340,7 @@ public class ShopCouponActControllerTest {
         internalReturnObject.setErrno(0);
         internalReturnObject.setErrmsg("成功");
         internalReturnObject.setData(shop);
-        Mockito.when(shopMapper.getShopById(Mockito.anyLong())).thenReturn(internalReturnObject);
+        Mockito.when(shopClient.getShopById(Mockito.anyLong())).thenReturn(internalReturnObject);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/couponactivities/{id}", 2L, 101L)
                         .header("authorization", adminToken)

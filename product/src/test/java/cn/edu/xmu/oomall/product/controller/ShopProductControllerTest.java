@@ -7,11 +7,11 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
-import cn.edu.xmu.oomall.product.dao.bo.OnSale;
-import cn.edu.xmu.oomall.product.mapper.openfeign.ShopMapper;
-import cn.edu.xmu.oomall.product.mapper.openfeign.po.Shop;
-import cn.edu.xmu.oomall.product.service.OnsaleService;
-import cn.edu.xmu.oomall.product.service.listener.DeleteOnSaleConsumer;
+import cn.edu.xmu.oomall.product.model.OnSale;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
+import cn.edu.xmu.oomall.product.infrastructure.openfeign.po.Shop;
+import cn.edu.xmu.oomall.product.application.OnsaleService;
+import cn.edu.xmu.oomall.product.adaptor.listener.DeleteOnSaleConsumer;
 import org.apache.rocketmq.client.producer.SendCallback;
 import org.apache.rocketmq.client.producer.SendResult;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
@@ -56,7 +56,7 @@ public class ShopProductControllerTest {
     private RedisUtil redisUtil;
 
     @MockBean
-    private ShopMapper shopMapper;
+    private ShopClient shopClient;
 
     @MockBean
     private RocketMQTemplate rocketMQTemplate;
@@ -102,7 +102,7 @@ public class ShopProductControllerTest {
         retObj.setErrmsg("成功");
         retObj.setData(shop);
 
-        when(shopMapper.getShopById(5L)).thenReturn(retObj);
+        when(shopClient.getShopById(5L)).thenReturn(retObj);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_ONSALES_ID, 5, 18)
                         .header("authorization",  shopToken5)
@@ -131,7 +131,7 @@ public class ShopProductControllerTest {
         retObj.setErrno(0);
         retObj.setErrmsg("成功");
         retObj.setData(shop);
-        when(shopMapper.getShopById(8L)).thenReturn(retObj);
+        when(shopClient.getShopById(8L)).thenReturn(retObj);
 
 
         // 模拟Redis缓存
