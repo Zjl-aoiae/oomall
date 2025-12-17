@@ -11,6 +11,8 @@ logs
 *.iml
 *.ipr
 *.MF
+.jlsp/
+*.jlsp/
 
 ### NetBeans ###
 /nbproject/private/
