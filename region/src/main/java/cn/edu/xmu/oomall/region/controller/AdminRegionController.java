@@ -8,7 +8,7 @@ import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.clonefactory.CloneFactory;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.javaee.core.validation.UpdateGroup;
 import cn.edu.xmu.oomall.region.controller.dto.RegionDto;
