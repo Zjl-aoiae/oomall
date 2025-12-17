@@ -21,10 +21,10 @@ spring:
     #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
     #database url
-    url: jdbc:mysql://localhost:3306/region?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
     #database username and password
     username: demouser
-    password: 123245
+    password: 20251010
     #database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
