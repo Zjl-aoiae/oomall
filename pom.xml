@@ -18,6 +18,16 @@
     <name>oomall</name>
     <description>the tutorial project for course "SE", "OOAD" and "JavaEE" in Informatics School Xiamen University
     </description>
+    <dependencies>
+        <dependency>
+            <groupId>cn.edu.xmu.javaee</groupId>
+            <artifactId>core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+    </dependencies>
     <packaging>pom</packaging>
 
     <properties>

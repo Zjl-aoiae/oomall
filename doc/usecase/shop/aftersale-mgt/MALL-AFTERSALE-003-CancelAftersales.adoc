@@ -5,7 +5,7 @@
 [frame="none"]
 [cols="1,1"]
 !===
-! 用例编号：MALL-AFTERSALE-003
+! 用例编号：MALL-AFTERSALE-004
 ! 用例名称：取消售后 (Cancel After-sales)
 
 |

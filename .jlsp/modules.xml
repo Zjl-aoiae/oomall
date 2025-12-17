@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/core/.jlsp/core.iml" filepath="$PROJECT_DIR$/core/.jlsp/core.iml" />
+      <module fileurl="file://$PROJECT_DIR$/freight/.jlsp/freight.iml" filepath="$PROJECT_DIR$/freight/.jlsp/freight.iml" />
+      <module fileurl="file://$PROJECT_DIR$/gateway/.jlsp/gateway.iml" filepath="$PROJECT_DIR$/gateway/.jlsp/gateway.iml" />
+      <module fileurl="file://$PROJECT_DIR$/logistics/.jlsp/logistics.iml" filepath="$PROJECT_DIR$/logistics/.jlsp/logistics.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.jlsp/oomall.iml" filepath="$PROJECT_DIR$/.jlsp/oomall.iml" />
+      <module fileurl="file://$PROJECT_DIR$/payment/.jlsp/payment.iml" filepath="$PROJECT_DIR$/payment/.jlsp/payment.iml" />
+      <module fileurl="file://$PROJECT_DIR$/prodorder/.jlsp/prodorder.iml" filepath="$PROJECT_DIR$/prodorder/.jlsp/prodorder.iml" />
+      <module fileurl="file://$PROJECT_DIR$/product/.jlsp/product.iml" filepath="$PROJECT_DIR$/product/.jlsp/product.iml" />
+      <module fileurl="file://$PROJECT_DIR$/region/.jlsp/region.iml" filepath="$PROJECT_DIR$/region/.jlsp/region.iml" />
+      <module fileurl="file://$PROJECT_DIR$/shop/.jlsp/shop.iml" filepath="$PROJECT_DIR$/shop/.jlsp/shop.iml" />
+    </modules>
+  </component>
+</project>

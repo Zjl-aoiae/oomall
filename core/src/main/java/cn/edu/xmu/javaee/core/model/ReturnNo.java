@@ -26,6 +26,9 @@ public enum ReturnNo {
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
 
+    AUTH_INVALID_JWT(11, "ReturnNo.AUTH_INVALID_JWT"),
+
+    AUTH_NEED_LOGIN(12, "ReturnNo.AUTH_NEED_LOGIN"),
     /**************************************
      *  支付模块
      ************************************/
@@ -95,9 +98,13 @@ public enum ReturnNo {
     AFTERSALE_NOT_SELFSENDBACK(704, "(id=%d)不是自行寄回售后"),
     AFTERSALE_INARBITRATION(705, "售后(id=%d)在仲裁中"),
 
+    AFTERSALE_NULL_ID(706, "售后单ID不存在"),
+    AFTERSALE_WRONG_SHOP_ID(707, "售后单不属于该商户"),
+    AFTERSALE_WRONG_STATUS(708, "售后单已审核，无法重复审核"),
     /**************************************
      *  服务模块
      ************************************/
+    SERVICE_NULL_SHOP_ID(771, "未找到商户"),
 
 
     /***************************************************
