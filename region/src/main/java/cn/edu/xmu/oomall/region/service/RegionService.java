@@ -8,7 +8,6 @@ import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.oomall.region.exception.RegionBusinessException;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
@@ -94,7 +93,11 @@ public class RegionService {
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
             // 地区已废弃：交给国际化模板处理
-            throw new RegionBusinessException(RegionReturnNo.REGION_ABANDONE, parent.getId());
+            throw new BusinessException(
+                    RegionReturnNo.REGION_ABANDONE.getErrNo(),  // 901
+                    RegionReturnNo.REGION_ABANDONE.getMessageKey(),  // "region.error.abandoned"
+                    parent.getId()  // 地区ID作为参数传递给消息
+            );
         }
     }
 
@@ -109,7 +112,11 @@ public class RegionService {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new RegionBusinessException(RegionReturnNo.REGION_ABANDONE, region.getId());
+            throw new BusinessException(
+                    RegionReturnNo.REGION_ABANDONE.getErrNo(),  // 901
+                    RegionReturnNo.REGION_ABANDONE.getMessageKey(),  // "region.error.abandoned"
+                    region.getId()  // 地区ID作为参数传递给消息
+            );
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);

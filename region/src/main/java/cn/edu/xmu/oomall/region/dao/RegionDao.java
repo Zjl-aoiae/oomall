@@ -72,11 +72,6 @@ public class RegionDao {
     public Region findById(@NotNull Long id){
         log.debug("findById: id = {}", id);
 
-        if (id == null) {
-            log.error("findById called with null id");
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "id is null");
-        }
-
         assert (!Objects.isNull(id)): "id can not be null";
 
         String key = String.format(KEY, id);

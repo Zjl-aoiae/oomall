@@ -9,7 +9,6 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
-import cn.edu.xmu.oomall.region.exception.RegionBusinessException;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -234,8 +233,10 @@ public class Region implements Serializable {
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new RegionBusinessException(RegionReturnNo.REGION_INVALID,
-                    String.format("上级地区%s不是正常的状态", invalidRegions.get(0).getName()));
+            throw new BusinessException(
+                    RegionReturnNo.REGION_INVALID.getErrNo(),  // 获取错误码
+                    String.format("上级地区%s不是正常的状态", invalidRegions.get(0).getName())  // 消息
+            );
         }
     }
 
@@ -290,7 +291,11 @@ public class Region implements Serializable {
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new RegionBusinessException(RegionReturnNo.REGION_ABANDONE, this.id);
+            throw new BusinessException(
+                    RegionReturnNo.REGION_ABANDONE.getErrNo(),
+                    RegionReturnNo.REGION_ABANDONE.getMessageKey(),  // 注意这里是 getMessageKey()
+                    this.id
+            );
         }
 
     }
