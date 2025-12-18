@@ -17,6 +17,8 @@ import org.springframework.cloud.context.config.annotation.RefreshScope;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.io.Serializable;
 import java.time.Instant;
@@ -47,6 +49,7 @@ public class RegionDao {
 
     private final RegionPoMapper regionPoMapper;
     private final RedisUtil redisUtil;
+    private final MessageSource messageSource;
 
     public void build(Region bo) {
         bo.setRegionDao(this);
@@ -68,6 +71,7 @@ public class RegionDao {
      */
     public Region findById(@NotNull Long id){
         log.debug("findById: id = {}", id);
+
         assert (!Objects.isNull(id)): "id can not be null";
 
         String key = String.format(KEY, id);
@@ -156,9 +160,19 @@ public class RegionDao {
         if (Objects.isNull(parentIds)){
             //缓存中没有
             List<Region> regions = new ArrayList<>();
-            while(regions.size() < 10 && !Region.TOP_ID.equals(region.getId())) {
-                region = this.findById(region.getPid());
-                regions.add(region);
+            Long parentId = region.getPid();
+
+            // 当父级ID不是0时继续查询
+            while (parentId != 0 && parentId != null) {
+                try {
+                    Region parent = this.findById(parentId);
+                    regions.add(parent);
+                    parentId = parent.getPid();  // 获取下一级父级ID
+                } catch (BusinessException e) {
+                    // 如果父级地区不存在，停止查询
+                    log.warn("Parent region {} not found in chain", parentId);
+                    break;
+                }
             }
             this.redisUtil.set(key, (ArrayList<Long>) regions.stream().map(Region::getId).collect(Collectors.toList()), timeout);
             log.debug("retrieveParentsRegions: regions = {}", regions);
@@ -176,6 +190,6 @@ public class RegionDao {
      */
     private RegionPo findPoById(Long id){
         return this.regionPoMapper.findById(id)
-                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id)));
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.valueOf(id)));
     }
 }
