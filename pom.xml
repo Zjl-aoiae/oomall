@@ -32,14 +32,14 @@
 
     <modules>
         <module>core</module>
-        <module>freight</module>
-        <module>product</module>
+        <!-- <module>freight</module> -->
+        <!-- <module>product</module> -->
         <module>prodorder</module>
         <module>gateway</module>
         <module>region</module>
-        <module>logistics</module>
-        <module>payment</module>
-        <module>shop</module>
+        <!-- <module>logistics</module> -->
+        <!-- <module>payment</module> -->
+        <!-- <module>shop</module> -->
     </modules>
 
     <dependencyManagement>
@@ -232,6 +232,13 @@
                     <source>${java.version}</source>
                     <target>${java.version}</target>
                     <encoding>UTF-8</encoding>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
 

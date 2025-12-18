@@ -2,7 +2,7 @@
 package cn.edu.xmu.javaee.core.aop;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.ErrorCode;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -32,11 +34,17 @@ import static cn.edu.xmu.javaee.core.model.Constants.END_TIME;
 public class ControllerAspect {
     private final Logger logger = LoggerFactory.getLogger(ControllerAspect.class);
 
+    private final MessageSource messageSource;
+
     @Value("${oomall.core.page-size.max}")
     private int max_page_size;
 
     @Value("${oomall.core.page-size.default}")
     private int default_page_size;
+
+    public ControllerAspect(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
 
     /**
      * 所有返回值为ReturnObject的Controller
@@ -61,13 +69,35 @@ public class ControllerAspect {
             retVal = (ReturnObject) jp.proceed(newArgs);
         } catch (BusinessException exception) {
             logger.info("doAround: BusinessException， errno = {}", exception.getErrno());
-            retVal = new ReturnObject(exception.getErrno(), exception.getMessage());
+            String resolvedMessage = resolveMessage(exception);
+            retVal = new ReturnObject(exception.getErrno(), resolvedMessage);
         }
 
-        ReturnNo code = retVal.getCode();
+        ErrorCode code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;
+    }
+
+    /**
+     * Resolve business error message at controller layer using MessageSource.
+     */
+    private String resolveMessage(BusinessException exception) {
+        String key = exception.getMessage();
+        try {
+            return messageSource.getMessage(key, exception.getArgs(), LocaleContextHolder.getLocale());
+        } catch (Exception ex) {
+            // Fallback: format with args or return key
+            Object[] args = exception.getArgs();
+            if (args != null && args.length > 0) {
+                try {
+                    return String.format(key, args);
+                } catch (Exception ignore) {
+                    return key;
+                }
+            }
+            return key;
+        }
     }
 
     /**

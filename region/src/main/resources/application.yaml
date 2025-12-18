@@ -8,6 +8,9 @@ spring:
     nacos:
       discovery:
         server-addr: nacos:8848
+  messages:
+    basename: messages,i18n/region/messages
+    encoding: UTF-8
   data:
     redis:
       repositories:
@@ -21,7 +24,7 @@ spring:
     #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
     #database url
-    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/region?serverTimezone=Asia/Shanghai
     #database username and password
     username: demouser
     password: 20251010
