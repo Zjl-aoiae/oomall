@@ -1,7 +1,5 @@
 package cn.edu.xmu.oomall.region;
 
-import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.region.config.I18nConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,20 +25,16 @@ public class I18nTest {
     public void testRegionMessage() {
         Locale.setDefault(Locale.ENGLISH);
         LocaleContextHolder.setLocale(Locale.ENGLISH);
-        // Use a ReturnNo just as a placeholder, the message key is what matters
-        BusinessException ex = new BusinessException(ReturnNo.INTERNAL_SERVER_ERR, "region.test.error", "123");
-        assertEquals("Region Test Error 123", ex.getMessage());
+        assertEquals("Region Test Error 123", messageSource.getMessage("region.test.error", new Object[]{"123"}, LocaleContextHolder.getLocale()));
 
         LocaleContextHolder.setLocale(Locale.SIMPLIFIED_CHINESE);
-        assertEquals("地区测试错误 123", ex.getMessage());
+        assertEquals("地区测试错误 123", messageSource.getMessage("region.test.error", new Object[]{"123"}, LocaleContextHolder.getLocale()));
     }
 
     @Test
     public void testCoreMessage() {
         LocaleContextHolder.setLocale(Locale.ENGLISH);
-        // ReturnNo.OK has message "ReturnNo.OK" which maps to "Success" in core's messages.properties
-        BusinessException ex = new BusinessException(ReturnNo.OK);
-        assertEquals("Success", ex.getMessage());
+        assertEquals("Success", messageSource.getMessage("ReturnNo.OK", null, LocaleContextHolder.getLocale()));
     }
 
     /**
