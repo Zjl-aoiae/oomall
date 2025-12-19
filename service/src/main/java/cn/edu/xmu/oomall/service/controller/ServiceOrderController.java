@@ -29,11 +29,12 @@ public class ServiceOrderController {
      * 对应时序图中的 CreateService(shopId, id, user)
      */
     @PostMapping("/shops/{shopId}/aftersales/{id}/serviceorders")
-    @Audit(departName = "shops")
+    // @Audit(departName = "shops")
     public ReturnObject createServiceOrder(@PathVariable Long shopId,
                                            @PathVariable Long id) {
         log.debug("createServiceOrder: shopId = {}, aftersaleId = {}", shopId, id);
         ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id);
+        System.out.println("revieved api");
         return new ReturnObject(ReturnNo.CREATED, serviceOrder);
     }
 }

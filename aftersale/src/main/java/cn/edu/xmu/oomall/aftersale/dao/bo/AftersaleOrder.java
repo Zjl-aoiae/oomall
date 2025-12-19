@@ -11,21 +11,23 @@ import java.time.LocalDateTime;
 public class AftersaleOrder {
 
     @Builder
-    public AftersaleOrder(Long id, Long creatorId, String creatorName, Long modifierId, String modifierName,
-                         LocalDateTime gmtCreate, LocalDateTime gmtModified,
-                         String aftersaleSn, Integer type, Integer quantity, String address,
+    public AftersaleOrder(Long id, String aftersale_sn,
+                         Integer type, Integer quantity, String address,
                          String contact, String mobile, String serialNo, Long orderId, int orderItemId,
                          Integer status, Long applyRefundAmount, LocalDateTime time,
                          Integer result, String reasonCustomer, String reasonShop,
                          Long shopId, String serviceOrderId, Long expressId,
                          LocalDateTime confirmTime) {
         super();
+        this.id = id;
+        this.aftersale_sn = aftersale_sn;
         this.type = type;
         this.quantity = quantity;
         this.address = address;
         this.contact = contact;
         this.mobile = mobile;
         this.serialNo = serialNo;
+        this.orderId = orderId;
         this.orderItemId = orderItemId;
         this.status = status;
         this.applyRefundAmount = applyRefundAmount;
@@ -40,6 +42,8 @@ public class AftersaleOrder {
     }
 
     private Long id;
+
+    private String aftersale_sn;
 
     private Integer type;                 // 0仅退款 1退货退款 2服务
 
@@ -78,5 +82,4 @@ public class AftersaleOrder {
     private LocalDateTime confirmTime;    // 审核时间
 
     private Long confirmedBy;             // 审核人
-
 }

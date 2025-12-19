@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  service:  # 修改为你的模块名称
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee-11group/service:0.0.1-SNAPSHOT  # 修改镜像地址
+    networks:
+      - javaee-proxy
+    ports:
+      - target: 8082  # 容器端口
+        published: 8082  # 主机端口
+        protocol: tcp
+    volumes:
+      - /root/logs/service:/app/logs  # 修改日志路径
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/oomall  # 使用服务名而不是IP
+      - SPRING_DATASOURCE_USERNAME=demouser
+      - TZ=Asia/Shanghai
+    deploy:
+      mode: replicated
+      replicas: 2  # 可以根据需要调整副本数
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    depends_on:
+      - mysql
+    command:
+      - "--spring.datasource.password=123245"
+      - "--server.tomcat.threads.max=300"
+      - "--spring.datasource.druid.max-active=300"
+      - "--spring.datasource.druid.min-idle=100"
+      - "--spring.datasource.druid.initial-size=100"
+      - "--spring.datasource.druid.stat-view-servlet.login-password=123245"
+      - "--spring.profiles.active=prod"
+
+networks:
+  javaee-proxy:
+    driver: overlay
+    attachable: true
+    external: true

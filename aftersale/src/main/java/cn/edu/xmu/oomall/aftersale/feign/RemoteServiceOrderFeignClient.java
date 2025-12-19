@@ -23,5 +23,6 @@ public interface RemoteServiceOrderFeignClient {
     ReturnObject createServiceOrder(
         @PathVariable("shopId") Long shopId, // 与目标接口路径参数名完全一致
         @PathVariable("id") Long aftersaleId // 目标接口的 {id} 对应售后ID
+
     );
 }

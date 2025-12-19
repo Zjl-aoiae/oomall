@@ -1,22 +1,42 @@
 # 最简配置，只包含必须项
 spring:
+  data:
+    redis:
+      repositories:
+        enabled: false
+    jpa:
+      repositories:
+        enabled: false
+
   datasource:
-    url: jdbc:mysql://localhost:3306/aftersale
+    url: jdbc:mysql://localhost:3306/oomall
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
 
 server:
   port: 8082
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 100
+    uri-encoding: UTF-8
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
 
 # 启用SQL日志
 logging:
   level:
     org.springframework.jdbc.core.JdbcTemplate: DEBUG
-# OpenFeign配置（如果需要调用其他服务）
+# OpenFeign配置
 feign:
   client:
     config:
+      remote-service-order:
+        url: http://localhost:8083  # 这里填写 service 模块的实际地址和端口
       default:
         connect-timeout: 5000
         read-timeout: 10000

@@ -1,0 +1,18 @@
+### 测试创建服务单 API
+### 接口：POST /internal/shops/{shopId}/aftersales/{id}/serviceorders
+
+POST http://localhost:8083/internal/shops/1/aftersales/1/serviceorders
+Content-Type: application/json
+
+###
+
+### 测试健康检查
+GET http://localhost:8083/actuator/health
+
+###
+
+### 查看所有端点
+GET http://localhost:8083/actuator
+
+###
+
