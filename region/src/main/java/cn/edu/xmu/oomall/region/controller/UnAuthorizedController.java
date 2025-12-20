@@ -12,6 +12,8 @@ import cn.edu.xmu.oomall.region.service.RegionService;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +27,7 @@ import java.util.List;
 @Slf4j
 public class UnAuthorizedController {
     private final RegionService regionService;
+    private final MessageSource messageSource;
 
     /**
      * 地区状态
@@ -33,6 +36,11 @@ public class UnAuthorizedController {
     @GetMapping("/regions/states")
     public ReturnObject getRegionsState() {
         List<StatusDto> dtoList = this.regionService.retrieveRegionsStates();
+        dtoList.forEach(dto -> {
+            String nameKey = dto.getName();
+            String name = messageSource.getMessage(nameKey, null, LocaleContextHolder.getLocale());
+            dto.setName(name);
+        });
         return new ReturnObject(ReturnNo.OK, dtoList);
     }
 

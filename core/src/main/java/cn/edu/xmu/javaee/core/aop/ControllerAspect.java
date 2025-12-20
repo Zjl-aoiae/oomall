@@ -2,7 +2,7 @@
 package cn.edu.xmu.javaee.core.aop;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.ErrorNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,6 +13,8 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -38,6 +40,12 @@ public class ControllerAspect {
     @Value("${oomall.core.page-size.default}")
     private int default_page_size;
 
+    private final MessageSource messageSource;
+
+    public ControllerAspect(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
+
     /**
      * 所有返回值为ReturnObject的Controller
      *
@@ -59,12 +67,43 @@ public class ControllerAspect {
         try {
             Object[] newArgs = checkPageTimeLimit(request, paramNames, args);
             retVal = (ReturnObject) jp.proceed(newArgs);
+            // 处理正常返回的国际化：将errMsg从消息 key 翻译为实际文案
+            if (retVal != null && retVal.getErrMsg() != null) {
+                ErrorNo code = retVal.getCode();
+                String messageKey = retVal.getErrMsg();
+                if (messageKey.startsWith("ReturnNo.")) {
+                    String translatedMsg = messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
+                    retVal = new ReturnObject(code, translatedMsg, retVal.getData());
+                }
+            }
         } catch (BusinessException exception) {
             logger.info("doAround: BusinessException， errno = {}", exception.getErrno());
-            retVal = new ReturnObject(exception.getErrno(), exception.getMessage());
+            ErrorNo code = exception.getErrno();
+            Object[] exArgs = exception.getArgs();
+            String errMsg;
+            if (exArgs != null && exArgs.length > 0) {
+                Object[] resolvedArgs = new Object[exArgs.length];
+                for (int i = 0; i < exArgs.length; i++) {
+                    Object arg = exArgs[i];
+                    // 约定所有 String 类型参数都视为消息 key,其它类型作为占位值
+                    if (arg instanceof String) {
+                        resolvedArgs[i] = messageSource.getMessage((String) arg, null, LocaleContextHolder.getLocale());
+                    } else if (arg instanceof Number) {
+                        // 数字类型转为字符串,避免MessageFormat添加千位分隔符
+                        resolvedArgs[i] = String.valueOf(arg);
+                    } else {
+                        resolvedArgs[i] = arg;
+                    }
+                }
+                errMsg = messageSource.getMessage(code.getMessage(), resolvedArgs, LocaleContextHolder.getLocale());
+            } else {
+                // 兼容旧代码：直接使用异常中的 message
+                errMsg = exception.getMessage();
+            }
+            retVal = new ReturnObject(code, errMsg);
         }
 
-        ReturnNo code = retVal.getCode();
+        ErrorNo code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;
