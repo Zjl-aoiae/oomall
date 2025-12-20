@@ -11,10 +11,15 @@ import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmAftersaleDto;
 import cn.edu.xmu.oomall.aftersale.controller.dto.CreateAftersaleDto;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ModifyAftersaleDto;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveAftersaleDto;
+import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.HistoryDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.Aftersale;
 import cn.edu.xmu.oomall.aftersale.dao.bo.History;
+import cn.edu.xmu.oomall.aftersale.infrastructure.openfeign.OrderClient;
+import cn.edu.xmu.oomall.aftersale.infrastructure.openfeign.ServiceClient;
+import cn.edu.xmu.oomall.aftersale.infrastructure.openfeign.po.OrderItemPo;
+import cn.edu.xmu.oomall.aftersale.infrastructure.openfeign.vo.SimpleServiceOrderVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -38,6 +43,8 @@ public class AftersaleService {
 
     private final AftersaleDao aftersaleDao;
     private final HistoryDao historyDao;
+    private final OrderClient orderClient;
+    private final ServiceClient serviceClient;
 
     /**
      * 获得售后单的所有状态
@@ -57,8 +64,28 @@ public class AftersaleService {
      * 顾客提交售后单
      */
     public Aftersale createAftersale(Long orderItemId, CreateAftersaleDto dto, UserToken user) {
-        // TODO: 需要调用订单模块接口检查订单明细的有效数量
+        // 调用订单模块接口检查订单明细的有效数量
+        InternalReturnObject<OrderItemPo> orderItemResult = orderClient.getOrderItemById(orderItemId);
+        
+        if (orderItemResult.getErrno() != ReturnNo.OK.getErrNo()) {
+            throw new BusinessException(ReturnNo.getReturnNoByCode(orderItemResult.getErrno()),
+                    orderItemResult.getErrmsg());
+        }
+        
+        OrderItemPo orderItem = orderItemResult.getData();
+        if (orderItem == null) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
+                    String.format("订单明细(id=%d)不存在", orderItemId));
+        }
+        
         // 检查申请的数量小于订单明细中有效商品的数量（未退货换货）
+        Long validQuantity = orderItem.getValidQuantity() != null ? 
+                orderItem.getValidQuantity() : Long.valueOf(orderItem.getQuantity());
+        
+        if (dto.getQuantity() > validQuantity) {
+            throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR,
+                    String.format("申请数量(%d)超过订单明细有效数量(%d)", dto.getQuantity(), validQuantity));
+        }
         
         Aftersale aftersale = new Aftersale();
         aftersale.setType(dto.getType());
@@ -66,8 +93,12 @@ public class AftersaleService {
         aftersale.setReason(dto.getReason());
         aftersale.setOrderItemId(orderItemId);
         aftersale.setCustomerId(user.getId());
-        // TODO: 需要调用订单模块接口获取店铺ID
-        // aftersale.setShopId(shopId);
+        // 从订单明细获取店铺ID
+        if (orderItem.getShopId() != null) {
+            aftersale.setShopId(orderItem.getShopId());
+        } else {
+            log.warn("订单明细(id={})没有店铺ID，售后单将无法设置店铺ID", orderItemId);
+        }
         
         if (Objects.nonNull(dto.getConsignee())) {
             aftersale.setRegionId(dto.getConsignee().getRegionId());
@@ -86,9 +117,26 @@ public class AftersaleService {
      * 顾客查询所有的可申请售后的订单明细
      */
     public PageDto<Object> queryAllReturnOrder(Integer page, Integer pageSize, UserToken user) {
-        // TODO: 需要调用订单模块接口查询可申请售后的订单明细
+        // 调用订单模块接口查询可申请售后的订单明细
         // 已经申请过退货或者换货的订单明细不会返回
-        return new PageDto<>(List.of(), page, pageSize);
+        InternalReturnObject<List<OrderItemPo>> result = orderClient.getReturnableOrderItems(
+                user.getId(), page, pageSize);
+        
+        if (result.getErrno() != ReturnNo.OK.getErrNo()) {
+            throw new BusinessException(ReturnNo.getReturnNoByCode(result.getErrno()),
+                    result.getErrmsg());
+        }
+        
+        List<Object> orderItemList = result.getData() != null ? 
+                result.getData().stream()
+                        .map(orderItem -> {
+                            // 转换为VO或DTO返回
+                            // TODO: 可以创建OrderItemVo类来封装返回数据
+                            return orderItem;
+                        })
+                        .collect(Collectors.toList()) : List.of();
+        
+        return new PageDto<>(orderItemList, page, pageSize);
     }
 
     /**
@@ -209,9 +257,30 @@ public class AftersaleService {
      * 商户查询售后的服务单信息
      */
     public Object getAfterService(Long shopId, Long id, UserToken user) {
-        // TODO: 需要调用服务模块接口查询服务单信息
         Aftersale aftersale = aftersaleDao.findByIdAndShopId(id, shopId);
-        return aftersale.getServiceId();
+        Long serviceId = aftersale.getServiceId();
+        
+        if (serviceId == null) {
+            return null;
+        }
+        
+        // 调用服务模块接口查询服务单信息
+        try {
+            InternalReturnObject<SimpleServiceOrderVo> serviceResult = 
+                serviceClient.getServiceOrderById(shopId, serviceId);
+            
+            if (serviceResult.getErrno() == ReturnNo.OK.getErrNo() && serviceResult.getData() != null) {
+                return serviceResult.getData();
+            } else {
+                log.warn("查询服务单(id={})失败: {}，返回serviceId", serviceId, serviceResult.getErrmsg());
+                // 调用失败时返回serviceId作为fallback，保持向后兼容
+                return serviceId;
+            }
+        } catch (Exception e) {
+            log.error("调用服务模块查询服务单异常，服务单id: {}，返回serviceId", serviceId, e);
+            // 调用异常时返回serviceId作为fallback，保持向后兼容
+            return serviceId;
+        }
     }
 }
 
