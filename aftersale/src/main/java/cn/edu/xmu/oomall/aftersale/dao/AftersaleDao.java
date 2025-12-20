@@ -77,7 +77,6 @@ public class AftersaleDao {
 
         return AftersaleOrder.builder()
                 .id(entity.getId())
-                .aftersale_sn(entity.getAftersaleSn())
                 .type(entity.getType())
                 .quantity(entity.getQuantity())
                 .address(entity.getAddress())
@@ -96,6 +95,7 @@ public class AftersaleDao {
                 .serviceOrderId(entity.getServiceOrderId())
                 .expressId(entity.getExpressId())
                 .confirmTime(entity.getConfirmTime())
+                .confirmedBy(entity.getConfirmedBy())
                 .build();
     }
 
@@ -127,6 +127,7 @@ public class AftersaleDao {
         entity.setServiceOrderId(bo.getServiceOrderId());
         entity.setExpressId(bo.getExpressId());
         entity.setConfirmTime(bo.getConfirmTime());
+        entity.setConfirmedBy(bo.getConfirmedBy());
 
         return entity;
     }

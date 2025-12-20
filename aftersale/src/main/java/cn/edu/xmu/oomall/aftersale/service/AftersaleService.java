@@ -37,17 +37,17 @@ public class AftersaleService {
         // 1. 查找售后单（带店铺权限验证）
         AftersaleOrder aftersaleOrder = aftersaleDao.findById(afterSaleOrderId);
         if (aftersaleOrder == null) {
-            System.out.println("AFTERSALE_NULL_ID");
+            log.error("AFTERSALE_NULL_ID: aftersaleId={}", afterSaleOrderId);
             throw new BusinessException(ReturnNo.AFTERSALE_NULL_ID);
         }
 
         if(!Objects.equals(aftersaleOrder.getShopId(), shopId)){
-            System.out.println("AFTERSALE_WRONG_SHOP_ID");
+            log.error("AFTERSALE_WRONG_SHOP_ID: expectedShopId={}, requestShopId={}", aftersaleOrder.getShopId(), shopId);
             throw new BusinessException(ReturnNo.AFTERSALE_WRONG_SHOP_ID);
         }
 
         if (!Objects.equals(aftersaleOrder.getStatus(), NEW)) { // 不是未审核状态
-            System.out.println("AFTERSALE_WRONG_STATUS");
+            log.error("AFTERSALE_WRONG_STATUS: currentStatus={}", aftersaleOrder.getStatus());
             throw new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS);
         }
 
@@ -57,44 +57,55 @@ public class AftersaleService {
 
         switch (confirm){
             case Service -> {
-                System.out.println("confirming");
+                log.info("Confirm Service: set status SERVICE_PENDING and call remote service");
                 aftersaleOrder.setStatus(SERVICE_PENDING);
                 aftersaleOrder.setConfirmTime(LocalDateTime.now());
-                System.out.println("setted");
-
+                log.info("Status updated, calling RemoteServiceOrderFeignClient.createServiceOrder(shopId={}, aftersaleId={})", shopId, afterSaleOrderId);
                 ReturnObject returnObject = remoteServiceOrderFeignClient.createServiceOrder(shopId, afterSaleOrderId);
-
-                System.out.println("sent");
+                log.info("Remote service responded: {}", returnObject);
             }
-            case RefundOnly -> throw new RuntimeException("RefundOnly");
-            case RefundAndReturn -> throw new RuntimeException("RefundAndReturn");
+            case RefundOnly -> {
+                log.info("Confirm RefundOnly: merchant chooses refund only");
+                aftersaleOrder.setStatus(REFUND_PENDING);
+                aftersaleOrder.setConfirmTime(LocalDateTime.now());
+            }
+            case RefundAndReturn -> {
+                log.info("Confirm RefundAndReturn: merchant chooses return+refund");
+                aftersaleOrder.setStatus(RETURN_PENDING);
+                aftersaleOrder.setConfirmTime(LocalDateTime.now());
+            }
 
             default -> throw new RuntimeException("WRONG_CONFIRM");
         }
 
         aftersaleDao.save(aftersaleOrder);
-        System.out.println("saved");
+        log.info("Aftersale order saved: id={}, newStatus={}", afterSaleOrderId, aftersaleOrder.getStatus());
     }
 
     // 取消售后：校验归属与可取消状态，记录原因后标记为已取消
     public void cancelAftersale(Long shopId, Long afterSaleOrderId, String reason) {
         AftersaleOrder aftersaleOrder = aftersaleDao.findById(afterSaleOrderId);
         if (aftersaleOrder == null) {
+            log.error("AFTERSALE_NULL_ID: aftersaleId={}", afterSaleOrderId);
             throw new BusinessException(ReturnNo.AFTERSALE_NULL_ID);
         }
 
         if (!Objects.equals(aftersaleOrder.getShopId(), shopId)) {
+            log.error("AFTERSALE_WRONG_SHOP_ID: expectedShopId={}, requestShopId={}", aftersaleOrder.getShopId(), shopId);
             throw new BusinessException(ReturnNo.AFTERSALE_WRONG_SHOP_ID);
         }
 
         if (!isCancelable(aftersaleOrder.getStatus())) {
             // 用专用错误码明确告知不可取消的状态
+            log.error("AFTERSALE_CANCEL_NOT_ALLOWED: currentStatus={}", aftersaleOrder.getStatus());
             throw new BusinessException(ReturnNo.AFTERSALE_CANCEL_NOT_ALLOWED);
         }
 
         // 状态模式分发：按当前状态执行对应的取消逻辑（写入原因并置为已取消）
         AftersaleState state = aftersaleStateFactory.from(aftersaleOrder.getStatus());
+        log.info("Cancel by state: id={}, state={}, reason={}", afterSaleOrderId, aftersaleOrder.getStatus(), reason);
         state.cancel(aftersaleOrder, reason);
         aftersaleDao.save(aftersaleOrder);
+        log.info("Aftersale order canceled and saved: id={}", afterSaleOrderId);
     }
 }

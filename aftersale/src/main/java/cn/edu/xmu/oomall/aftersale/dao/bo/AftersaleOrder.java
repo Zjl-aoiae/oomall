@@ -11,16 +11,15 @@ import java.time.LocalDateTime;
 public class AftersaleOrder {
 
     @Builder
-    public AftersaleOrder(Long id, String aftersale_sn,
+    public AftersaleOrder(Long id,
                          Integer type, Integer quantity, String address,
                          String contact, String mobile, String serialNo, Long orderId, int orderItemId,
                          Integer status, Long applyRefundAmount, LocalDateTime time,
                          Integer result, String reasonCustomer, String reasonShop,
                          Long shopId, String serviceOrderId, Long expressId,
-                         LocalDateTime confirmTime) {
+                         LocalDateTime confirmTime, Long confirmedBy) {
         super();
         this.id = id;
-        this.aftersale_sn = aftersale_sn;
         this.type = type;
         this.quantity = quantity;
         this.address = address;
@@ -39,11 +38,10 @@ public class AftersaleOrder {
         this.serviceOrderId = serviceOrderId;
         this.expressId = expressId;
         this.confirmTime = confirmTime;
+        this.confirmedBy = confirmedBy;
     }
 
     private Long id;
-
-    private String aftersale_sn;
 
     private Integer type;                 // 0仅退款 1退货退款 2服务
 

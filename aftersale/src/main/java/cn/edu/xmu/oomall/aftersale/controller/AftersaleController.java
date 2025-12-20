@@ -29,13 +29,9 @@ public class AftersaleController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long afterSaleOrderId,
             @PathVariable("confirm") Confirm confirm) {
-
-        try {
-            aftersaleService.confirmAftersale(shopId, afterSaleOrderId, confirm);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
-        }
+        log.info("Confirm request: shopId={}, aftersaleId={}, confirm={}", shopId, afterSaleOrderId, confirm);
+        aftersaleService.confirmAftersale(shopId, afterSaleOrderId, confirm);
+        return ResponseEntity.ok().build();
     }
 
         // 取消售后：顾客或商家根据状态撤销售后单并写入取消原因
@@ -51,11 +47,8 @@ public class AftersaleController {
             @Parameter(description = "店铺ID", required = true) @PathVariable("shopId") Long shopId,
             @Parameter(description = "售后单ID", required = true) @PathVariable("id") Long afterSaleOrderId,
             @Parameter(description = "取消原因", required = true) @PathVariable("reason") String reason) {
-        try {
-            aftersaleService.cancelAftersale(shopId, afterSaleOrderId, reason);
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.internalServerError().build();
-        }
+        log.info("Cancel request: shopId={}, aftersaleId={}, reason={}", shopId, afterSaleOrderId, reason);
+        aftersaleService.cancelAftersale(shopId, afterSaleOrderId, reason);
+        return ResponseEntity.ok().build();
     }
 }

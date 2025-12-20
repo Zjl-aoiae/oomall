@@ -15,4 +15,12 @@ public final class AftersaleStatus {
     public static final int REJECTED = 4;        // 已拒绝
     public static final int FINISHED = 5;        // 已完成
     public static final int CANCELED = 6;        // 已取消
+
+    // 是否可取消：待审核/待退款/待退货/待服务
+    public static boolean isCancelable(Integer status) {
+        if (status == null) {
+            return false;
+        }
+        return status == NEW || status == REFUND_PENDING || status == RETURN_PENDING || status == SERVICE_PENDING;
+    }
 }
