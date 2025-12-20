@@ -61,7 +61,7 @@ public class AftersaleOrder {
 
     private int orderItemId;             // 订单明细ID
 
-    private Integer status;               // 状态：0未审核 1已审核 2待寄回验收 3服务商接受 5已完成
+    private Integer status;               // 状态：0待审核 1待退款 2待退货 3待服务 4已拒绝 5已完成 6已取消
 
     private Long applyRefundAmount;       // 申请退款金额
 

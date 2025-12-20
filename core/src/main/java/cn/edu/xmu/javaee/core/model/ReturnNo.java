@@ -101,6 +101,7 @@ public enum ReturnNo {
     AFTERSALE_NULL_ID(706, "售后单ID不存在"),
     AFTERSALE_WRONG_SHOP_ID(707, "售后单不属于该商户"),
     AFTERSALE_WRONG_STATUS(708, "售后单已审核，无法重复审核"),
+    AFTERSALE_CANCEL_NOT_ALLOWED(709, "售后单当前状态不可取消"),
     /**************************************
      *  服务模块
      ************************************/

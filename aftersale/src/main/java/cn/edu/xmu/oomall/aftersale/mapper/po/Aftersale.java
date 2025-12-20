@@ -46,7 +46,7 @@ public class Aftersale {
     private Integer orderItemId;
 
     @Column(name = "status")
-    private Integer status;
+    private Integer status; // 0待审核 1待退款 2待退货 3待服务 4已拒绝 5已完成 6已取消
 
     @Column(name = "apply_refund_amount")
     private Long applyRefundAmount;
