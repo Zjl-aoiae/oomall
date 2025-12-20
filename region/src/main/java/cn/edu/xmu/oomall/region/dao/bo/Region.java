@@ -15,8 +15,6 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.io.Serializable;
 import java.time.Instant;
@@ -183,17 +181,12 @@ public class Region implements Serializable{
     @ToString.Exclude
     private RegionDao regionDao;
 
-    @Setter
-    @JsonIgnore
-    @ToString.Exclude
-    private MessageSource messageSource;
-
     /**
      * 获得当前状态名称
      */
     @JsonIgnore
     public String getStatusName() {
-        return messageSource.getMessage(STATUSNAMES.get(this.status), null, LocaleContextHolder.getLocale());
+        return STATUSNAMES.get(this.status);
     }
 
     @JsonIgnore
@@ -230,8 +223,7 @@ public class Region implements Serializable{
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
-            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),this.getStatusName()};
-            throw new BusinessException(ReturnNo.STATENOTALLOW, this.messageSource.getMessage(ReturnNo.STATENOTALLOW.getMessage(), args, LocaleContextHolder.getLocale()));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -239,7 +231,7 @@ public class Region implements Serializable{
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_INVALID, this.messageSource.getMessage(RegionReturnNo.REGION_INVALID.getMessage(), new Long[]{this.id},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_INVALID, this.id);
         }
     }
 
@@ -253,8 +245,7 @@ public class Region implements Serializable{
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            String []args={ this.messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()),String.valueOf(this.id),this.getStatusName()};
-            throw new BusinessException(ReturnNo.STATENOTALLOW, this.messageSource.getMessage(ReturnNo.STATENOTALLOW.getMessage(), args, LocaleContextHolder.getLocale()));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
         }
 
         Region region = new Region();
@@ -295,7 +286,7 @@ public class Region implements Serializable{
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, this.messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(),new Object[]{this.id}, LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, this.id);
         }
 
     }

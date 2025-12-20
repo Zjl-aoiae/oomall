@@ -16,8 +16,6 @@ import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.service.RegionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -37,7 +35,6 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 @Slf4j
 public class AdminRegionController{
     private final RegionService regionService;
-    private final MessageSource messageSource;
 
     /**
      * 管理员查询在地区下的子地区
@@ -73,7 +70,7 @@ public class AdminRegionController{
         validatePlatformPermission(did, id);
         Region region = CloneFactory.copy(new Region(), dto);
         IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
-        return new ReturnObject(ReturnNo.CREATED, messageSource.getMessage(ReturnNo.CREATED.getMessage(), null,LocaleContextHolder.getLocale()),vo);
+        return new ReturnObject(ReturnNo.CREATED, vo);
     }
 
     /**
@@ -94,7 +91,7 @@ public class AdminRegionController{
         region.setId(id);
         log.debug("updateRegionById: region = {}", region);
         this.regionService.updateById(region, user);
-        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
+        return new ReturnObject(ReturnNo.OK);
     }
 
     /**
@@ -110,7 +107,7 @@ public class AdminRegionController{
     public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.abandonRegion(id, user);
-        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
+        return new ReturnObject(ReturnNo.OK);
     }
 
     /**
@@ -126,7 +123,7 @@ public class AdminRegionController{
     public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.suspendRegion(id, user);
-        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
+        return new ReturnObject(ReturnNo.OK);
     }
 
     /**
@@ -143,7 +140,7 @@ public class AdminRegionController{
     public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         validatePlatformPermission(did, id);
         this.regionService.resumeRegion(id, user);
-        return new ReturnObject(ReturnNo.OK, messageSource.getMessage(ReturnNo.OK.getMessage(), null,LocaleContextHolder.getLocale()));
+        return new ReturnObject(ReturnNo.OK);
     }
 
     /**
@@ -153,8 +150,8 @@ public class AdminRegionController{
      */
     private void validatePlatformPermission(Long did, Long resourceId) {
         if (!PLATFORM.equals(did)) {
-            String[] args = new String[]{messageSource.getMessage("Region.name",null,LocaleContextHolder.getLocale()), String.valueOf(resourceId), String.valueOf(did)};
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, messageSource.getMessage(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), args, LocaleContextHolder.getLocale()));
+            // 直接传递原始参数，让ControllerAspect统一处理国际化和格式化
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "Region.name", resourceId, did);
         }
     }
 

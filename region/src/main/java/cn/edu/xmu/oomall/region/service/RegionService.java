@@ -14,8 +14,6 @@ import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.MessageSource;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +29,6 @@ public class RegionService  {
 
     private final RegionDao regionDao;
     private final RedisUtil redisUtil;
-    private final MessageSource messageSource;
 
     /**
      * 获取所有的下级地区
@@ -91,7 +88,7 @@ public class RegionService  {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(),new Object[]{id},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, id);
         }
     }
 
@@ -106,7 +103,7 @@ public class RegionService  {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, messageSource.getMessage(RegionReturnNo.REGION_ABANDONE.getMessage(), new Object[]{region.getId()},LocaleContextHolder.getLocale()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, region.getId());
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);
@@ -152,11 +149,9 @@ public class RegionService  {
      * @return
      */
     public List<StatusDto> retrieveRegionsStates() {
-        return Region.STATUSNAMES.keySet().stream().map(key -> {
-            String statusKey = Region.STATUSNAMES.get(key);
-            String statusName = this.messageSource.getMessage(statusKey, null, LocaleContextHolder.getLocale());
-            return new StatusDto(key, statusName);
-        }).collect(Collectors.toList());
+        return Region.STATUSNAMES.keySet().stream()
+                .map(key -> new StatusDto(key, Region.STATUSNAMES.get(key)))
+                .collect(Collectors.toList());
     }
 
     /**
