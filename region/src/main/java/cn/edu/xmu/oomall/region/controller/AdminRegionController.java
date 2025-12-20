@@ -150,7 +150,6 @@ public class AdminRegionController{
      */
     private void validatePlatformPermission(Long did, Long resourceId) {
         if (!PLATFORM.equals(did)) {
-            // 直接传递原始参数，让ControllerAspect统一处理国际化和格式化
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "Region.name", resourceId, did);
         }
     }
