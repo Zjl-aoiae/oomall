@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 public class AftersaleOrder {
 
     @Builder
-    public AftersaleOrder(Long id, String aftersale_sn,
+    public AftersaleOrder(Long id,
                          Integer type, Integer quantity, String address,
                          String contact, String mobile, String serialNo, Long orderId, int orderItemId,
                          Integer status, Long applyRefundAmount, LocalDateTime time,
@@ -20,7 +20,6 @@ public class AftersaleOrder {
                          LocalDateTime confirmTime) {
         super();
         this.id = id;
-        this.aftersale_sn = aftersale_sn;
         this.type = type;
         this.quantity = quantity;
         this.address = address;
@@ -42,8 +41,6 @@ public class AftersaleOrder {
     }
 
     private Long id;
-
-    private String aftersale_sn;
 
     private Integer type;                 // 0仅退款 1退货退款 2服务
 

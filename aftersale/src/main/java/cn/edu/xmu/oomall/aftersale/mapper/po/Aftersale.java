@@ -18,9 +18,6 @@ public class Aftersale {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "aftersale_sn", length = 50, unique = true, nullable = false)
-    private String aftersaleSn;
-
     @Column(name = "type")
     private Integer type;
 

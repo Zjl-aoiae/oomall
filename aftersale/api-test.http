@@ -1,8 +1,0 @@
-
-#PUT http://localhost:8082/shops/1001/aftersales/1/Service
-#Accept: application/json
-#Content-Type: application/json
-
-PUT http://120.46.67.55:8082/shops/1002/aftersales/9/Service
-Accept: application/json
-Content-Type: application/json

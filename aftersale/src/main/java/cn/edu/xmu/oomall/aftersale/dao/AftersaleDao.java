@@ -77,7 +77,6 @@ public class AftersaleDao {
 
         return AftersaleOrder.builder()
                 .id(entity.getId())
-                .aftersale_sn(entity.getAftersaleSn())
                 .type(entity.getType())
                 .quantity(entity.getQuantity())
                 .address(entity.getAddress())
