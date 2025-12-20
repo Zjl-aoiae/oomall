@@ -1,5 +1,5 @@
-### Aftersale module local tests (all should return 200)
-### Valid confirms
+### 售后模块本地测试
+### 有效确认
 
 PUT http://localhost:8082/shops/1001/aftersales/1/Service
 Accept: application/json
@@ -13,29 +13,29 @@ PUT http://localhost:8082/shops/1001/aftersales/1/RefundAndReturn
 Accept: application/json
 Content-Type: application/json
 
-### Invalid confirms (will log error but still 200)
-# wrong shop id for existing aftersale
+### 无效确认
+# 已存在售后的商铺ID错误
 PUT http://localhost:8082/shops/1002/aftersales/1/Service
 Accept: application/json
 Content-Type: application/json
 
-# non-existing aftersale id
+# 售后ID不存在
 PUT http://localhost:8082/shops/1001/aftersales/99999/Service
 Accept: application/json
 Content-Type: application/json
 
-### Cancel API
-# valid cancel (reason is path param)
+### 取消API
+# 有效取消（原因为路径参数）
 PUT http://localhost:8082/shops/1001/aftersales/1/user-cancel/cancel
 Accept: application/json
 Content-Type: application/json
 
-# invalid cancel: wrong shop
+# 无效取消：商铺ID错误
 PUT http://localhost:8082/shops/1002/aftersales/1/merchant-cancel/cancel
 Accept: application/json
 Content-Type: application/json
 
-# invalid cancel: non-existing id
+# 无效取消：售后ID不存在
 PUT http://localhost:8082/shops/1001/aftersales/99999/test-reason/cancel
 Accept: application/json
 Content-Type: application/json
