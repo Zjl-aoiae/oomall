@@ -41,6 +41,7 @@
         <module>payment</module>
         <module>shop</module>
         <module>aftersale</module>
+        <module>service</module>
     </modules>
 
     <dependencyManagement>

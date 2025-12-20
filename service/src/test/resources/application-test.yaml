@@ -1,0 +1,55 @@
+spring:
+  # 使用H2内存数据库，无需真实MySQL数据库
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: jdbc:h2:mem:testdb-${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    username: sa
+    password: 
+    # 不使用 Druid，让 Spring Boot 使用默认的数据源（HikariCP 或 H2 内置连接池）
+  # 禁用Redis（测试环境不需要）
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: localhost
+      database: 0
+      password: 
+  # 禁用Nacos（测试环境不需要）
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+        server-addr: localhost
+      config:
+        enabled: false
+        server-addr: localhost
+    # 禁用 Spring Cloud 兼容性检查（测试环境不需要）
+    compatibility-verifier:
+      enabled: false
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+    # 自动创建表结构（Hibernate会根据实体类自动创建表）
+    hibernate:
+      ddl-auto: create-drop
+
+server:
+  port: 8080
+
+oomall:
+  core:
+    page-size:
+      max: 1000
+      default: 10
+  service:
+    timeout: 3600
+  data-center: 1
+
+logging:
+  level:
+    cn.edu.xmu.oomall.service: debug
+    org.springframework.web: debug
+
