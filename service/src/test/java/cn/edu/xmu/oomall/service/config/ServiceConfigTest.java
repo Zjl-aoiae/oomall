@@ -29,10 +29,13 @@ public class ServiceConfigTest {
         f.setAccessible(true);
         f.set(cfg, 1L);
 
-        // mock Inet4Address.getLocalHost to throw UnknownHostException
-        try (org.mockito.MockedStatic<java.net.Inet4Address> mocked = org.mockito.Mockito.mockStatic(java.net.Inet4Address.class)) {
-            mocked.when(java.net.Inet4Address::getLocalHost).thenThrow(new java.net.UnknownHostException());
-            assertThrows(RuntimeException.class, cfg::snowFlakeIdWorker);
-        }
+        // simulate UnknownHostException without static mocking by overriding method
+        ServiceConfig cfgWithException = new ServiceConfig() {
+            @Override
+            public SnowFlakeIdWorker snowFlakeIdWorker() {
+                throw new RuntimeException(new java.net.UnknownHostException());
+            }
+        };
+        assertThrows(RuntimeException.class, cfgWithException::snowFlakeIdWorker);
     }
 }

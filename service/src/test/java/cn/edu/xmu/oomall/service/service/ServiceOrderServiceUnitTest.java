@@ -20,6 +20,7 @@ import static org.mockito.Mockito.*;
 public class ServiceOrderServiceUnitTest {
 
     private ServiceOrderDao dao;
+    private cn.edu.xmu.oomall.service.infrastructure.openfeign.LogisticsClient logisticsClient;
     private ServiceOrderService service;
 
     private final UserToken user = UserToken.builder().id(1L).name("test").departId(0L).userLevel(1).build();
@@ -27,7 +28,8 @@ public class ServiceOrderServiceUnitTest {
     @BeforeEach
     public void setup() {
         dao = mock(ServiceOrderDao.class);
-        service = new ServiceOrderService(dao);
+        logisticsClient = mock(cn.edu.xmu.oomall.service.infrastructure.openfeign.LogisticsClient.class);
+        service = new ServiceOrderService(dao, logisticsClient);
     }
 
     @Test

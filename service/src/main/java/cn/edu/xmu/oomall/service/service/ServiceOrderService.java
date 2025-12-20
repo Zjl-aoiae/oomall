@@ -3,6 +3,7 @@
 package cn.edu.xmu.oomall.service.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
@@ -12,6 +13,9 @@ import cn.edu.xmu.oomall.service.controller.dto.FinishServiceOrderDto;
 import cn.edu.xmu.oomall.service.controller.dto.ReceiveServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
+import cn.edu.xmu.oomall.service.infrastructure.openfeign.LogisticsClient;
+import cn.edu.xmu.oomall.service.infrastructure.openfeign.dto.CreateExpressDto;
+import cn.edu.xmu.oomall.service.infrastructure.openfeign.vo.SimpleExpressVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,6 +35,7 @@ import java.util.Objects;
 public class ServiceOrderService {
 
     private final ServiceOrderDao serviceOrderDao;
+    private final LogisticsClient logisticsClient;
 
     /**
      * 创建服务单（内部接口）
@@ -101,7 +106,27 @@ public class ServiceOrderService {
             serviceOrder.setMaintainerName(dto.getMaintainerName());
             serviceOrder.setMaintainerMobile(dto.getMaintainerMobile());
             
-            // TODO: 当类型为寄件时，需要产生一个上门取件的物流单与之关联
+            // 当类型为寄件时，需要产生一个上门取件的物流单与之关联
+            if (serviceOrder.isShippingType()) {
+                try {
+                    CreateExpressDto expressDto = buildCreateExpressDto(serviceOrder);
+                    InternalReturnObject<SimpleExpressVo> logisticsResult = 
+                        logisticsClient.createPickupExpress(serviceOrder.getShopId(), expressDto);
+                    
+                    if (logisticsResult.getErrno() == ReturnNo.OK.getErrNo() && logisticsResult.getData() != null) {
+                        serviceOrder.setSerialNo(logisticsResult.getData().getBillCode());
+                        log.info("为服务单(id={})创建物流单成功，物流单号: {}", 
+                                serviceOrder.getId(), logisticsResult.getData().getBillCode());
+                    } else {
+                        log.warn("为服务单(id={})创建物流单失败: {}", 
+                                serviceOrder.getId(), logisticsResult.getErrmsg());
+                        // 物流单创建失败不影响服务单的接受，只记录日志
+                    }
+                } catch (Exception e) {
+                    log.error("调用物流模块创建物流单异常，服务单id: {}", serviceOrder.getId(), e);
+                    // 物流单创建失败不影响服务单的接受，只记录日志
+                }
+            }
             
         } else {
             serviceOrder.setStatus(ServiceOrder.STATUS_REFUSED);
@@ -210,6 +235,39 @@ public class ServiceOrderService {
         
         serviceOrder.setStatus(ServiceOrder.STATUS_CANCELLED);
         serviceOrderDao.save(serviceOrder, user);
+    }
+
+    /**
+     * 构建创建物流单的DTO
+     */
+    private CreateExpressDto buildCreateExpressDto(ServiceOrder serviceOrder) {
+        CreateExpressDto expressDto = new CreateExpressDto();
+        
+        // 设置默认值
+        expressDto.setShopLogisticId(0L); // 0表示根据优先级自动选择
+        expressDto.setGoodsType("bm000003"); // 默认生活用品
+        expressDto.setWeight(1L); // 默认1kg
+        expressDto.setPayMethod(1); // 默认寄付月结
+        
+        // 设置寄件人信息（服务单的收货人信息）
+        CreateExpressDto.ContactsInfo sender = new CreateExpressDto.ContactsInfo();
+        sender.setName(serviceOrder.getConsignee());
+        sender.setMobile(serviceOrder.getMobile());
+        sender.setRegionId(serviceOrder.getRegionId());
+        sender.setAddress(serviceOrder.getAddress());
+        expressDto.setSender(sender);
+        
+        // 设置收件人信息（服务商的地址信息，这里使用服务商的信息）
+        // 注意：实际业务中可能需要从服务商模块获取服务商的地址信息
+        CreateExpressDto.ContactsInfo delivery = new CreateExpressDto.ContactsInfo();
+        delivery.setName(serviceOrder.getMaintainerName());
+        delivery.setMobile(serviceOrder.getMaintainerMobile());
+        // 如果没有服务商的地址信息，使用寄件人地址作为临时方案
+        delivery.setRegionId(serviceOrder.getRegionId());
+        delivery.setAddress(serviceOrder.getAddress());
+        expressDto.setDelivery(delivery);
+        
+        return expressDto;
     }
 }
 
