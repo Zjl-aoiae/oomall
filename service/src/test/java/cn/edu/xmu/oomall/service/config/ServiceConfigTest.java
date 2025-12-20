@@ -20,4 +20,19 @@ public class ServiceConfigTest {
 
         assertThrows(IllegalArgumentException.class, cfg::snowFlakeIdWorker);
     }
+
+    @Test
+    public void testSnowFlakeIdWorker_unknownHost() throws Exception {
+        ServiceConfig cfg = new ServiceConfig();
+        // set a valid dataCenterId
+        Field f = ServiceConfig.class.getDeclaredField("dataCenterId");
+        f.setAccessible(true);
+        f.set(cfg, 1L);
+
+        // mock Inet4Address.getLocalHost to throw UnknownHostException
+        try (org.mockito.MockedStatic<java.net.Inet4Address> mocked = org.mockito.Mockito.mockStatic(java.net.Inet4Address.class)) {
+            mocked.when(java.net.Inet4Address::getLocalHost).thenThrow(new java.net.UnknownHostException());
+            assertThrows(RuntimeException.class, cfg::snowFlakeIdWorker);
+        }
+    }
 }

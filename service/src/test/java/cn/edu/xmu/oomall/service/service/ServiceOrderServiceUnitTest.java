@@ -90,6 +90,24 @@ public class ServiceOrderServiceUnitTest {
     }
 
     @Test
+    public void testReceiveServiceOrder_acceptedFalseBranch() {
+        ServiceOrder so = new ServiceOrder();
+        so.setType(ServiceOrder.TYPE_SHIPPING);
+        so.setStatus(ServiceOrder.STATUS_ACCEPTED);
+        when(dao.findByIdAndMaintainerId(1L, 2L)).thenReturn(so);
+
+        ReceiveServiceOrderDto dto = new ReceiveServiceOrderDto();
+        dto.setAccepted(false);
+        dto.setResult("not good");
+
+        service.receiveServiceOrder(2L, 1L, dto, user);
+
+        assertEquals(ServiceOrder.STATUS_PROCESSING, so.getStatus());
+        assertEquals("not good", so.getResult());
+        verify(dao).save(eq(so), any(UserToken.class));
+    }
+
+    @Test
     public void testFinishServiceOrder_invalidState() {
         ServiceOrder so = new ServiceOrder();
         so.setStatus(ServiceOrder.STATUS_ACCEPTED);
@@ -100,12 +118,40 @@ public class ServiceOrderServiceUnitTest {
     }
 
     @Test
+    public void testFinishServiceOrder_success() {
+        ServiceOrder so = new ServiceOrder();
+        so.setStatus(ServiceOrder.STATUS_PROCESSING);
+        when(dao.findByIdAndMaintainerId(1L, 2L)).thenReturn(so);
+
+        FinishServiceOrderDto dto = new FinishServiceOrderDto();
+        dto.setResult("done");
+
+        service.finishServiceOrder(2L, 1L, dto, user);
+
+        assertEquals(ServiceOrder.STATUS_FINISHED, so.getStatus());
+        assertEquals("done", so.getResult());
+        verify(dao).save(eq(so), any(UserToken.class));
+    }
+
+    @Test
     public void testCancelServiceOrder_invalidState() {
         ServiceOrder so = new ServiceOrder();
         so.setStatus(ServiceOrder.STATUS_FINISHED);
         when(dao.findByIdAndMaintainerId(1L, 2L)).thenReturn(so);
 
         assertThrows(BusinessException.class, () -> service.cancelServiceOrder(2L, 1L, user));
+    }
+
+    @Test
+    public void testCancelServiceOrder_success() {
+        ServiceOrder so = new ServiceOrder();
+        so.setStatus(ServiceOrder.STATUS_PENDING);
+        when(dao.findByIdAndMaintainerId(1L, 2L)).thenReturn(so);
+
+        service.cancelServiceOrder(2L, 1L, user);
+
+        assertEquals(ServiceOrder.STATUS_CANCELLED, so.getStatus());
+        verify(dao).save(eq(so), any(UserToken.class));
     }
 
     @Test
