@@ -9,8 +9,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 /**
  * 内部接口 - 服务单相关
@@ -36,5 +40,23 @@ public class ServiceOrderController {
         ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id);
         System.out.println("revieved api");
         return new ReturnObject(ReturnNo.CREATED, serviceOrder);
+    }
+
+    /**
+     * 取消服务单
+     * 对应接口：PUT /maintainers/{did}/service/{id}/cancel
+     */
+    @PutMapping("/maintainers/{did}/service/{id}/cancel")
+    public ReturnObject cancelServiceOrder(
+            @PathVariable("did") Long providerId,
+            @PathVariable("id") Long id,
+            @RequestBody(required = false) Map<String, String> body) {
+        log.debug("cancelServiceOrder: providerId = {}, id = {}", providerId, id);
+        
+        String result = body != null ? body.get("result") : null;
+        
+        serviceOrderService.cancelServiceOrder(providerId, id, result);
+        
+        return new ReturnObject(ReturnNo.OK);
     }
 }

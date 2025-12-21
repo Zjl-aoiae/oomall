@@ -98,13 +98,17 @@ public enum ReturnNo {
     AFTERSALE_NOT_SELFSENDBACK(704, "(id=%d)不是自行寄回售后"),
     AFTERSALE_INARBITRATION(705, "售后(id=%d)在仲裁中"),
 
-    AFTERSALE_NULL_ID(706, "售后单ID不存在"),
-    AFTERSALE_WRONG_SHOP_ID(707, "售后单不属于该商户"),
-    AFTERSALE_WRONG_STATUS(708, "售后单已审核，无法重复审核"),
+    AFTERSALE_NULL_ID(706, "售后单ID不存在", 404),
+    AFTERSALE_WRONG_SHOP_ID(707, "售后单不属于该商户", 403),
+    AFTERSALE_WRONG_STATUS(708, "售后单已审核，无法重复审核", 400),
+    AFTERSALE_CANCEL_NOT_ALLOWED(709, "售后单当前状态不可取消", 400),
     /**************************************
      *  服务模块
      ************************************/
     SERVICE_NULL_SHOP_ID(771, "未找到商户"),
+    SERVICE_NULL_ID(772, "服务单ID不存在", 404),
+    SERVICE_WRONG_PROVIDERID(773, "服务单不属于该服务商", 403),
+    SERVICE_WRONG_STATUS(774, "服务单状态不允许此操作", 400),
 
 
     /***************************************************
