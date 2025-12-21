@@ -82,6 +82,13 @@
             <version>8.0.28</version>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- 测试依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -144,6 +151,8 @@
                                 <argument>clear_image.sh</argument>
                                 <argument>xmu-oomall/${project.name}:${project.version}</argument>
                             </arguments>
+                            <!-- Windows系统跳过此执行 -->
+                            <skip>true</skip>
                         </configuration>
                     </execution>
                 </executions>
@@ -161,6 +170,10 @@
                         <goals>
                             <goal>build</goal>
                         </goals>
+                        <!-- Windows系统跳过Docker构建 -->
+                        <configuration>
+                            <skip>true</skip>
+                        </configuration>
                     </execution>
                 </executions>
                 <configuration>

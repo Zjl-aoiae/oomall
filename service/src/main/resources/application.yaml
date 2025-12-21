@@ -2,10 +2,10 @@ spring:
   profiles:
     active: dev
   datasource:
-    url: jdbc:mysql://localhost:3306/oomall?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://localhost:3306/service?serverTimezone=Asia/Shanghai
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: root
-    password: 123456
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:20040420}
   jackson:
     time-zone: GMT+8
 
@@ -31,6 +31,14 @@ management:
     web:
       exposure:
         include: "*"
+
+logging:
+  charset:
+    console: UTF-8
+    file: UTF-8
+  encoding:
+    charset: UTF-8
+    enabled: true
 
 oomall:
   core:

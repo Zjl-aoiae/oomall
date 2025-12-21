@@ -1,10 +1,6 @@
 package cn.edu.xmu.oomall.service.service;
 
-import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 
 public interface ServiceOrderService {
 
@@ -15,6 +11,14 @@ public interface ServiceOrderService {
      * @return 创建成功的服务单 BO
      */
     ServiceOrder createService(Long shopId, Long serviceId);
+
+    /**
+     * 取消服务单（对应时序图第1步：cancelServiceOrder）
+     * @param providerId 服务商ID
+     * @param id 服务单ID
+     * @param reason 取消原因（来自API的result参数）
+     */
+    void cancelServiceOrder(Long providerId, Long id, String reason);
 }
 
 

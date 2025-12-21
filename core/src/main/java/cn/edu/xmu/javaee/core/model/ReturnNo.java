@@ -106,6 +106,9 @@ public enum ReturnNo {
      *  服务模块
      ************************************/
     SERVICE_NULL_SHOP_ID(771, "未找到商户"),
+    SERVICE_NULL_ID(772, "服务单ID不存在", 404),
+    SERVICE_WRONG_PROVIDERID(773, "服务单不属于该服务商", 403),
+    SERVICE_WRONG_STATUS(774, "服务单状态不允许此操作", 400),
 
 
     /***************************************************
