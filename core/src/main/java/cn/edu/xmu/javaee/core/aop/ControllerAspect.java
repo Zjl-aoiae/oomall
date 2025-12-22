@@ -6,6 +6,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -13,6 +14,8 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -29,8 +32,11 @@ import static cn.edu.xmu.javaee.core.model.Constants.END_TIME;
 @Aspect
 @Component
 @Order(10)
+@RequiredArgsConstructor
 public class ControllerAspect {
     private final Logger logger = LoggerFactory.getLogger(ControllerAspect.class);
+
+    private final MessageSource messageSource;
 
     @Value("${oomall.core.page-size.max}")
     private int max_page_size;
@@ -61,7 +67,14 @@ public class ControllerAspect {
             retVal = (ReturnObject) jp.proceed(newArgs);
         } catch (BusinessException exception) {
             logger.info("doAround: BusinessException， errno = {}", exception.getErrno());
-            retVal = new ReturnObject(exception.getErrno(), exception.getMessage());
+            String message = exception.getMessage();
+            if (exception.getMessageCode() != null) {
+                message = messageSource.getMessage(exception.getMessageCode(),
+                        exception.getArgs(),
+                        exception.getMessage(),
+                        LocaleContextHolder.getLocale());
+            }
+            retVal = new ReturnObject(exception.getErrno(), message);
         }
 
         ReturnNo code = retVal.getCode();

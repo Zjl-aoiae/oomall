@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.context.config.annotation.RefreshScope;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -47,6 +49,7 @@ public class RegionDao {
 
     private final RegionPoMapper regionPoMapper;
     private final RedisUtil redisUtil;
+    private final MessageSource messageSource;
 
     public void build(Region bo) {
         bo.setRegionDao(this);
@@ -176,6 +179,10 @@ public class RegionDao {
      */
     private RegionPo findPoById(Long id){
         return this.regionPoMapper.findById(id)
-                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id)));
+                // 使用带参数的国际化错误消息
+                .orElseThrow(() -> new BusinessException(
+                        ReturnNo.RESOURCE_ID_NOTEXIST,
+                        messageSource.getMessage("Region.name", null, LocaleContextHolder.getLocale()),
+                        id));
     }
 }
