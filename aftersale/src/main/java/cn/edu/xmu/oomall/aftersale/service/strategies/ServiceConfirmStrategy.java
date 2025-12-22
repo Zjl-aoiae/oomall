@@ -4,8 +4,10 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +30,7 @@ public class ServiceConfirmStrategy implements AftersaleConfirmStrategy {
     }
     
     @Override
-    public void execute(AftersaleOrder aftersaleOrder, Long shopId, Long afterSaleOrderId) {
+    public void execute(AftersaleOrder aftersaleOrder, ConfirmDto dto) {
         log.debug("处理服务类售后确认");
         
         aftersaleOrder.setStatus(3);    // 待服务
@@ -37,13 +39,15 @@ public class ServiceConfirmStrategy implements AftersaleConfirmStrategy {
         log.info("商家选择联系服务商，售后单{}关联了一个新的服务单", aftersaleOrder.getId().toString());
 
         // 调用远程服务创建服务订单
+        ServiceOrderDto serviceOrderDto = new ServiceOrderDto(
+            dto.getServiceType(),
+            aftersaleOrder.getContact(),
+            aftersaleOrder.getMobile(),
+            aftersaleOrder.getAddress(),
+                0
+        );
         ReturnObject returnObject = remoteServiceOrderFeignClient
-            .createServiceOrder(shopId, afterSaleOrderId);
-        
-        // 这里可以处理返回结果，比如检查是否成功
-//        if (returnObject.getCode() != ReturnNo.OK.getErrNo()) {
-//            throw new BusinessException(ReturnNo.getReturnNoByCode(returnObject.getCode()));
-//        }
+            .createServiceOrder(aftersaleOrder.getShopId(), aftersaleOrder.getId(), serviceOrderDto);
     }
 }
 

@@ -1,20 +1,11 @@
 
-PUT http://localhost:8082/shops/1001/aftersales/1/RefundOnly
+PUT http://localhost:8082/shops/1001/aftersales/1/confirm
 Accept: application/json
 Content-Type: application/json
 
-#PUT http://localhost:8082/shops/1001/aftersales/1/RefundAndReturn
-#Accept: application/json
-#Content-Type: application/json
+{
+    "confirm": "Service",
+    "conclusion": "建议给服务商维修",
+    "serviceType": 1
+}
 
-#PUT http://localhost:8082/shops/1001/aftersales/1/Service
-#Accept: application/json
-#Content-Type: application/json
-
-#PUT http://localhost:8082/shops/1001/aftersales/1/Reject
-#Accept: application/json
-#Content-Type: application/json
-
-#PUT http://120.46.67.55:8082/shops/1002/aftersales/9/Service
-#Accept: application/json
-#Content-Type: application/json

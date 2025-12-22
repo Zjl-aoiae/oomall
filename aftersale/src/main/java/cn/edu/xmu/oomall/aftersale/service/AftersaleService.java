@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
@@ -32,17 +33,18 @@ public class AftersaleService {
     // 新增：取消策略工厂
     private final AftersaleCancelStrategyFactory cancelStrategyFactory;
 
-    public void confirmAftersale(Long shopId, Long afterSaleOrderId, Confirm confirm) {
-        log.debug("确认售后单: afterSaleOrderId={}, confirm={}", afterSaleOrderId, confirm);
+    public void confirmAftersale(Long shopId, Long afterSaleOrderId, ConfirmDto dto) {
+        log.debug("确认售后单: afterSaleOrderId={}, confirm={}", afterSaleOrderId, dto);
 
         AftersaleOrder aftersaleOrder = validateAndGetAftersaleOrder(shopId, afterSaleOrderId, List.of(0));
 
         // 2. 使用策略模式
-        AftersaleConfirmStrategy strategy = strategyFactory.getStrategy(confirm);
-        strategy.execute(aftersaleOrder, shopId, afterSaleOrderId);
+        AftersaleConfirmStrategy strategy = strategyFactory.getStrategy(dto.getConfirm());
+        strategy.execute(aftersaleOrder, dto);
 
         // 3. 保存更新后的售后单
         aftersaleDao.save(aftersaleOrder);
+        aftersaleOrder.setReasonShop(dto.getConclusion());
         log.debug("售后单已保存: afterSaleOrderId={}", afterSaleOrderId);
     }
 

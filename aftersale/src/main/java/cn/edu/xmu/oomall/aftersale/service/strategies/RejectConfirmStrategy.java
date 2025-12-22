@@ -1,6 +1,7 @@
 package cn.edu.xmu.oomall.aftersale.service.strategies;
 
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,7 +19,7 @@ public class RejectConfirmStrategy implements AftersaleConfirmStrategy {
     }
 
     @Override
-    public void execute(AftersaleOrder aftersaleOrder, Long shopId, Long afterSaleOrderId) {
+    public void execute(AftersaleOrder aftersaleOrder, ConfirmDto dto) {
         log.debug("处理拒绝确认");
 
         aftersaleOrder.setStatus(4); // 已拒绝

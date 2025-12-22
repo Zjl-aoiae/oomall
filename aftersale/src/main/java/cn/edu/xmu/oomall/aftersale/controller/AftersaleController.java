@@ -1,6 +1,7 @@
 package cn.edu.xmu.oomall.aftersale.controller;
 
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,13 +25,13 @@ public class AftersaleController {
 
     private final AftersaleService aftersaleService;
 
-    @PutMapping("/{id}/{confirm}")
+    @PutMapping("/{id}/confirm")
     public ResponseEntity<Void> confirmAftersale(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long afterSaleOrderId,
-            @PathVariable("confirm") Confirm confirm) {
-        log.info("Confirm request: shopId={}, aftersaleId={}, confirm={}", shopId, afterSaleOrderId, confirm);
-        aftersaleService.confirmAftersale(shopId, afterSaleOrderId, confirm);
+            @RequestBody ConfirmDto dto) {
+        log.info("Confirm request: shopId={}, aftersaleId={}, confirm={}", shopId, afterSaleOrderId, dto);
+        aftersaleService.confirmAftersale(shopId, afterSaleOrderId, dto);
         return ResponseEntity.ok().build();
     }
 
@@ -42,16 +43,6 @@ public class AftersaleController {
             @ApiResponse(responseCode = "404", description = "售后单不存在", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class))),
             @ApiResponse(responseCode = "403", description = "售后单不属于该商户", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class)))
     })
-    @PutMapping("/{id}/{reason}/cancel")
-    public ResponseEntity<Void> cancelAftersale(
-            @Parameter(description = "店铺ID", required = true) @PathVariable("shopId") Long shopId,
-            @Parameter(description = "售后单ID", required = true) @PathVariable("id") Long afterSaleOrderId,
-            @Parameter(description = "取消原因", required = true) @PathVariable("reason") String reason) {
-        log.info("Cancel request: shopId={}, aftersaleId={}, reason={}", shopId, afterSaleOrderId, reason);
-        aftersaleService.cancelAftersale(shopId, afterSaleOrderId, reason);
-        return ResponseEntity.ok().build();
-    }
-
     @PutMapping("/{id}/{reason}/cancel")
     public ResponseEntity<Void> cancelAftersale(
             @PathVariable("shopId") Long shopId,
