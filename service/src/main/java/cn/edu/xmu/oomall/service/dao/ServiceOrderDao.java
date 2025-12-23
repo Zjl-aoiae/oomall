@@ -48,10 +48,6 @@ public class ServiceOrderDao {
         order.setStatus(ServiceOrder.STATUS_NO_PROVIDER);  // 初始状态：尚未有服务商接单
         order.setService_comefrom(ServiceOrder.COMEFROM_AFTER_SALE);
         
-<<<<<<< Updated upstream
-        // 设置必填字段
-        
-=======
         // 从ServiceOrderDto中设置服务类型
         if (serviceOrderDto != null && serviceOrderDto.getType() != null) {
             order.setType(serviceOrderDto.getType().byteValue());
@@ -59,7 +55,6 @@ public class ServiceOrderDao {
             // 默认：上门服务
             order.setType(ServiceOrder.TYPE_VISIT);
         }
->>>>>>> Stashed changes
         
         // 从ServiceOrderDto中设置收货人信息
         if (serviceOrderDto != null && serviceOrderDto.getConsignee() != null) {
