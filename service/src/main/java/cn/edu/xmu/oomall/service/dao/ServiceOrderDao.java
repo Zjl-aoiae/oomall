@@ -48,9 +48,7 @@ public class ServiceOrderDao {
         order.setService_comefrom(ServiceOrder.COMEFROM_AFTER_SALE);
         
         // 设置必填字段
-        // 生成服务单号（格式：SO + 时间戳 + 随机数）
-        String serviceSn = "SO" + System.currentTimeMillis() + (int)(Math.random() * 1000);
-        order.setServiceSN(serviceSn);
+        
         
         // 设置服务类型（默认：上门服务）
         order.setType(ServiceOrder.TYPE_VISIT);

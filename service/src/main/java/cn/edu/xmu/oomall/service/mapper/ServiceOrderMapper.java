@@ -16,17 +16,14 @@ public interface ServiceOrderMapper {
      * @param order 服务单对象
      * @return 受影响的行数
      */
-    @Insert("INSERT INTO service_order (" +
-            "service_sn, type, address, consignee, mobile, " +
-            "status, description, service_time, result, serial_no, " +
-            "shop_id, service_staff_id, product_id, customer_id, " +
-            "express_id, service_id, orderitem_id, order_id, service_provider_id" +
-            ") VALUES (" +
-            "#{serviceSN}, #{type}, #{address}, #{consignee}, #{mobile}, " +
-            "#{status}, #{description}, #{service_time}, #{result}, #{serial_no}, " +
-            "#{shopId}, null, null, null, " +
-            "null, #{serviceId}, null, null, #{serviceProviderId}" +
-            ")")
+   @Insert("INSERT INTO service_order (" +
+        "type, address, consignee, mobile, " +
+        "status, description, service_provider_id, shop_id " +
+        ") VALUES (" +
+        "#{type}, #{address}, #{consignee}, #{mobile}, " +
+        "#{status}, #{description} ,#{serviceProviderId}, " +
+        "#{shopId} " +
+        ")")
     @Options(useGeneratedKeys = true, keyProperty = "id", keyColumn = "id")
     int insert(ServiceOrder order);
 

@@ -17,53 +17,53 @@ ALTER TABLE service_order AUTO_INCREMENT = 1;
 -- 重新插入测试数据
 -- 测试数据1：尚未有服务商接单（status=0, service_provider_id=NULL）
 INSERT INTO service_order (
-    service_sn, type, address, consignee, mobile, 
+    service_sn, type, address, consignee, mobile,
     status, description, service_provider_id, shop_id
 ) VALUES (
-    'SO20251221001', 0, '北京市朝阳区测试地址1', '张三', '13800138001',
+    NULL, 0, '北京市朝阳区测试地址1', '张三', '13800138001',
     0, '测试服务单1-尚未有服务商接单', NULL, 1
 );
 
 -- 测试数据2：已有服务商接单但还没开始服务（status=1）
 INSERT INTO service_order (
-    service_sn, type, address, consignee, mobile, 
+    service_sn, type, address, consignee, mobile,
     status, description, service_provider_id, shop_id
 ) VALUES (
-    'SO20251221002', 0, '北京市朝阳区测试地址2', '李四', '13800138002',
+    NULL, 0, '北京市朝阳区测试地址2', '李四', '13800138002',
     1, '测试服务单2-已接单未开始', 1, 1
 );
 
 -- 测试数据3：已有服务商接单并已经开始服务（status=2）
 INSERT INTO service_order (
-    service_sn, type, address, consignee, mobile, 
+    service_sn, type, address, consignee, mobile,
     status, description, service_provider_id, shop_id
 ) VALUES (
-    'SO20251221003', 0, '北京市朝阳区测试地址3', '王五', '13800138003',
+    NULL, 0, '北京市朝阳区测试地址3', '王五', '13800138003',
     2, '测试服务单3-进行中', 1, 1
 );
 
 -- 测试数据4：已完成（status=4）- 用于测试不允许取消的场景
 INSERT INTO service_order (
-    service_sn, type, address, consignee, mobile, 
+    service_sn, type, address, consignee, mobile,
     status, description, service_provider_id, shop_id
 ) VALUES (
-    'SO20251221004', 0, '北京市朝阳区测试地址4', '赵六', '13800138004',
+    NULL, 0, '北京市朝阳区测试地址4', '赵六', '13800138004',
     4, '测试服务单4-已完成', 1, 1
 );
 
 -- 测试数据5：寄件服务（type=1）- 用于测试寄件服务的取消
 INSERT INTO service_order (
-    service_sn, type, address, consignee, mobile, 
+    service_sn, type, address, consignee, mobile,
     status, description, service_provider_id, shop_id
 ) VALUES (
-    'SO20251221005', 1, '北京市朝阳区测试地址5', '钱七', '13800138005',
+    NULL, 1, '北京市朝阳区测试地址5', '钱七', '13800138005',
     1, '测试服务单5-寄件服务已接单', 1, 1
 );
 
 -- 查看插入的数据
 SELECT 
     id,
-    service_sn,
+    mobile,
     type,
     CASE type 
         WHEN 0 THEN '上门'
@@ -82,6 +82,6 @@ SELECT
     service_provider_id,
     description
 FROM service_order 
-WHERE service_sn LIKE 'SO20251221%'
+WHERE mobile LIKE '1380013800%'
 ORDER BY id;
 

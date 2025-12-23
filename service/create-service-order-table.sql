@@ -6,7 +6,7 @@ USE service;
 DROP TABLE IF EXISTS `service_order`;
 CREATE TABLE `service_order`  (
   `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
-  `service_sn` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '服务单号',
+  `service_sn` varchar(64) NULL DEFAULT NULL COMMENT '服务单号',
   `type` tinyint NOT NULL COMMENT '0上门 1寄件 2线下',
   `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '服务地址',
   `consignee` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '联系人',
