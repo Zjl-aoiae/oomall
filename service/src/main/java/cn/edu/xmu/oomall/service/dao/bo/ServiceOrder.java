@@ -114,9 +114,18 @@ public class ServiceOrder{
     @Getter
     @Setter
     private Byte type;                 // 服务类型
+    @Getter
+    @Setter
     private String address;            // 服务地址
+    @Getter
+    @Setter
     private String consignee;          // 联系人
+    @Getter
+    @Setter
     private String mobile;             // 联系电话
+    @Getter
+    @Setter
+    private Integer regionId;          // 区域ID
     @Getter
     @Setter
     private String serviceSN;          // 服务单号

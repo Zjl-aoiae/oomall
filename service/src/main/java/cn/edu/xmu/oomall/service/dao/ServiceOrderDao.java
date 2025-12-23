@@ -1,5 +1,6 @@
 package cn.edu.xmu.oomall.service.dao;
 
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import cn.edu.xmu.oomall.service.mapper.ServiceOrderMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,21 +43,39 @@ public class ServiceOrderDao {
      * @param serviceId 服务ID（售后单ID）
      * @return 创建的服务单对象
      */
-    public ServiceOrder create(Long shopId, Long serviceId) {
+    public ServiceOrder create(Long shopId, Long serviceId, ServiceOrderDto serviceOrderDto) {
         ServiceOrder order = new ServiceOrder();
         order.setStatus(ServiceOrder.STATUS_NO_PROVIDER);  // 初始状态：尚未有服务商接单
         order.setService_comefrom(ServiceOrder.COMEFROM_AFTER_SALE);
         
+<<<<<<< Updated upstream
         // 设置必填字段
         
+=======
+        // 从ServiceOrderDto中设置服务类型
+        if (serviceOrderDto != null && serviceOrderDto.getType() != null) {
+            order.setType(serviceOrderDto.getType().byteValue());
+        } else {
+            // 默认：上门服务
+            order.setType(ServiceOrder.TYPE_VISIT);
+        }
+>>>>>>> Stashed changes
         
-        // 设置服务类型（默认：上门服务）
-        order.setType(ServiceOrder.TYPE_VISIT);
+        // 从ServiceOrderDto中设置收货人信息
+        if (serviceOrderDto != null && serviceOrderDto.getConsignee() != null) {
+            ServiceOrderDto.ConsigneeDTO consignee = serviceOrderDto.getConsignee();
+            order.setConsignee(consignee.getName());
+            order.setMobile(consignee.getMobile());
+            order.setAddress(consignee.getAddress());
+            if (consignee.getRegionId() != null) {
+                order.setRegionId(consignee.getRegionId());
+            }
+        }
         
         // 设置店铺 ID 和服务 ID（售后单 ID）
         order.setShopId(shopId);
         order.setServiceId(serviceId);
-        
+
         // 保存到数据库
         save(order);
         

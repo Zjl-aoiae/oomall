@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.service.controller;
 import cn.edu.xmu.javaee.core.aop.Audit;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import cn.edu.xmu.oomall.service.service.ServiceOrderService;
 import lombok.RequiredArgsConstructor;
@@ -35,9 +36,13 @@ public class ServiceOrderController {
     @PostMapping("/shops/{shopId}/aftersales/{id}/serviceorders")
     // @Audit(departName = "shops")
     public ReturnObject createServiceOrder(@PathVariable Long shopId,
-                                           @PathVariable Long id) {
+                                           @PathVariable Long id,
+                                           @RequestBody ServiceOrderDto serviceOrderDto)
+    {
+
+
         log.debug("createServiceOrder: shopId = {}, aftersaleId = {}", shopId, id);
-        ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id);
+        ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id,serviceOrderDto);
         System.out.println("revieved api");
         return new ReturnObject(ReturnNo.CREATED, serviceOrder);
     }

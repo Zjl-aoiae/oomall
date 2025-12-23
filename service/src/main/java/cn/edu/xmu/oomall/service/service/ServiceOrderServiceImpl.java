@@ -2,6 +2,7 @@ package cn.edu.xmu.oomall.service.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import lombok.extern.slf4j.Slf4j;
@@ -20,13 +21,14 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
     }
 
     @Override
-    public ServiceOrder createService(Long shopId, Long serviceId) {
+    public ServiceOrder createService(Long shopId, Long serviceId, ServiceOrderDto serviceOrderDto) {
         // 对应 [shopId == NULL] → SHOP_ERROR
 //        if (shopId == null) {
 //            throw new BusinessException(ReturnNo.SHOP_ERROR);
 //        }
         // 时序图 2：调用 Dao 的 create(shopId, serviceId)
-        return serviceOrderDao.create(shopId, serviceId);
+        return serviceOrderDao.create(shopId, serviceId,serviceOrderDto);
+
     }
 
     @Override
