@@ -1,7 +1,7 @@
 package cn.edu.xmu.oomall.aftersale.feign;
 
 import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
+import cn.edu.xmu.oomall.aftersale.feign.dto.ServiceOrderDto;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
