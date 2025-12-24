@@ -5,16 +5,25 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
+import cn.edu.xmu.oomall.aftersale.mapper.AftersaleRepository;
+import cn.edu.xmu.oomall.aftersale.controller.GlobalExceptionHandler;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration;
+import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
+import org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.data.jpa.mapping.JpaMetamodelMappingContext;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -24,8 +33,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * 售后Controller层单元测试
  */
-@WebMvcTest(AftersaleController.class)
+@WebMvcTest(value = AftersaleController.class, excludeAutoConfiguration = {
+        DataSourceAutoConfiguration.class,
+        HibernateJpaAutoConfiguration.class,
+        JpaRepositoriesAutoConfiguration.class
+})
 @AutoConfigureMockMvc
+@Import(GlobalExceptionHandler.class)
 class AftersaleControllerTest {
 
     @Autowired
@@ -33,6 +47,19 @@ class AftersaleControllerTest {
 
     @MockBean
     private AftersaleService aftersaleService;
+
+        // Mock JPA infrastructure to keep MVC slice lightweight
+        @MockBean(name = "entityManagerFactory")
+        private EntityManagerFactory entityManagerFactory;
+
+        @MockBean
+        private PlatformTransactionManager platformTransactionManager;
+
+        @MockBean
+        private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+
+        @MockBean
+        private AftersaleRepository aftersaleRepository;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -127,6 +154,60 @@ class AftersaleControllerTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
+
+        verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+    }
+
+    @Test
+    @DisplayName("确认售后-业务异常返回对应状态码")
+    void confirmAftersaleBusinessException() throws Exception {
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.Reject);
+        dto.setConclusion("状态冲突");
+
+        doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS))
+                .when(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+
+        verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+    }
+
+    @Test
+    @DisplayName("确认售后-售后单不存在返回404")
+    void confirmAftersaleNotFound() throws Exception {
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundOnly);
+        dto.setConclusion("售后单不存在");
+
+        doThrow(new BusinessException(ReturnNo.AFTERSALE_NULL_ID))
+                .when(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isNotFound());
+
+        verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+    }
+
+    @Test
+    @DisplayName("确认售后-未预料异常返回500")
+    void confirmAftersaleUnexpectedException() throws Exception {
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.Service);
+        dto.setConclusion("系统异常");
+
+        doThrow(new RuntimeException("boom"))
+                .when(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isInternalServerError());
 
         verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
     }
