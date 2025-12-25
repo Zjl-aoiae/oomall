@@ -47,7 +47,7 @@ public class ServiceOrderDao {
         ServiceOrder order = new ServiceOrder();
         order.setStatus(ServiceOrder.STATUS_NO_PROVIDER);  // 初始状态：尚未有服务商接单
         order.setService_comefrom(ServiceOrder.COMEFROM_AFTER_SALE);
-        
+        //
         // 从ServiceOrderDto中设置服务类型
         if (serviceOrderDto != null && serviceOrderDto.getType() != null) {
             order.setType(serviceOrderDto.getType().byteValue());

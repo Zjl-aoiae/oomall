@@ -267,6 +267,158 @@ class AftersaleServiceTest {
         verify(aftersaleDao, never()).save(any());
     }
 
+    @Test
+    @DisplayName("确认售后-退款并退货策略")
+    void confirmAftersaleWithRefundAndReturn() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(2L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundAndReturn);
+        dto.setConclusion("同意退款并退货");
+
+        cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy strategy = 
+            mock(cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy.class);
+        when(confirmStrategyFactory.getStrategy(Confirm.RefundAndReturn)).thenReturn(strategy);
+
+        aftersaleService.confirmAftersale(10L, 2L, dto);
+
+        verify(strategy).execute(eq(order), eq(dto));
+        verify(aftersaleDao).save(order);
+        assertThat(order.getReasonShop()).isEqualTo("同意退款并退货");
+    }
+
+    @Test
+    @DisplayName("确认售后-服务策略")
+    void confirmAftersaleWithService() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(3L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.Service);
+        dto.setConclusion("同意提供服务");
+        dto.setServiceType(0); // 上门服务
+
+        cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy strategy = 
+            mock(cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy.class);
+        when(confirmStrategyFactory.getStrategy(Confirm.Service)).thenReturn(strategy);
+
+        aftersaleService.confirmAftersale(10L, 3L, dto);
+
+        verify(strategy).execute(eq(order), eq(dto));
+        verify(aftersaleDao).save(order);
+        assertThat(order.getReasonShop()).isEqualTo("同意提供服务");
+    }
+
+    @Test
+    @DisplayName("确认售后-拒绝策略")
+    void confirmAftersaleWithReject() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(4L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.Reject);
+        dto.setConclusion("拒绝原因：不符合退款条件");
+
+        cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy strategy = 
+            mock(cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy.class);
+        when(confirmStrategyFactory.getStrategy(Confirm.Reject)).thenReturn(strategy);
+
+        aftersaleService.confirmAftersale(10L, 4L, dto);
+
+        verify(strategy).execute(eq(order), eq(dto));
+        verify(aftersaleDao).save(order);
+        assertThat(order.getReasonShop()).isEqualTo("拒绝原因：不符合退款条件");
+    }
+
+    @Test
+    @DisplayName("确认售后-结论为空时正常处理")
+    void confirmAftersaleWithEmptyConclusion() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(5L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundOnly);
+        dto.setConclusion(null);
+
+        cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy strategy = 
+            mock(cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy.class);
+        when(confirmStrategyFactory.getStrategy(Confirm.RefundOnly)).thenReturn(strategy);
+
+        aftersaleService.confirmAftersale(10L, 5L, dto);
+
+        verify(strategy).execute(eq(order), eq(dto));
+        verify(aftersaleDao).save(order);
+        assertThat(order.getReasonShop()).isNull();
+    }
+
+    @Test
+    @DisplayName("确认售后-待退款状态抛出错误")
+    void confirmAftersaleInRefundPendingStatus() {
+        AftersaleOrder order = buildOrder(REFUND_PENDING, 10L);
+        when(aftersaleDao.findById(1L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundOnly);
+
+        assertThatThrownBy(() -> aftersaleService.confirmAftersale(10L, 1L, dto))
+                .isInstanceOf(BusinessException.class)
+            .extracting("errno")
+            .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("确认售后-待退货状态抛出错误")
+    void confirmAftersaleInReturnPendingStatus() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(1L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundOnly);
+
+        assertThatThrownBy(() -> aftersaleService.confirmAftersale(10L, 1L, dto))
+                .isInstanceOf(BusinessException.class)
+            .extracting("errno")
+            .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("确认售后-待服务状态抛出错误")
+    void confirmAftersaleInServicePendingStatus() {
+        AftersaleOrder order = buildOrder(SERVICE_PENDING, 10L);
+        when(aftersaleDao.findById(1L)).thenReturn(order);
+
+        ConfirmDto dto = new ConfirmDto();
+        dto.setConfirm(Confirm.RefundOnly);
+
+        assertThatThrownBy(() -> aftersaleService.confirmAftersale(10L, 1L, dto))
+                .isInstanceOf(BusinessException.class)
+            .extracting("errno")
+            .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("取消售后-待退款状态抛出错误（状态不允许）")
+    void cancelInRefundPendingRejected() {
+        // 注意：根据代码，cancelAftersale 只允许 NEW(0), RETURN_PENDING(2), SERVICE_PENDING(3)
+        // REFUND_PENDING(1) 不在允许列表中，所以这个测试应该抛出错误
+        AftersaleOrder order = buildOrder(REFUND_PENDING, 10L);
+        when(aftersaleDao.findById(8L)).thenReturn(order);
+
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 8L, "原因"))
+                .isInstanceOf(BusinessException.class)
+            .extracting("errno")
+            .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
     private AftersaleOrder buildOrder(int status, Long shopId) {
         AftersaleOrder order = new AftersaleOrder();
         order.setId(1L);

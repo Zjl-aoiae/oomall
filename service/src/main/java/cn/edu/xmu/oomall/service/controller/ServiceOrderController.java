@@ -39,8 +39,6 @@ public class ServiceOrderController {
                                            @PathVariable Long id,
                                            @RequestBody ServiceOrderDto serviceOrderDto)
     {
-
-
         log.debug("createServiceOrder: shopId = {}, aftersaleId = {}", shopId, id);
         ServiceOrder serviceOrder = serviceOrderService.createService(shopId, id,serviceOrderDto);
         System.out.println("revieved api");
