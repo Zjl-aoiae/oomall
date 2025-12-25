@@ -11,7 +11,7 @@ public class InProgressMailState implements ServiceOrderStatus {
     @Override
     public void cancelServiceOrder(ServiceOrder serviceOrder, String reason) {
         // 调用快递模块返回（不需要对express类做具体操作）
-        log.info("快递返回");
+        log.info("服务商将收到的快递寄回给顾客");
         // 标记为取消
         serviceOrder.setStatus(ServiceOrder.STATUS_CANCELED);
         serviceOrder.setResult(reason);

@@ -170,5 +170,49 @@ public class ServiceOrderControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
     }
+
+    /**
+     * 测试取消服务单 - 暂停状态（上门服务）
+     */
+    @Test
+    public void testCancelServiceOrderPausedVisit() throws Exception {
+        // 创建一个暂停状态的上门服务单
+        ServiceOrder pausedOrder = serviceOrderDao.create(1L, 4L);
+        pausedOrder.setServiceProviderId(testProviderId);
+        pausedOrder.setStatus(ServiceOrder.STATUS_PAUSED);
+        pausedOrder.setType(ServiceOrder.TYPE_VISIT);
+        serviceOrderDao.save(pausedOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消暂停中的上门服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, pausedOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
+
+    /**
+     * 测试取消服务单 - 暂停状态（寄件服务）
+     */
+    @Test
+    public void testCancelServiceOrderPausedMail() throws Exception {
+        // 创建一个暂停状态的寄件服务单
+        ServiceOrder pausedMailOrder = serviceOrderDao.create(1L, 5L);
+        pausedMailOrder.setServiceProviderId(testProviderId);
+        pausedMailOrder.setStatus(ServiceOrder.STATUS_PAUSED);
+        pausedMailOrder.setType(ServiceOrder.TYPE_MAIL);
+        serviceOrderDao.save(pausedMailOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消暂停中的寄件服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, pausedMailOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
 }
 

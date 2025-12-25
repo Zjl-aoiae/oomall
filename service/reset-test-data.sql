@@ -1,6 +1,9 @@
 -- 重置测试数据SQL脚本
 -- 用于重新准备测试数据（清理已取消的状态）
 
+-- 设置客户端字符集，防止中文乱码
+SET NAMES utf8mb4;
+
 USE service;
 
 -- 删除所有测试数据（根据service_sn匹配，更安全，避免ID问题）
@@ -58,6 +61,42 @@ INSERT INTO service_order (
 ) VALUES (
     NULL, 1, '北京市朝阳区测试地址5', '钱七', '13800138005',
     1, '测试服务单5-寄件服务已接单', 1, 1
+);
+
+-- 测试数据6：尚未有服务商接单（status=0）- 取消"尚未有服务商接单"
+INSERT INTO service_order (
+    service_sn, type, address, consignee, mobile,
+    status, description, service_provider_id, shop_id
+) VALUES (
+    NULL, 0, '北京市朝阳区测试地址6', '孙八', '13800138006',
+    0, '测试服务单6-尚未有服务商接单', NULL, 1
+);
+
+-- 测试数据7：暂停的上门服务（status=3, type=0）- 取消"暂停中"的上门服务
+INSERT INTO service_order (
+    service_sn, type, address, consignee, mobile,
+    status, description, service_provider_id, shop_id
+) VALUES (
+    NULL, 0, '北京市朝阳区测试地址7', '周九', '13800138007',
+    3, '测试服务单7-暂停的上门服务', 1, 1
+);
+
+-- 测试数据8：已取消（status=5）- 取消"已取消"的服务单
+INSERT INTO service_order (
+    service_sn, type, address, consignee, mobile,
+    status, description, service_provider_id, shop_id
+) VALUES (
+    NULL, 0, '北京市朝阳区测试地址8', '吴十', '13800138008',
+    5, '测试服务单8-已取消', 1, 1
+);
+
+-- 测试数据9：暂停的寄件服务（status=3, type=1）- 取消"暂停中"的寄件服务
+INSERT INTO service_order (
+    service_sn, type, address, consignee, mobile,
+    status, description, service_provider_id, shop_id
+) VALUES (
+    NULL, 1, '北京市朝阳区测试地址9', '郑十一', '13800138009',
+    3, '测试服务单9-暂停的寄件服务', 1, 1
 );
 
 -- 查看插入的数据

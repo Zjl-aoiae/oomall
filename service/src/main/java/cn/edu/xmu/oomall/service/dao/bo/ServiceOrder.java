@@ -15,6 +15,8 @@ import cn.edu.xmu.oomall.service.service.status.UnstartedVisitState;
 import cn.edu.xmu.oomall.service.service.status.UnstartedMailState;
 import cn.edu.xmu.oomall.service.service.status.InProgressVisitState;
 import cn.edu.xmu.oomall.service.service.status.InProgressMailState;
+import cn.edu.xmu.oomall.service.service.status.PausedVisitState;
+import cn.edu.xmu.oomall.service.service.status.PausedMailState;
 import cn.edu.xmu.oomall.service.service.status.ServiceOrderStatus;
 import lombok.Getter;
 import lombok.Setter;
@@ -188,6 +190,12 @@ public class ServiceOrder{
                 return new InProgressMailState();
             } else {
                 return new InProgressVisitState();
+            }
+        } else if (this.status.equals(STATUS_PAUSED)) {
+            if (this.type != null && this.type.equals(TYPE_MAIL)) {
+                return new PausedMailState();
+            } else {
+                return new PausedVisitState();
             }
         } else {
             throw new BusinessException(ReturnNo.SERVICE_WRONG_STATUS);
