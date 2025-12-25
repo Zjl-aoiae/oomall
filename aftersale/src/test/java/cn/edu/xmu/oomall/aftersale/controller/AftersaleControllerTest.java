@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
+import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.mapper.AftersaleRepository;
 import cn.edu.xmu.oomall.aftersale.controller.GlobalExceptionHandler;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -171,7 +172,7 @@ class AftersaleControllerTest {
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
 
         verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
     }
@@ -189,7 +190,7 @@ class AftersaleControllerTest {
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
 
         verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
     }
@@ -207,7 +208,7 @@ class AftersaleControllerTest {
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/confirm", SHOP_ID, AFTERSALE_ID)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isOk());
 
         verify(aftersaleService).confirmAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), any(ConfirmDto.class));
     }
@@ -217,12 +218,12 @@ class AftersaleControllerTest {
     void cancelAftersaleSuccess() throws Exception {
         String reason = "客户撤销";
 
-        doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
                 .andExpect(status().isOk());
 
-        verify(aftersaleService, times(1)).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                verify(aftersaleService, times(1)).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
     }
 
     @Test
@@ -230,12 +231,13 @@ class AftersaleControllerTest {
     void cancelAftersaleByShop() throws Exception {
         String reason = "商家取消";
 
-        doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
 
-        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
+                mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason)
+                                                .header("X-Operator", "SHOP"))
                 .andExpect(status().isOk());
 
-        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
     }
 
     @Test
@@ -244,12 +246,12 @@ class AftersaleControllerTest {
         String reason = "取消原因";
 
         doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS))
-                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isOk());
 
-        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
     }
 
     @Test
@@ -258,12 +260,12 @@ class AftersaleControllerTest {
         String reason = "取消原因";
 
         doThrow(new BusinessException(ReturnNo.AFTERSALE_NULL_ID))
-                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isOk());
 
-        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
     }
 
     @Test
@@ -272,12 +274,12 @@ class AftersaleControllerTest {
         String reason = "取消原因";
 
         doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_SHOP_ID))
-                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+                .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
         mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isOk());
 
-        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason));
+        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
     }
 }
 

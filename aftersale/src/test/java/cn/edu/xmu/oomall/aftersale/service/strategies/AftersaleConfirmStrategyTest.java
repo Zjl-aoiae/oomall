@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 /**
  * 售后确认策略测试
@@ -95,10 +96,7 @@ class AftersaleConfirmStrategyTest {
     @Test
     @DisplayName("服务策略-支持Service")
     void serviceStrategySupports() {
-        // 需要mock RemoteServiceOrderFeignClient
-        cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient feignClient = 
-            org.mockito.Mockito.mock(cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient.class);
-        ServiceConfirmStrategy strategy = new ServiceConfirmStrategy(feignClient);
+        ServiceConfirmStrategy strategy = new ServiceConfirmStrategy(mock(cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient.class));
         assertThat(strategy.supports(Confirm.Service)).isTrue();
         assertThat(strategy.supports(Confirm.RefundOnly)).isFalse();
     }
@@ -106,10 +104,7 @@ class AftersaleConfirmStrategyTest {
     @Test
     @DisplayName("服务策略-执行后状态变为待服务")
     void serviceStrategyExecute() {
-        // 需要mock RemoteServiceOrderFeignClient
-        cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient feignClient = 
-            org.mockito.Mockito.mock(cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient.class);
-        ServiceConfirmStrategy strategy = new ServiceConfirmStrategy(feignClient);
+        ServiceConfirmStrategy strategy = new ServiceConfirmStrategy(mock(cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient.class));
         ConfirmDto dto = new ConfirmDto();
         dto.setConfirm(Confirm.Service);
         dto.setServiceType(1);

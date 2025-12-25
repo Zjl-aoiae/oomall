@@ -1,0 +1,125 @@
+@startuml
+title 取消售后总体流程（状态分支）
+actor Customer as C
+actor Shop as S
+participant "AftersaleController" as Ctrl
+participant "AftersaleService" as Svc
+participant "AftersaleCancelStrategyFactory" as Fac
+participant "NewCancelStrategy" as StratNew
+participant "ReturnPendingCancelStrategy" as StratRet
+participant "ServicePendingCancelStrategy" as StratSrv
+database "AftersaleDao" as Dao
+
+Ctrl -> Svc : cancelAftersale(shopId, id, reason, operator)
+Svc -> Dao : findById(id)
+alt 售后不存在
+  Svc -> Ctrl : BusinessException(AFTERSALE_NULL_ID)
+  note right: 全局异常处理返回200，body含错误码与信息
+else 店铺不匹配
+  Svc -> Ctrl : BusinessException(AFTERSALE_WRONG_SHOP_ID)
+else 原因为空
+  Svc -> Ctrl : BusinessException(FIELD_NOTVALID)
+else 状态不在{0,2,3}
+  Svc -> Ctrl : BusinessException(AFTERSALE_WRONG_STATUS)
+else 操作方=SHOP且状态≠3
+  Svc -> Ctrl : BusinessException(AFTERSALE_WRONG_STATUS)
+else 合法分发
+  Svc -> Fac : getStrategy(status)
+  alt status==0 待审核
+    Fac --> Svc : StratNew
+    Svc -> StratNew : execute(order, reason, operator)
+  else status==2 待退货
+    Fac --> Svc : StratRet
+    Svc -> StratRet : execute(order, reason, operator)
+  else status==3 待服务
+    Fac --> Svc : StratSrv
+    Svc -> StratSrv : execute(order, reason, operator)
+  end
+  Svc -> Dao : save(order)
+  Ctrl <-- Svc : 200 OK
+end
+@enduml
+
+@startuml
+title 取消售后（状态0：待审核，顾客取消）
+actor Customer as C
+participant "AftersaleController" as Ctrl
+participant "AftersaleService" as Svc
+participant "NewCancelStrategy" as StratNew
+database "AftersaleDao" as Dao
+
+C -> Ctrl : PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: CUSTOMER
+Ctrl -> Svc : cancelAftersale(shopId, id, reason, CUSTOMER)
+Svc -> Dao : findById(id)
+note right of Svc: 校验存在、归属、状态∈{0,2,3}
+Svc -> StratNew : execute(order, reason, CUSTOMER)
+StratNew -> StratNew : setStatus(CANCELED)\nsetReasonCustomer(reason)\nsetConfirmTime(now)
+StratNew -> Svc : done
+Svc -> Dao : save(order)
+Ctrl <-- Svc : 200 OK
+@enduml
+
+@startuml
+title 取消售后（状态2：待退货，顾客取消）
+actor Customer as C
+participant "AftersaleController" as Ctrl
+participant "AftersaleService" as Svc
+participant "ReturnPendingCancelStrategy" as StratRet
+database "AftersaleDao" as Dao
+
+C -> Ctrl : PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: CUSTOMER
+Ctrl -> Svc : cancelAftersale(shopId, id, reason, CUSTOMER)
+Svc -> Dao : findById(id)
+note right of Svc: 校验存在、归属、状态=2
+Svc -> StratRet : execute(order, reason, CUSTOMER)
+alt 已有运单(expressId!=null)
+  StratRet -> StratRet : 撤回运单\nsetExpressId(null)
+else 无运单
+  StratRet -> StratRet : 直接取消
+end
+StratRet -> StratRet : setStatus(CANCELED)\nsetReasonCustomer(reason)\nnotifyShop(log.info)
+StratRet -> Svc : done
+Svc -> Dao : save(order)
+Ctrl <-- Svc : 200 OK
+@enduml
+
+@startuml
+title 取消售后（状态3：待服务，顾客或商户取消）
+actor Customer as C
+actor Shop as S
+participant "AftersaleController" as Ctrl
+participant "AftersaleService" as Svc
+participant "ServicePendingCancelStrategy" as StratSrv
+database "AftersaleDao" as Dao
+
+== 顾客取消 ==
+C -> Ctrl : PUT .../cancel\nX-Operator: CUSTOMER
+Ctrl -> Svc : cancelAftersale(..., CUSTOMER)
+Svc -> Dao : findById(id)
+note right of Svc: 校验存在、归属、状态=3
+Svc -> StratSrv : execute(order, reason, CUSTOMER)
+alt 已有服务单(serviceOrderId!=null)
+  StratSrv -> StratSrv : 撤回服务单\nsetServiceOrderId(null)
+else 无服务单
+  StratSrv -> StratSrv : 直接取消
+end
+StratSrv -> StratSrv : setStatus(CANCELED)\nsetReasonCustomer(reason)\nnotifyShop(log.info)
+StratSrv -> Svc : done
+Svc -> Dao : save(order)
+Ctrl <-- Svc : 200 OK
+
+== 商户取消 ==
+S -> Ctrl : PUT .../cancel\nX-Operator: SHOP
+Ctrl -> Svc : cancelAftersale(..., SHOP)
+note right of Svc: 仅允许状态=3，否则抛 WRONG_STATUS
+Svc -> StratSrv : execute(order, reason, SHOP)
+alt 已有服务单
+  StratSrv -> StratSrv : 撤回服务单\nsetServiceOrderId(null)
+else 无服务单
+  StratSrv -> StratSrv : 直接取消
+end
+StratSrv -> StratSrv : setStatus(CANCELED)\nsetReasonShop(reason)\nnotifyCustomer(log.info)
+StratSrv -> Svc : done
+Svc -> Dao : save(order)
+Ctrl <-- Svc : 200 OK
+@enduml

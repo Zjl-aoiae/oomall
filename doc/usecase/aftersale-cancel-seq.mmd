@@ -1,0 +1,136 @@
+%% 取消售后总体流程（状态分支）
+sequenceDiagram
+    autonumber
+    actor Customer as C
+    actor Shop as S
+    participant Ctrl as AftersaleController
+    participant Svc as AftersaleService
+    participant Fac as AftersaleCancelStrategyFactory
+    participant StratNew as NewCancelStrategy
+    participant StratRet as ReturnPendingCancelStrategy
+    participant StratSrv as ServicePendingCancelStrategy
+    database Dao as AftersaleDao
+
+    Ctrl->>Svc: cancelAftersale(shopId, id, reason, operator)
+    Svc->>Dao: findById(id)
+
+    alt 售后不存在
+        Svc-->>Ctrl: BusinessException(AFTERSALE_NULL_ID)
+        Note right of Ctrl: 全局异常统一返回200，body含错误码与信息
+    else 店铺不匹配
+        Svc-->>Ctrl: BusinessException(AFTERSALE_WRONG_SHOP_ID)
+    else 原因为空/空白
+        Svc-->>Ctrl: BusinessException(FIELD_NOTVALID)
+    else 状态不在 {0,2,3}
+        Svc-->>Ctrl: BusinessException(AFTERSALE_WRONG_STATUS)
+    else 操作方为SHOP且状态≠3
+        Svc-->>Ctrl: BusinessException(AFTERSALE_WRONG_STATUS)
+    else 合法分发
+        Svc->>Fac: getStrategy(status)
+        alt status==0 待审核
+            Fac-->>Svc: StratNew
+            Svc->>StratNew: execute(order, reason, operator)
+        else status==2 待退货
+            Fac-->>Svc: StratRet
+            Svc->>StratRet: execute(order, reason, operator)
+        else status==3 待服务
+            Fac-->>Svc: StratSrv
+            Svc->>StratSrv: execute(order, reason, operator)
+        end
+        Svc->>Dao: save(order)
+        Svc-->>Ctrl: 200 OK
+    end
+
+%% 状态0：待审核（顾客取消）
+sequenceDiagram
+    autonumber
+    actor Customer as C
+    participant Ctrl as AftersaleController
+    participant Svc as AftersaleService
+    participant StratNew as NewCancelStrategy
+    database Dao as AftersaleDao
+
+    C->>Ctrl: PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: CUSTOMER
+    Ctrl->>Svc: cancelAftersale(shopId, id, reason, CUSTOMER)
+    Svc->>Dao: findById(id)
+    Note right of Svc: 校验存在、归属、状态∈{0,2,3}
+    Svc->>StratNew: execute(order, reason, CUSTOMER)
+    StratNew-->>StratNew: setStatus(CANCELED)\nsetReasonCustomer(reason)\nsetConfirmTime(now)
+    StratNew-->>Svc: done
+    Svc->>Dao: save(order)
+    Svc-->>Ctrl: 200 OK
+
+%% 状态2：待退货（顾客取消）
+sequenceDiagram
+    autonumber
+    actor Customer as C
+    participant Ctrl as AftersaleController
+    participant Svc as AftersaleService
+    participant StratRet as ReturnPendingCancelStrategy
+    database Dao as AftersaleDao
+
+    C->>Ctrl: PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: CUSTOMER
+    Ctrl->>Svc: cancelAftersale(shopId, id, reason, CUSTOMER)
+    Svc->>Dao: findById(id)
+    Note right of Svc: 校验存在、归属、状态=2
+    Svc->>StratRet: execute(order, reason, CUSTOMER)
+    alt 已有运单(expressId != null)
+        StratRet-->>StratRet: 撤回运单\nsetExpressId(null)
+    else 无运单
+        StratRet-->>StratRet: 直接取消
+    end
+    StratRet-->>StratRet: setStatus(CANCELED)\nsetReasonCustomer(reason)
+    Note right of StratRet: 通知商户（log.info占位）
+    StratRet-->>Svc: done
+    Svc->>Dao: save(order)
+    Svc-->>Ctrl: 200 OK
+
+%% 状态3：待服务（顾客取消）
+sequenceDiagram
+    autonumber
+    actor Customer as C
+    participant Ctrl as AftersaleController
+    participant Svc as AftersaleService
+    participant StratSrv as ServicePendingCancelStrategy
+    database Dao as AftersaleDao
+
+    C->>Ctrl: PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: CUSTOMER
+    Ctrl->>Svc: cancelAftersale(shopId, id, reason, CUSTOMER)
+    Svc->>Dao: findById(id)
+    Note right of Svc: 校验存在、归属、状态=3
+    Svc->>StratSrv: execute(order, reason, CUSTOMER)
+    alt 已有服务单(serviceOrderId != null)
+        StratSrv-->>StratSrv: 撤回服务单\nsetServiceOrderId(null)
+    else 无服务单
+        StratSrv-->>StratSrv: 直接取消
+    end
+    StratSrv-->>StratSrv: setStatus(CANCELED)\nsetReasonCustomer(reason)
+    Note right of StratSrv: 通知商户（log.info占位）
+    StratSrv-->>Svc: done
+    Svc->>Dao: save(order)
+    Svc-->>Ctrl: 200 OK
+
+%% 状态3：待服务（商户取消）
+sequenceDiagram
+    autonumber
+    actor Shop as S
+    participant Ctrl as AftersaleController
+    participant Svc as AftersaleService
+    participant StratSrv as ServicePendingCancelStrategy
+    database Dao as AftersaleDao
+
+    S->>Ctrl: PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel\nX-Operator: SHOP
+    Ctrl->>Svc: cancelAftersale(shopId, id, reason, SHOP)
+    Note right of Svc: 仅允许状态=3，否则抛 WRONG_STATUS（仍返回200）
+    Svc->>Dao: findById(id)
+    Svc->>StratSrv: execute(order, reason, SHOP)
+    alt 已有服务单(serviceOrderId != null)
+        StratSrv-->>StratSrv: 撤回服务单\nsetServiceOrderId(null)
+    else 无服务单
+        StratSrv-->>StratSrv: 直接取消
+    end
+    StratSrv-->>StratSrv: setStatus(CANCELED)\nsetReasonShop(reason)
+    Note right of StratSrv: 通知顾客（log.info占位）
+    StratSrv-->>Svc: done
+    Svc->>Dao: save(order)
+    Svc-->>Ctrl: 200 OK

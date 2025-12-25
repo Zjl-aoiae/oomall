@@ -6,6 +6,7 @@ import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
+import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleCancelStrategyFactory;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategyFactory;
 import org.junit.jupiter.api.BeforeEach;
@@ -58,9 +59,9 @@ class AftersaleServiceTest {
             o.setReasonCustomer(invocation.getArgument(1));
             o.setConfirmTime(LocalDateTime.now());
             return null;
-        }).when(strategy).execute(any(AftersaleOrder.class), anyString());
+        }).when(strategy).execute(any(AftersaleOrder.class), anyString(), any(CancelOperator.class));
 
-        aftersaleService.cancelAftersale(10L, 1L, "客户撤销");
+        aftersaleService.cancelAftersale(10L, 1L, "客户撤销", CancelOperator.CUSTOMER);
 
         ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
         verify(aftersaleDao).save(captor.capture());
@@ -85,9 +86,9 @@ class AftersaleServiceTest {
             AftersaleOrder o = invocation.getArgument(0);
             o.setStatus(CANCELED);
             return null;
-        }).when(strategy).execute(any(AftersaleOrder.class), anyString());
+        }).when(strategy).execute(any(AftersaleOrder.class), anyString(), any(CancelOperator.class));
 
-        aftersaleService.cancelAftersale(10L, 5L, "取消退货");
+        aftersaleService.cancelAftersale(10L, 5L, "取消退货", CancelOperator.CUSTOMER);
 
         ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
         verify(aftersaleDao).save(captor.capture());
@@ -109,9 +110,9 @@ class AftersaleServiceTest {
             AftersaleOrder o = invocation.getArgument(0);
             o.setStatus(CANCELED);
             return null;
-        }).when(strategy).execute(any(AftersaleOrder.class), anyString());
+        }).when(strategy).execute(any(AftersaleOrder.class), anyString(), any(CancelOperator.class));
 
-        aftersaleService.cancelAftersale(10L, 6L, "取消服务");
+        aftersaleService.cancelAftersale(10L, 6L, "取消服务", CancelOperator.CUSTOMER);
 
         ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
         verify(aftersaleDao).save(captor.capture());
@@ -125,7 +126,7 @@ class AftersaleServiceTest {
         AftersaleOrder order = buildOrder(NEW, 11L);
         when(aftersaleDao.findById(3L)).thenReturn(order);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 3L, "原因"))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 3L, "原因", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.AFTERSALE_WRONG_SHOP_ID);
@@ -139,10 +140,24 @@ class AftersaleServiceTest {
         AftersaleOrder order = buildOrder(FINISHED, 10L);
         when(aftersaleDao.findById(4L)).thenReturn(order);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 4L, "原因"))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 4L, "原因", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("商户取消但状态非待服务抛出错误")
+    void cancelByShopWithWrongStatus() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(12L)).thenReturn(order);
+
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 12L, "商户误操作", CancelOperator.SHOP))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
 
         verify(aftersaleDao, never()).save(any());
     }
@@ -153,7 +168,7 @@ class AftersaleServiceTest {
         AftersaleOrder order = buildOrder(REJECTED, 10L);
         when(aftersaleDao.findById(7L)).thenReturn(order);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 7L, "原因"))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 7L, "原因", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
@@ -166,7 +181,7 @@ class AftersaleServiceTest {
     void cancelWhenAftersaleNotExists() {
         when(aftersaleDao.findById(999L)).thenReturn(null);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 999L, "原因"))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 999L, "原因", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.AFTERSALE_NULL_ID);
@@ -180,12 +195,12 @@ class AftersaleServiceTest {
         AftersaleOrder order = buildOrder(NEW, 10L);
         when(aftersaleDao.findById(1L)).thenReturn(order);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 1L, ""))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 1L, "", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.FIELD_NOTVALID);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 1L, null))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 1L, null, CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.FIELD_NOTVALID);
@@ -411,7 +426,7 @@ class AftersaleServiceTest {
         AftersaleOrder order = buildOrder(REFUND_PENDING, 10L);
         when(aftersaleDao.findById(8L)).thenReturn(order);
 
-        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 8L, "原因"))
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 8L, "原因", CancelOperator.CUSTOMER))
                 .isInstanceOf(BusinessException.class)
             .extracting("errno")
             .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);

@@ -31,6 +31,16 @@ class AftersaleConfirmStrategyFactoryTest {
     }
 
     @Test
+    @DisplayName("findStrategy 未找到对应策略时抛 IllegalArgumentException")
+    void findStrategyThrowsWhenMissing() {
+        AftersaleConfirmStrategyFactory factory = new AftersaleConfirmStrategyFactory(List.of(new StubConfirmStrategy(Confirm.Reject)));
+
+        assertThatThrownBy(() -> factory.findStrategy(Confirm.Service, List.of(new StubConfirmStrategy(Confirm.Reject))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("未找到对应的策略");
+    }
+
+    @Test
     @DisplayName("同一确认类型存在两个策略时抛出冲突异常")
     void duplicateConfirmThrows() {
         assertThatThrownBy(() -> new AftersaleConfirmStrategyFactory(List.of(

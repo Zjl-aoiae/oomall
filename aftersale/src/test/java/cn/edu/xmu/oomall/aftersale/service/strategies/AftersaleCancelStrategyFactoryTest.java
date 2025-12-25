@@ -1,6 +1,7 @@
 package cn.edu.xmu.oomall.aftersale.service.strategies;
 
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
+import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -54,7 +55,7 @@ class AftersaleCancelStrategyFactoryTest {
         }
 
         @Override
-        public void execute(AftersaleOrder aftersaleOrder, String reason) {
+        public void execute(AftersaleOrder aftersaleOrder, String reason, CancelOperator operator) {
             // no-op for test
         }
     }

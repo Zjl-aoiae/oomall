@@ -1,6 +1,9 @@
 package cn.edu.xmu.oomall.aftersale.service.strategies;
 
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
+import cn.edu.xmu.oomall.aftersale.service.AftersaleType;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.state.AftersaleStatus;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +26,10 @@ public class ReturnPendingCancelStrategy implements AftersaleCancelStrategy {
 
     @Override
     public void execute(AftersaleOrder aftersaleOrder, String reason, CancelOperator operator) {
+        if (!AftersaleType.isReturnOrExchange(aftersaleOrder.getType())) {
+            throw new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS);
+        }
+
         log.info("{} 在待退货阶段取消售后单{}，原因:{}", operator, aftersaleOrder.getId(), reason);
 
         if (aftersaleOrder.getExpressId() != null) {

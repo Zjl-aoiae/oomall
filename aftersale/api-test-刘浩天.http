@@ -1,24 +1,31 @@
-### 已有的审核接口（留存）
-PUT http://localhost:8082/shops/1001/aftersales/1/RefundOnly
-Accept: application/json
-Content-Type: application/json
+### 顾客取消待审核（status=0）
+PUT http://localhost:8082/shops/1/aftersales/100/user-cancel/cancel
+X-Operator: CUSTOMER
 
-### 待审核取消（顾客取消，status=0，shopId=1001）
-PUT http://localhost:8082/shops/1001/aftersales/1/change-mind/cancel
-Accept: application/json
-Content-Type: application/json
+### 顾客取消待退货（status=2）
+PUT http://localhost:8082/shops/1/aftersales/101/withdraw-return/cancel
+X-Operator: CUSTOMER
 
-### 待退货取消（顾客取消，status=2，shopId=1002）
-PUT http://localhost:8082/shops/1002/aftersales/3/package-lost/cancel
-Accept: application/json
-Content-Type: application/json
+### 顾客取消待服务（status=3）
+PUT http://localhost:8082/shops/1/aftersales/102/fix-not-needed/cancel
+X-Operator: CUSTOMER
 
-### 待服务取消（服务商/顾客取消，status=3，shopId=1002）
-PUT http://localhost:8082/shops/1002/aftersales/6/no-available-slot/cancel
-Accept: application/json
-Content-Type: application/json
+### 商户取消待服务（status=3）
+PUT http://localhost:8082/shops/1/aftersales/103/unrepairable/cancel
+X-Operator: SHOP
 
-### 错误用例（已完成不可取消，预期业务拒绝，shopId=1003）
-PUT http://localhost:8082/shops/1003/aftersales/5/too-late/cancel
-Accept: application/json
-Content-Type: application/json
+### 原因为空（FIELD_NOTVALID）
+PUT http://localhost:8082/shops/1/aftersales/104/%20/cancel
+X-Operator: CUSTOMER
+
+### 店铺不匹配（AFTERSALE_WRONG_SHOP_ID）
+PUT http://localhost:8082/shops/999/aftersales/100/user-cancel/cancel
+X-Operator: CUSTOMER
+
+### 操作方非法（FIELD_NOTVALID）
+PUT http://localhost:8082/shops/1/aftersales/102/user-cancel/cancel
+X-Operator: UNKNOWN
+
+### 售后单不存在（AFTERSALE_NULL_ID）
+PUT http://localhost:8082/shops/1/aftersales/99999/user-cancel/cancel
+X-Operator: CUSTOMER
