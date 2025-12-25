@@ -1,0 +1,4 @@
+###验收退货商品
+PUT http://localhost:8082/shops/1001/aftersales/1/confirm
+Accept: application/json
+Content-Type: application/json
