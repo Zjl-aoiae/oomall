@@ -18,6 +18,14 @@
 3.  记录确认时间 (`confirmTime`)。
 4.  **校验严格**：状态不符、类型不符、店铺不匹配、ID不存在均会抛出业务异常。
 
+**实现要点（与代码一致）**：
+* Service 先校验 shopId、状态是否在 {0,2,3}，以及商家只能在待服务(3)取消，然后委派策略。
+* 策略按状态各自处理：
+    - 0 待审核：直接置取消，记录顾客原因，写 confirmTime。
+    - 2 待退货：仅退/换；若有运单就清空 `expressId`，再置取消并写顾客原因+时间。
+    - 3 待服务：仅维修；若有服务单就清空 `serviceOrderId`；商家发起写 `reasonShop`，顾客发起写 `reasonCustomer`，最后置取消+时间。
+* DAO 在取消流程中只负责 `findById` 和 `save`，外部撤回动作在当前实现里体现为清空关联 ID。
+
 ---
 
 ## 2. 架构与设计模式 (Architecture & Patterns)
@@ -85,3 +93,30 @@
 
 **Q: 策略模式相比 if-else 有什么优势？**
 **A:** 符合**开闭原则 (OCP)**。如果未来新增一个“待上门取件”的状态也允许取消，我只需要新增一个策略类，而不需要修改 Service 的核心代码，降低了出错风险和维护成本。
+
+---
+
+## 6. 时序图讲解（对应代码逻辑）
+
+参见精简版时序图： [aftersale/docs/cancel-sequence-ref-homework.puml](aftersale/docs/cancel-sequence-ref-homework.puml)
+
+* 参与者：
+    - Controller：接收请求，转交 Service。
+    - Service：只做校验与编排（shopId、状态 {0,2,3}、SHOP 仅能取消 3），然后选择策略、保存。
+    - Factory：按售后单当前状态返回策略实例。
+    - Strategy：真正的业务分支，直接修改 BO（状态、原因、confirmTime，清空 express/serviceId）。
+    - BO：AftersaleOrder，内存中的售后单。
+    - Dao：仅在取消流程中负责 `findById` 与 `save`。
+
+* 时序步骤：
+    1) Controller 调用 Service.cancelAftersale。
+    2) Service 让 Dao 取 BO；随后校验 shopId/状态/操作方权限。
+    3) Service 通过 Factory 获取对应状态的策略。
+    4) Service 调用 Strategy.execute(bo, reason, operator)；
+         - status=0：直接取消，写顾客原因、时间。
+         - status=2：如有运单清空 expressId，再取消并写顾客原因、时间。
+         - status=3：如有服务单清空 serviceOrderId，按操作方写 reasonShop 或 reasonCustomer，再取消并写时间。
+         （注意：分支在策略内，多态替代 if-else。）
+    5) Service 将修改后的 BO 交由 Dao.save 持久化。
+
+* 讲稿要点：强调 Service 无业务分支，分发由工厂+策略完成；外部资源撤回在当前实现中体现为清空关联 ID，符合代码。 

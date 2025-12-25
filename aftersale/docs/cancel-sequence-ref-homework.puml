@@ -1,0 +1,70 @@
+@startuml
+skinparam handwritten false
+skinparam shadow true
+skinparam backgroundColor white
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam actor {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam note {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+
+participant "obj" as Controller
+participant ":AftersaleService" as Service
+participant "dao:AftersaleDao" as Dao
+participant "bo:AftersaleOrder" as BO
+participant "factory:AftersaleCancelStrategyFactory" as Factory
+participant "strategy:AftersaleCancelStrategy" as Strategy
+
+activate Controller
+Controller -> Service : cancelAftersale(shopId, id, reason, operator)
+activate Service
+
+    Service -> Dao : bo = findById(id)
+    activate Dao
+    Dao --> Service : bo
+    deactivate Dao
+
+    note right of Service : 校验 shopId/状态/操作方权限
+
+    Service -> Factory : strategy = getStrategy(bo.status)
+    activate Factory
+    Factory --> Service : strategy
+    deactivate Factory
+
+    Service -> Strategy : execute(bo, reason, operator)
+    activate Strategy
+        alt status=0
+            Strategy -> BO : cancel + reasonCustomer + confirmTime
+        else status=2 (return/exchange)
+            Strategy -> BO : (if has express) clearExpressId
+            Strategy -> BO : cancel + reasonCustomer + confirmTime
+        else status=3 (repair)
+            Strategy -> BO : (if has serviceOrder) clearServiceOrderId
+            Strategy -> BO : cancel + reason(by operator) + confirmTime
+        end
+    Strategy --> Service : done (BO updated)
+    deactivate Strategy
+
+    Service -> Dao : save(bo)
+    activate Dao
+    Dao --> Service
+    deactivate Dao
+
+Service --> Controller : void
+deactivate Service
+deactivate Controller
+
+@enduml
