@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.service.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.service.ServiceApplication;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -62,7 +63,8 @@ public class ServiceOrderControllerTest {
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
 
         // 创建测试用的服务单
-        ServiceOrder order = serviceOrderDao.create(1L, 1L);
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder order = ServiceOrder.create(1L, 1L, dto);
         order.setServiceProviderId(testProviderId);
         order.setStatus(ServiceOrder.STATUS_PROVIDER_ACCEPTED);
         serviceOrderDao.save(order);
@@ -120,7 +122,8 @@ public class ServiceOrderControllerTest {
     @Test
     public void testCancelServiceOrderFinishedStatus() throws Exception {
         // 创建一个已完成的服务单
-        ServiceOrder finishedOrder = serviceOrderDao.create(1L, 2L);
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder finishedOrder = ServiceOrder.create(1L, 2L, dto);
         finishedOrder.setServiceProviderId(testProviderId);
         finishedOrder.setStatus(ServiceOrder.STATUS_FINISHED);
         serviceOrderDao.save(finishedOrder);
@@ -141,7 +144,8 @@ public class ServiceOrderControllerTest {
     @Test
     public void testCancelServiceOrderNoProvider() throws Exception {
         // 创建一个尚未有服务商接单的服务单
-        ServiceOrder noProviderOrder = serviceOrderDao.create(1L, 3L);
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder noProviderOrder = ServiceOrder.create(1L, 3L, dto);
         noProviderOrder.setStatus(ServiceOrder.STATUS_NO_PROVIDER);
         serviceOrderDao.save(noProviderOrder);
 

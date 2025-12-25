@@ -7,7 +7,7 @@ import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.feign.RemoteServiceOrderFeignClient;
-import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
+import cn.edu.xmu.oomall.aftersale.feign.dto.ServiceOrderDto;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

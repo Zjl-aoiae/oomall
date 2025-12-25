@@ -9,6 +9,7 @@ import java.util.Set;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.service.status.NoProviderState;
 import cn.edu.xmu.oomall.service.service.status.UnstartedVisitState;
@@ -116,9 +117,18 @@ public class ServiceOrder{
     @Getter
     @Setter
     private Byte type;                 // 服务类型
+    @Getter
+    @Setter
     private String address;            // 服务地址
+    @Getter
+    @Setter
     private String consignee;          // 联系人
+    @Getter
+    @Setter
     private String mobile;             // 联系电话
+    @Getter
+    @Setter
+    private Integer regionId;          // 区域ID
     @Getter
     @Setter
     private String serviceSN;          // 服务单号
@@ -156,6 +166,47 @@ public class ServiceOrder{
     @Setter
     @ToString.Exclude
     private ServiceOrderDao serviceOrderDao;
+
+    /**
+     * 静态工厂方法：创建服务单对象
+     * 将业务逻辑封装在实体类中，符合面向对象设计原则
+     * @param shopId 店铺ID
+     * @param serviceId 服务ID（售后单ID）
+     * @param serviceOrderDto 服务单DTO
+     * @return 创建的服务单对象
+     */
+    public static ServiceOrder create(Long shopId, Long serviceId, ServiceOrderDto serviceOrderDto) {
+        ServiceOrder order = new ServiceOrder();
+        
+        // 设置初始状态：尚未有服务商接单
+        order.setStatus(STATUS_NO_PROVIDER);
+        order.setService_comefrom(COMEFROM_AFTER_SALE);
+        
+        // 从ServiceOrderDto中设置服务类型
+        if (serviceOrderDto != null && serviceOrderDto.getType() != null) {
+            order.setType(serviceOrderDto.getType().byteValue());
+        } else {
+            // 默认：上门服务
+            order.setType(TYPE_VISIT);
+        }
+        
+        // 从ServiceOrderDto中设置收货人信息
+        if (serviceOrderDto != null && serviceOrderDto.getConsignee() != null) {
+            ServiceOrderDto.ConsigneeDTO consignee = serviceOrderDto.getConsignee();
+            order.setConsignee(consignee.getName());
+            order.setMobile(consignee.getMobile());
+            order.setAddress(consignee.getAddress());
+            if (consignee.getRegionId() != null) {
+                order.setRegionId(consignee.getRegionId());
+            }
+        }
+        
+        // 设置店铺 ID 和服务 ID（售后单 ID）
+        order.setShopId(shopId);
+        order.setServiceId(serviceId);
+        
+        return order;
+    }
 
     /**
      * 取消服务单（对应时序图第7步：cancel）

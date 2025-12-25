@@ -2,11 +2,13 @@ package cn.edu.xmu.oomall.service.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.oomall.service.controller.dto.ServiceOrderDto;
 import cn.edu.xmu.oomall.service.dao.ServiceOrderDao;
 import cn.edu.xmu.oomall.service.dao.bo.ServiceOrder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Slf4j
@@ -20,13 +22,22 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
     }
 
     @Override
-    public ServiceOrder createService(Long shopId, Long serviceId) {
-        // 对应 [shopId == NULL] → SHOP_ERROR
-//        if (shopId == null) {
-//            throw new BusinessException(ReturnNo.SHOP_ERROR);
-//        }
-        // 时序图 2：调用 Dao 的 create(shopId, serviceId)
-        return serviceOrderDao.create(shopId, serviceId);
+    @Transactional(rollbackFor = Exception.class)
+    public ServiceOrder createService(Long shopId, Long serviceId, ServiceOrderDto serviceOrderDto) {
+        // 参数验证
+        if (serviceId == null) {
+            log.error("创建服务单失败：服务ID不能为空");
+            throw new BusinessException(ReturnNo.SERVICE_NULL_ID);
+        }
+        
+        // 业务逻辑：使用实体类的静态工厂方法创建服务单对象
+        ServiceOrder order = ServiceOrder.create(shopId, serviceId, serviceOrderDto);
+        
+        // 持久化：调用Dao层保存
+        serviceOrderDao.save(order);
+        
+        log.info("创建服务单成功：shopId={}, serviceId={}, orderId={}", shopId, serviceId, order.getId());
+        return order;
     }
 
     @Override
