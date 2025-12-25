@@ -181,7 +181,8 @@ public class ServiceOrderControllerTest {
     @Test
     public void testCancelServiceOrderPausedVisit() throws Exception {
         // 创建一个暂停状态的上门服务单
-        ServiceOrder pausedOrder = serviceOrderDao.create(1L, 4L);
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder pausedOrder = ServiceOrder.create(1L, 4L, dto);
         pausedOrder.setServiceProviderId(testProviderId);
         pausedOrder.setStatus(ServiceOrder.STATUS_PAUSED);
         pausedOrder.setType(ServiceOrder.TYPE_VISIT);
@@ -203,7 +204,8 @@ public class ServiceOrderControllerTest {
     @Test
     public void testCancelServiceOrderPausedMail() throws Exception {
         // 创建一个暂停状态的寄件服务单
-        ServiceOrder pausedMailOrder = serviceOrderDao.create(1L, 5L);
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder pausedMailOrder = ServiceOrder.create(1L, 5L, dto);
         pausedMailOrder.setServiceProviderId(testProviderId);
         pausedMailOrder.setStatus(ServiceOrder.STATUS_PAUSED);
         pausedMailOrder.setType(ServiceOrder.TYPE_MAIL);
