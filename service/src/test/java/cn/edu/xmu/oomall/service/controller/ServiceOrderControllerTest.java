@@ -220,5 +220,200 @@ public class ServiceOrderControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
     }
+
+    /**
+     * 测试取消服务单 - 已取消状态不允许再次取消
+     */
+    @Test
+    public void testCancelServiceOrderCanceledStatus() throws Exception {
+        // 创建一个已取消的服务单
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder canceledOrder = ServiceOrder.create(1L, 6L, dto);
+        canceledOrder.setServiceProviderId(testProviderId);
+        canceledOrder.setStatus(ServiceOrder.STATUS_CANCELED);
+        serviceOrderDao.save(canceledOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "测试已取消状态");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, canceledOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.SERVICE_WRONG_STATUS.getErrNo())));
+    }
+
+    /**
+     * 测试取消服务单 - 进行中状态（上门服务）
+     */
+    @Test
+    public void testCancelServiceOrderInProgressVisit() throws Exception {
+        // 创建一个进行中状态的上门服务单
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder inProgressOrder = ServiceOrder.create(1L, 7L, dto);
+        inProgressOrder.setServiceProviderId(testProviderId);
+        inProgressOrder.setStatus(ServiceOrder.STATUS_IN_PROGRESS);
+        inProgressOrder.setType(ServiceOrder.TYPE_VISIT);
+        serviceOrderDao.save(inProgressOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消进行中的上门服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, inProgressOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
+
+    /**
+     * 测试取消服务单 - 进行中状态（寄件服务）
+     */
+    @Test
+    public void testCancelServiceOrderInProgressMail() throws Exception {
+        // 创建一个进行中状态的寄件服务单
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder inProgressMailOrder = ServiceOrder.create(1L, 8L, dto);
+        inProgressMailOrder.setServiceProviderId(testProviderId);
+        inProgressMailOrder.setStatus(ServiceOrder.STATUS_IN_PROGRESS);
+        inProgressMailOrder.setType(ServiceOrder.TYPE_MAIL);
+        serviceOrderDao.save(inProgressMailOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消进行中的寄件服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, inProgressMailOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
+
+    /**
+     * 测试取消服务单 - 已接单但未开始状态（上门服务）
+     */
+    @Test
+    public void testCancelServiceOrderUnstartedVisit() throws Exception {
+        // 创建一个已接单但未开始状态的上门服务单
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder unstartedOrder = ServiceOrder.create(1L, 9L, dto);
+        unstartedOrder.setServiceProviderId(testProviderId);
+        unstartedOrder.setStatus(ServiceOrder.STATUS_PROVIDER_ACCEPTED);
+        unstartedOrder.setType(ServiceOrder.TYPE_VISIT);
+        serviceOrderDao.save(unstartedOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消已接单但未开始的上门服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, unstartedOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
+
+    /**
+     * 测试取消服务单 - 已接单但未开始状态（寄件服务）
+     */
+    @Test
+    public void testCancelServiceOrderUnstartedMail() throws Exception {
+        // 创建一个已接单但未开始状态的寄件服务单
+        ServiceOrderDto dto = new ServiceOrderDto();
+        ServiceOrder unstartedMailOrder = ServiceOrder.create(1L, 10L, dto);
+        unstartedMailOrder.setServiceProviderId(testProviderId);
+        unstartedMailOrder.setStatus(ServiceOrder.STATUS_PROVIDER_ACCEPTED);
+        unstartedMailOrder.setType(ServiceOrder.TYPE_MAIL);
+        serviceOrderDao.save(unstartedMailOrder);
+
+        Map<String, String> body = new HashMap<>();
+        body.put("result", "取消已接单但未开始的寄件服务");
+
+        this.mockMvc.perform(MockMvcRequestBuilders.put(CANCEL_SERVICE_ORDER, testProviderId, unstartedMailOrder.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(body)))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+    }
+
+    /**
+     * 测试创建服务单 - 成功场景
+     */
+    @Test
+    public void testCreateServiceOrderSuccess() throws Exception {
+        ServiceOrderDto dto = new ServiceOrderDto();
+        dto.setType(0); // 上门服务
+        ServiceOrderDto.ConsigneeDTO consignee = new ServiceOrderDto.ConsigneeDTO();
+        consignee.setName("测试用户");
+        consignee.setMobile("13800138000");
+        consignee.setAddress("测试地址");
+        consignee.setRegionId(1001);
+        dto.setConsignee(consignee);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post(CREATE_SERVICE_ORDER, 1L, 100L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data").exists());
+    }
+
+    /**
+     * 测试创建服务单 - 寄件服务
+     */
+    @Test
+    public void testCreateServiceOrderMailType() throws Exception {
+        ServiceOrderDto dto = new ServiceOrderDto();
+        dto.setType(1); // 寄件服务
+        ServiceOrderDto.ConsigneeDTO consignee = new ServiceOrderDto.ConsigneeDTO();
+        consignee.setName("测试用户2");
+        consignee.setMobile("13900139000");
+        consignee.setAddress("测试地址2");
+        consignee.setRegionId(1002);
+        dto.setConsignee(consignee);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post(CREATE_SERVICE_ORDER, 1L, 101L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data").exists());
+    }
+
+    /**
+     * 测试创建服务单 - 不带类型（默认上门服务）
+     */
+    @Test
+    public void testCreateServiceOrderWithoutType() throws Exception {
+        ServiceOrderDto dto = new ServiceOrderDto();
+        // 不设置type，应该默认为上门服务
+        ServiceOrderDto.ConsigneeDTO consignee = new ServiceOrderDto.ConsigneeDTO();
+        consignee.setName("测试用户3");
+        consignee.setMobile("13700137000");
+        consignee.setAddress("测试地址3");
+        dto.setConsignee(consignee);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post(CREATE_SERVICE_ORDER, 1L, 102L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data").exists());
+    }
+
+    /**
+     * 测试创建服务单 - 不带收货人信息
+     */
+    @Test
+    public void testCreateServiceOrderWithoutConsignee() throws Exception {
+        ServiceOrderDto dto = new ServiceOrderDto();
+        dto.setType(0);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post(CREATE_SERVICE_ORDER, 1L, 103L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data").exists());
+    }
 }
 
