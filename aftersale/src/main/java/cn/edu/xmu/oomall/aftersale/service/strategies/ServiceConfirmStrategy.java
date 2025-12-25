@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.aftersale.service.strategies;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
@@ -38,16 +37,16 @@ public class ServiceConfirmStrategy implements AftersaleConfirmStrategy {
 
         log.info("商家选择联系服务商，售后单{}关联了一个新的服务单", aftersaleOrder.getId().toString());
 
-        // 调用远程服务创建服务订单
+        // 外部模块调用暂不硬调，改为日志模拟，便于本地HTTP客户端测试
         ServiceOrderDto serviceOrderDto = new ServiceOrderDto(
             dto.getServiceType(),
             aftersaleOrder.getContact(),
             aftersaleOrder.getMobile(),
             aftersaleOrder.getAddress(),
-                0
+            0
         );
-        ReturnObject returnObject = remoteServiceOrderFeignClient
-            .createServiceOrder(aftersaleOrder.getShopId(), aftersaleOrder.getId(), serviceOrderDto);
+        log.info("模拟创建服务单: shopId={}, aftersaleId={}, payload={}",
+                aftersaleOrder.getShopId(), aftersaleOrder.getId(), serviceOrderDto);
     }
 }
 

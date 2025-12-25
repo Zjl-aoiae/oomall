@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:8080
+@shopId = 1
+# 根据本地数据库替换 aftersaleId（示例值 100/101/102/103/104）。
+
+@auditBaseUrl = http://localhost:8082
+@customerOp = CUSTOMER
+@shopOp = SHOP
+# HTTP 测试：售后取消与审核
+# 使用说明：
+# - 设置 @baseUrl（网关或服务端）与 @shopId
+# - 如审核接口走独立端口，使用 @auditBaseUrl；若网关已代理，可将其改为与 @baseUrl 一致
+# - 操作方使用变量 @customerOp / @shopOp，便于切换
+
+### 审核：仅退款（RefundOnly）
+PUT {{auditBaseUrl}}/shops/{{shopId}}/aftersales/100/confirm
+Accept: application/json
+Content-Type: application/json
+
+{
+	"confirm": "RefundOnly",
+	"conclusion": "同意退款"
+}
+
+### 审核：退款退货（RefundAndReturn）
+PUT {{auditBaseUrl}}/shops/{{shopId}}/aftersales/101/confirm
+Accept: application/json
+Content-Type: application/json
+
+{
+	"confirm": "RefundAndReturn",
+	"conclusion": "同意退货退款"
+}
+
+### 审核：服务类（Service）
+PUT {{auditBaseUrl}}/shops/{{shopId}}/aftersales/102/confirm
+Accept: application/json
+Content-Type: application/json
+
+{
+	"confirm": "Service",
+	"conclusion": "同意服务",
+	"ServiceType": 1
+}
+
+### 审核：拒绝（Reject）
+PUT {{auditBaseUrl}}/shops/{{shopId}}/aftersales/103/confirm
+Accept: application/json
+Content-Type: application/json
+
+{
+	"confirm": "Reject",
+	"conclusion": "不符合售后条件"
+}
+
+### 1) 顾客取消待审核
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/100/user-cancel/cancel
+X-Operator: {{customerOp}}
+
+### 2) 顾客取消待退货（有/无运单均可，日志会区分）
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/101/withdraw-return/cancel
+X-Operator: {{customerOp}}
+
+### 3) 顾客取消待服务
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/102/fix-not-needed/cancel
+X-Operator: {{customerOp}}
+
+### 4) 商户取消待服务
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/103/unrepairable/cancel
+X-Operator: {{shopOp}}
+
+### 5) 非法：原因为空（应返回 FIELD_NOTVALID）
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/104/%20/cancel
+X-Operator: {{customerOp}}
+
+### 6) 非法：店铺不匹配（应返回 AFTERSALE_WRONG_SHOP_ID）
+PUT {{baseUrl}}/shops/999/aftersales/100/user-cancel/cancel
+X-Operator: {{customerOp}}
+
+### 7) 非法：操作方不合法（应返回 FIELD_NOTVALID）
+PUT {{baseUrl}}/shops/{{shopId}}/aftersales/102/user-cancel/cancel
+X-Operator: UNKNOWN

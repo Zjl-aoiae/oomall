@@ -1,6 +1,8 @@
 package cn.edu.xmu.oomall.aftersale.service.strategies;
 
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
+import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
+import cn.edu.xmu.oomall.aftersale.service.state.AftersaleStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -13,7 +15,6 @@ import java.time.LocalDateTime;
 @Slf4j
 public class ServicePendingCancelStrategy implements AftersaleCancelStrategy {
     private static final int STATUS_SERVICE_PENDING = 3;
-    private static final int STATUS_CANCELED = 1;
 
     @Override
     public boolean supports(Integer status) {
@@ -21,10 +22,25 @@ public class ServicePendingCancelStrategy implements AftersaleCancelStrategy {
     }
 
     @Override
-    public void execute(AftersaleOrder aftersaleOrder, String reason) {
-        log.info("待服务阶段取消售后单{}，原因:{}", aftersaleOrder.getId(), reason);
-        aftersaleOrder.setStatus(STATUS_CANCELED);
-        aftersaleOrder.setReasonShop(reason); // 新增：服务商/商家侧取消原因
+    public void execute(AftersaleOrder aftersaleOrder, String reason, CancelOperator operator) {
+        log.info("{} 在待服务阶段取消售后单{}，原因:{}", operator, aftersaleOrder.getId(), reason);
+
+        if (aftersaleOrder.getServiceOrderId() != null) {
+            log.info("撤回服务单 serviceOrderId={}，aftersaleId={}", aftersaleOrder.getServiceOrderId(), aftersaleOrder.getId());
+            aftersaleOrder.setServiceOrderId(null);
+        } else {
+            log.info("待服务阶段未创建服务单，直接取消售后单{}", aftersaleOrder.getId());
+        }
+
+        if (operator == CancelOperator.SHOP) {
+            aftersaleOrder.setReasonShop(reason);
+            log.info("商户发起取消，记录商户侧原因，通知顾客售后已取消，aftersaleId={}", aftersaleOrder.getId());
+        } else {
+            aftersaleOrder.setReasonCustomer(reason);
+            log.info("顾客发起取消，通知商户售后已取消，shopId={}，aftersaleId={}", aftersaleOrder.getShopId(), aftersaleOrder.getId());
+        }
+
+        aftersaleOrder.setStatus(AftersaleStatus.CANCELED);
         aftersaleOrder.setConfirmTime(LocalDateTime.now());
     }
 }

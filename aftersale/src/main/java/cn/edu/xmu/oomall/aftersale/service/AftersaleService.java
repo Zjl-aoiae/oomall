@@ -2,12 +2,10 @@ package cn.edu.xmu.oomall.aftersale.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
-import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
+import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleCancelStrategy;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleCancelStrategyFactory;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleConfirmStrategy;
@@ -48,22 +46,23 @@ public class AftersaleService {
         log.debug("售后单已保存: afterSaleOrderId={}", afterSaleOrderId);
     }
 
-    /**
-     * 新增：取消售后单。
-     */
-    public void cancelAftersale(Long shopId, Long afterSaleOrderId, String reason) {
-        log.debug("取消售后单: afterSaleOrderId={}, reason={}", afterSaleOrderId, reason);
+    public void cancelAftersale(Long shopId, Long afterSaleOrderId, String reason, CancelOperator operator) {
+        log.debug("取消售后单: afterSaleOrderId={}, reason={}, operator={}", afterSaleOrderId, reason, operator);
 
         if (reason == null || reason.isBlank()) {
             log.error("取消原因为空: afterSaleOrderId={}", afterSaleOrderId);
             throw new BusinessException(ReturnNo.FIELD_NOTVALID);
         }
 
-        // 新增：允许 0待审核、2待退货、3待服务 三个状态取消
-        AftersaleOrder aftersaleOrder = validateAndGetAftersaleOrder(shopId, afterSaleOrderId, List.of(0, 2, 3));
+        AftersaleOrder aftersaleOrder = validateAndGetAftersaleOrder(shopId, afterSaleOrderId, List.of(NEW, RETURN_PENDING, SERVICE_PENDING));
+
+        if (operator == CancelOperator.SHOP && aftersaleOrder.getStatus() != SERVICE_PENDING) {
+            log.error("商户只能取消待服务状态的售后单: currentStatus={}", aftersaleOrder.getStatus());
+            throw new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS);
+        }
 
         AftersaleCancelStrategy strategy = cancelStrategyFactory.getStrategy(aftersaleOrder.getStatus());
-        strategy.execute(aftersaleOrder, reason);
+        strategy.execute(aftersaleOrder, reason, operator);
 
         aftersaleDao.save(aftersaleOrder);
         log.debug("售后单已取消并保存: afterSaleOrderId={}", afterSaleOrderId);
