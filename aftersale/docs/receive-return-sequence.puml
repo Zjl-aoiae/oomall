@@ -1,0 +1,59 @@
+@startuml
+skinparam handwritten false
+skinparam shadow true
+skinparam backgroundColor white
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam actor {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam note {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+
+participant "obj" as Controller
+participant ":AftersaleService" as Service
+participant "dao:AftersaleDao" as Dao
+participant "bo:AftersaleOrder" as BO
+
+activate Controller
+Controller -> Service : receiveReturnedGoods(shopId, id, dto)
+activate Service
+
+    note right of Service : 校验 dto.qualified 非空，结论最长 500 字
+    Service -> Dao : bo = findById(id)
+    activate Dao
+    Dao --> Service : bo
+    deactivate Dao
+
+    note right of Service : 校验 shopId 匹配；状态必须=待退货(2)；\n类型必须为退货/换货
+
+    Service -> BO : setConfirmTime(now)\nsetReasonShop(composeReceiveMemo(dto))\nsetResult(dto.qualified ? 0 : 1)
+    alt dto.qualified = true
+        Service -> BO : status = FINISHED
+        note over Service,BO : 验收通过，记录日志模拟退款
+    else dto.qualified = false
+        Service -> BO : status = REJECTED
+        note over Service,BO : 验收不通过，拒绝退货
+    end
+
+    Service -> Dao : save(bo)
+    activate Dao
+    Dao --> Service
+    deactivate Dao
+
+Service --> Controller : void
+deactivate Service
+deactivate Controller
+
+@enduml

@@ -1,0 +1,27 @@
+### Happy path: goods accepted
+PUT http://localhost:8080/shops/1/aftersales/1/receive
+Content-Type: application/json
+
+{
+  "qualified": true,
+  "goodsStatus": "package intact, accessories complete",
+  "conclusion": "inspection passed, refund to be issued"
+}
+
+### Reject path: goods fail inspection
+PUT http://localhost:8080/shops/1/aftersales/2/receive
+Content-Type: application/json
+
+{
+  "qualified": false,
+  "goodsStatus": "screen cracked",
+  "conclusion": "not eligible for return"
+}
+
+### Invalid payload: missing qualified flag (expect 400)
+PUT http://localhost:8080/shops/1/aftersales/1/receive
+Content-Type: application/json
+
+{
+  "goodsStatus": "box opened"
+}

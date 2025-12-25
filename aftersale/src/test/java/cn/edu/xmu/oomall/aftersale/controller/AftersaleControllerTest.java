@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.mapper.AftersaleRepository;
@@ -280,6 +281,79 @@ class AftersaleControllerTest {
                 .andExpect(status().isOk());
 
         verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
+    }
+
+    // ========== 验收退货 ========== 
+
+    @Test
+    @DisplayName("验收退货-成功通过")
+    void receiveReturnedGoodsPass() throws Exception {
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+        dto.setGoodsStatus("完好");
+        dto.setConclusion("退款中");
+
+        doNothing().when(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/receive", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        verify(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+    }
+
+    @Test
+    @DisplayName("验收退货-不通过")
+    void receiveReturnedGoodsReject() throws Exception {
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(false);
+        dto.setGoodsStatus("破损");
+        dto.setConclusion("人为损坏");
+
+        doNothing().when(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/receive", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        verify(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+    }
+
+    @Test
+    @DisplayName("验收退货-业务异常")
+    void receiveReturnedGoodsBusinessException() throws Exception {
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+        dto.setGoodsStatus("完好");
+
+        doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS))
+                .when(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/receive", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        verify(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+    }
+
+    @Test
+    @DisplayName("验收退货-售后单不存在")
+    void receiveReturnedGoodsNotFound() throws Exception {
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+
+        doThrow(new BusinessException(ReturnNo.AFTERSALE_NULL_ID))
+                .when(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/receive", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isOk());
+
+        verify(aftersaleService).receiveReturnedGoods(eq(SHOP_ID), eq(AFTERSALE_ID), any(ReceiveDto.class));
     }
 }
 

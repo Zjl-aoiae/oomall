@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
@@ -434,12 +435,211 @@ class AftersaleServiceTest {
         verify(aftersaleDao, never()).save(any());
     }
 
+    // ========== 验收退货测试 ==========
+
+    @Test
+    @DisplayName("验收通过：待退货转已完成，记录商家结论")
+    void receiveReturnedGoodsPass() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        order.setType(0); // 退货
+        when(aftersaleDao.findById(20L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+        dto.setGoodsStatus("箱说齐全");
+        dto.setConclusion("外观完好，退款中");
+
+        aftersaleService.receiveReturnedGoods(10L, 20L, dto);
+
+        ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
+        verify(aftersaleDao).save(captor.capture());
+        AftersaleOrder saved = captor.getValue();
+        assertThat(saved.getStatus()).isEqualTo(FINISHED);
+        assertThat(saved.getResult()).isZero();
+        assertThat(saved.getReasonShop()).contains("外观完好");
+        assertThat(saved.getConfirmTime()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("验收不通过：待退货转已拒绝")
+    void receiveReturnedGoodsReject() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        order.setType(0);
+        when(aftersaleDao.findById(21L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(false);
+        dto.setGoodsStatus("屏幕碎裂");
+        dto.setConclusion("人为损坏不退");
+
+        aftersaleService.receiveReturnedGoods(10L, 21L, dto);
+
+        ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
+        verify(aftersaleDao).save(captor.capture());
+        AftersaleOrder saved = captor.getValue();
+        assertThat(saved.getStatus()).isEqualTo(REJECTED);
+        assertThat(saved.getResult()).isEqualTo(1);
+        assertThat(saved.getReasonShop()).contains("人为损坏");
+        assertThat(saved.getConfirmTime()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("验收时售后类型不支持退货流程")
+    void receiveReturnedGoodsWithWrongType() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        order.setType(2); // 维修
+        when(aftersaleDao.findById(22L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+
+        assertThatThrownBy(() -> aftersaleService.receiveReturnedGoods(10L, 22L, dto))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("验收时状态非待退货抛出错误")
+    void receiveReturnedGoodsWithWrongStatus() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        order.setType(0);
+        when(aftersaleDao.findById(23L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+
+        assertThatThrownBy(() -> aftersaleService.receiveReturnedGoods(10L, 23L, dto))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.AFTERSALE_WRONG_STATUS);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("验收请求缺少qualified抛出字段非法")
+    void receiveReturnedGoodsWithInvalidDto() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        order.setType(0);
+        when(aftersaleDao.findById(24L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setGoodsStatus("缺失标志");
+
+        assertThatThrownBy(() -> aftersaleService.receiveReturnedGoods(10L, 24L, dto))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.FIELD_NOTVALID);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("验收请求为null抛出字段非法")
+    void receiveReturnedGoodsWithNullDto() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(25L)).thenReturn(order);
+
+        assertThatThrownBy(() -> aftersaleService.receiveReturnedGoods(10L, 25L, null))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.FIELD_NOTVALID);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("验收请求结论超长抛出字段非法")
+    void receiveReturnedGoodsWithLongConclusion() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(26L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+        dto.setConclusion("x".repeat(501));
+
+        assertThatThrownBy(() -> aftersaleService.receiveReturnedGoods(10L, 26L, dto))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.FIELD_NOTVALID);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("验收仅记录货物状态")
+    void receiveReturnedGoodsOnlyGoodsStatus() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(27L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+        dto.setGoodsStatus("仅状态");
+
+        aftersaleService.receiveReturnedGoods(10L, 27L, dto);
+
+        ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
+        verify(aftersaleDao).save(captor.capture());
+        assertThat(captor.getValue().getReasonShop()).contains("仅状态");
+    }
+
+    @Test
+    @DisplayName("验收仅记录结论且修剪空白")
+    void receiveReturnedGoodsOnlyConclusion() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(28L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(false);
+        dto.setConclusion("  仅结论  ");
+
+        aftersaleService.receiveReturnedGoods(10L, 28L, dto);
+
+        ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
+        verify(aftersaleDao).save(captor.capture());
+        assertThat(captor.getValue().getReasonShop()).contains("仅结论");
+    }
+
+    @Test
+    @DisplayName("验收无状态无结论不写入reasonShop")
+    void receiveReturnedGoodsWithEmptyMemo() {
+        AftersaleOrder order = buildOrder(RETURN_PENDING, 10L);
+        when(aftersaleDao.findById(29L)).thenReturn(order);
+
+        ReceiveDto dto = new ReceiveDto();
+        dto.setQualified(true);
+
+        aftersaleService.receiveReturnedGoods(10L, 29L, dto);
+
+        ArgumentCaptor<AftersaleOrder> captor = ArgumentCaptor.forClass(AftersaleOrder.class);
+        verify(aftersaleDao).save(captor.capture());
+        assertThat(captor.getValue().getReasonShop()).isNull();
+    }
+
+    @Test
+    @DisplayName("商户取消时reason为空白字符抛出字段非法")
+    void cancelAftersaleWithBlankReason() {
+        AftersaleOrder order = buildOrder(NEW, 10L);
+        when(aftersaleDao.findById(30L)).thenReturn(order);
+
+        assertThatThrownBy(() -> aftersaleService.cancelAftersale(10L, 30L, "   ", CancelOperator.CUSTOMER))
+                .isInstanceOf(BusinessException.class)
+                .extracting("errno")
+                .isEqualTo(ReturnNo.FIELD_NOTVALID);
+
+        verify(aftersaleDao, never()).save(any());
+    }
+
     private AftersaleOrder buildOrder(int status, Long shopId) {
         AftersaleOrder order = new AftersaleOrder();
         order.setId(1L);
         order.setStatus(status);
         order.setShopId(shopId);
         order.setTime(LocalDateTime.now());
+        order.setType(0); // 默认退货类型，便于验收测试
         return order;
     }
 }

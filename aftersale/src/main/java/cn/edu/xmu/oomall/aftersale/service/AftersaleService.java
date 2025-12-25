@@ -3,8 +3,10 @@ package cn.edu.xmu.oomall.aftersale.service;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
 import cn.edu.xmu.oomall.aftersale.dao.AftersaleDao;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
+import cn.edu.xmu.oomall.aftersale.service.AftersaleType;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleCancelStrategy;
 import cn.edu.xmu.oomall.aftersale.service.strategies.AftersaleCancelStrategyFactory;
@@ -15,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -68,6 +71,37 @@ public class AftersaleService {
         log.debug("售后单已取消并保存: afterSaleOrderId={}", afterSaleOrderId);
     }
 
+    public void receiveReturnedGoods(Long shopId, Long afterSaleOrderId, ReceiveDto dto) {
+        log.debug("验收退货: afterSaleOrderId={}, payload={}", afterSaleOrderId, dto);
+
+        if (dto == null || dto.getQualified() == null || (dto.getConclusion() != null && dto.getConclusion().length() > 500)) {
+            log.error("验收参数非法: dto={}", dto);
+            throw new BusinessException(ReturnNo.FIELD_NOTVALID);
+        }
+
+        AftersaleOrder aftersaleOrder = validateAndGetAftersaleOrder(shopId, afterSaleOrderId, List.of(RETURN_PENDING));
+
+        if (!AftersaleType.isReturnOrExchange(aftersaleOrder.getType())) {
+            log.error("售后类型不支持验收流程: type={}", aftersaleOrder.getType());
+            throw new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS);
+        }
+
+        aftersaleOrder.setConfirmTime(LocalDateTime.now());
+        aftersaleOrder.setReasonShop(composeReceiveMemo(dto));
+        aftersaleOrder.setResult(Boolean.TRUE.equals(dto.getQualified()) ? 0 : 1);
+
+        if (Boolean.TRUE.equals(dto.getQualified())) {
+            aftersaleOrder.setStatus(FINISHED);
+            log.info("验收通过，模拟调用退款模块: aftersaleId={}, shopId={}", afterSaleOrderId, shopId);
+        } else {
+            aftersaleOrder.setStatus(REJECTED);
+            log.info("验收不通过，拒绝退货: aftersaleId={}, shopId={}, reason={}", afterSaleOrderId, shopId, dto.getConclusion());
+        }
+
+        aftersaleDao.save(aftersaleOrder);
+        log.debug("验收流程完成，售后单已保存: afterSaleOrderId={}", afterSaleOrderId);
+    }
+
     private AftersaleOrder validateAndGetAftersaleOrder(Long shopId, Long afterSaleOrderId, List<Integer> allowedStatuses) {
         AftersaleOrder aftersaleOrder = aftersaleDao.findById(afterSaleOrderId);
 
@@ -88,5 +122,19 @@ public class AftersaleService {
         }
 
         return aftersaleOrder;
+    }
+
+    private String composeReceiveMemo(ReceiveDto dto) {
+        StringBuilder builder = new StringBuilder();
+        if (dto.getGoodsStatus() != null && !dto.getGoodsStatus().isBlank()) {
+            builder.append("货物状态:").append(dto.getGoodsStatus().trim());
+        }
+        if (dto.getConclusion() != null && !dto.getConclusion().isBlank()) {
+            if (builder.length() > 0) {
+                builder.append(" | ");
+            }
+            builder.append("检查结论:").append(dto.getConclusion().trim());
+        }
+        return builder.length() == 0 ? null : builder.toString();
     }
 }

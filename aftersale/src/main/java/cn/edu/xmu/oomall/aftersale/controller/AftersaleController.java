@@ -2,6 +2,7 @@ package cn.edu.xmu.oomall.aftersale.controller;
 
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,23 @@ public class AftersaleController {
             @RequestBody ConfirmDto dto) {
         log.info("Confirm request: shopId={}, aftersaleId={}, confirm={}", shopId, afterSaleOrderId, dto);
         aftersaleService.confirmAftersale(shopId, afterSaleOrderId, dto);
+        return ResponseEntity.ok().build();
+    }
+
+    @Operation(summary = "验收退货商品", description = "PUT /shops/{shopId}/aftersales/{id}/receive，商家验收顾客退回的商品，记录检查结论。")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "验收完成"),
+            @ApiResponse(responseCode = "400", description = "非法状态或参数", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class))),
+            @ApiResponse(responseCode = "404", description = "售后单不存在", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class))),
+            @ApiResponse(responseCode = "403", description = "售后单不属于该商户", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class)))
+    })
+    @PutMapping("/{id}/receive")
+    public ResponseEntity<Void> receiveReturnedGoods(
+            @PathVariable("shopId") Long shopId,
+            @PathVariable("id") Long afterSaleOrderId,
+            @RequestBody ReceiveDto dto) {
+        log.info("Receive request: shopId={}, aftersaleId={}, payload={}", shopId, afterSaleOrderId, dto);
+        aftersaleService.receiveReturnedGoods(shopId, afterSaleOrderId, dto);
         return ResponseEntity.ok().build();
     }
 
