@@ -312,18 +312,22 @@ public class ServiceOrderTest {
 
     /**
      * 测试getStatusHandler - 已接单但未开始，类型为null（默认上门）
+     * 注意：由于数据库约束，type不能为null，所以这个测试只测试逻辑，不保存到数据库
      */
     @Test
     public void testGetStatusHandlerProviderAcceptedWithNullType() {
         ServiceOrder order = ServiceOrder.create(1L, 211L, null);
         order.setStatus(ServiceOrder.STATUS_PROVIDER_ACCEPTED);
-        order.setType(null);
-        serviceOrderDao.save(order);
+        // 不设置type（保持为null），测试getStatusHandler的逻辑
+        // 注意：由于数据库约束type不能为null，所以不保存到数据库
+        // 在getStatusHandler中，如果type为null，会使用默认的上门服务逻辑（UnstartedVisitState）
 
         // 应该使用UnstartedVisitState（默认上门服务）
         String reason = "测试";
         order.cancel(reason);
+        // 验证取消成功（状态变为已取消）
         assertEquals(ServiceOrder.STATUS_CANCELED, order.getStatus());
+        assertEquals(reason, order.getResult());
     }
 }
 
