@@ -64,7 +64,7 @@ public class ServiceOrderControllerTest {
 
         // 创建测试用的服务单
         ServiceOrderDto dto = new ServiceOrderDto();
-        ServiceOrder order = serviceOrderDao.create(1L, 1L, dto);
+        ServiceOrder order = ServiceOrder.create(1L, 1L, dto);
         order.setServiceProviderId(testProviderId);
         order.setStatus(ServiceOrder.STATUS_PROVIDER_ACCEPTED);
         serviceOrderDao.save(order);
@@ -123,7 +123,7 @@ public class ServiceOrderControllerTest {
     public void testCancelServiceOrderFinishedStatus() throws Exception {
         // 创建一个已完成的服务单
         ServiceOrderDto dto = new ServiceOrderDto();
-        ServiceOrder finishedOrder = serviceOrderDao.create(1L, 2L, dto);
+        ServiceOrder finishedOrder = ServiceOrder.create(1L, 2L, dto);
         finishedOrder.setServiceProviderId(testProviderId);
         finishedOrder.setStatus(ServiceOrder.STATUS_FINISHED);
         serviceOrderDao.save(finishedOrder);
@@ -145,7 +145,7 @@ public class ServiceOrderControllerTest {
     public void testCancelServiceOrderNoProvider() throws Exception {
         // 创建一个尚未有服务商接单的服务单
         ServiceOrderDto dto = new ServiceOrderDto();
-        ServiceOrder noProviderOrder = serviceOrderDao.create(1L, 3L, dto);
+        ServiceOrder noProviderOrder = ServiceOrder.create(1L, 3L, dto);
         noProviderOrder.setStatus(ServiceOrder.STATUS_NO_PROVIDER);
         serviceOrderDao.save(noProviderOrder);
 
