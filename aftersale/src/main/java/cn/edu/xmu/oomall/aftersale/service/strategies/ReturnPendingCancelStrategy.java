@@ -44,9 +44,10 @@ public class ReturnPendingCancelStrategy implements AftersaleCancelStrategy {
         if (aftersaleOrder.getExpressId() != null) {
             log.info("撤回运单 expressId={}，售后单={}", aftersaleOrder.getExpressId(), aftersaleOrder.getId());
             var ret = packageClient.cancelPackage(aftersaleOrder.getShopId(), aftersaleOrder.getExpressId());
-            if (ret == null || ret.getErrno() != cn.edu.xmu.javaee.core.model.ReturnNo.OK) {
-                log.error("撤回运单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrmsg());
-                throw new BusinessException(ReturnNo.INTERNAL_SERVER_ERR);
+            if (ret == null || ret.getErrno() != ReturnNo.OK.getErrNo()) {
+                log.error("撤回运单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrMsg());
+                // 远端撤回失败时记录日志，本地取消
+                return;
             }
             aftersaleOrder.setExpressId(null);
         } else {

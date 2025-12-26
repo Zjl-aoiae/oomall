@@ -6,9 +6,13 @@ import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleType;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.state.AftersaleStatus;
+import cn.edu.xmu.oomall.aftersale.feign.RemotePackageClient;
+import cn.edu.xmu.oomall.aftersale.feign.RemoteServiceCancelClient;
+import cn.edu.xmu.javaee.core.model.ReturnObject;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.LocalDateTime;
 
@@ -21,6 +25,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class AftersaleCancelStrategyTest {
 
     private AftersaleOrder aftersaleOrder;
+    private RemotePackageClient packageClient;
+    private RemoteServiceCancelClient serviceCancelClient;
 
     @BeforeEach
     void setUp() {
@@ -29,6 +35,13 @@ class AftersaleCancelStrategyTest {
         aftersaleOrder.setShopId(10L);
         aftersaleOrder.setTime(LocalDateTime.now());
         aftersaleOrder.setType(AftersaleType.RETURN);
+
+        packageClient = Mockito.mock(RemotePackageClient.class);
+        serviceCancelClient = Mockito.mock(RemoteServiceCancelClient.class);
+        Mockito.when(packageClient.cancelPackage(Mockito.anyLong(), Mockito.anyLong()))
+                .thenReturn(new ReturnObject(ReturnNo.OK));
+        Mockito.when(serviceCancelClient.cancelService(Mockito.anyLong(), Mockito.anyString()))
+                .thenReturn(new ReturnObject(ReturnNo.OK));
     }
 
     @Test
@@ -57,7 +70,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待退货取消策略-支持状态2")
     void returnPendingCancelStrategySupports() {
-        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy();
+        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy(packageClient);
         assertThat(strategy.supports(2)).isTrue();
         assertThat(strategy.supports(0)).isFalse();
         assertThat(strategy.supports(1)).isFalse();
@@ -66,7 +79,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待退货取消策略-执行后写入顾客原因")
     void returnPendingCancelStrategyExecute() {
-        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy();
+        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy(packageClient);
         aftersaleOrder.setStatus(2);
         aftersaleOrder.setType(AftersaleType.RETURN);
 
@@ -80,7 +93,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待退货取消策略-存在运单时撤回并清空")
     void returnPendingCancelStrategyExecuteWithExpress() {
-        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy();
+        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy(packageClient);
         aftersaleOrder.setStatus(2);
         aftersaleOrder.setType(AftersaleType.EXCHANGE);
         aftersaleOrder.setExpressId(123L);
@@ -94,7 +107,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待服务取消策略-支持状态3")
     void servicePendingCancelStrategySupports() {
-        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy();
+        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy(serviceCancelClient);
         assertThat(strategy.supports(3)).isTrue();
         assertThat(strategy.supports(0)).isFalse();
         assertThat(strategy.supports(2)).isFalse();
@@ -103,7 +116,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待服务取消策略-执行后写入商家原因")
     void servicePendingCancelStrategyExecute() {
-        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy();
+        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy(serviceCancelClient);
         aftersaleOrder.setStatus(3);
         aftersaleOrder.setType(AftersaleType.REPAIR);
 
@@ -117,7 +130,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待服务取消策略-顾客取消且撤回服务单")
     void servicePendingCancelStrategyExecuteByCustomerWithServiceOrder() {
-        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy();
+        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy(serviceCancelClient);
         aftersaleOrder.setStatus(3);
         aftersaleOrder.setType(AftersaleType.REPAIR);
         aftersaleOrder.setServiceOrderId("456");
@@ -132,7 +145,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待退货策略-非退货/换货类型拒绝取消")
     void returnPendingCancelStrategyRejectsWrongType() {
-        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy();
+        ReturnPendingCancelStrategy strategy = new ReturnPendingCancelStrategy(packageClient);
         aftersaleOrder.setStatus(2);
         aftersaleOrder.setType(AftersaleType.REPAIR);
 
@@ -145,7 +158,7 @@ class AftersaleCancelStrategyTest {
     @Test
     @DisplayName("待服务策略-非维修类型拒绝取消")
     void servicePendingCancelStrategyRejectsWrongType() {
-        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy();
+        ServicePendingCancelStrategy strategy = new ServicePendingCancelStrategy(serviceCancelClient);
         aftersaleOrder.setStatus(3);
         aftersaleOrder.setType(AftersaleType.RETURN);
 

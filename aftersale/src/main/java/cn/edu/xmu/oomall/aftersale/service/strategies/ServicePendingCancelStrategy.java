@@ -42,9 +42,10 @@ public class ServicePendingCancelStrategy implements AftersaleCancelStrategy {
         if (aftersaleOrder.getServiceOrderId() != null) {
             log.info("撤回服务单 serviceOrderId={}，aftersaleId={}", aftersaleOrder.getServiceOrderId(), aftersaleOrder.getId());
             var ret = serviceCancelClient.cancelService(aftersaleOrder.getShopId(), aftersaleOrder.getServiceOrderId());
-            if (ret == null || ret.getErrno() != cn.edu.xmu.javaee.core.model.ReturnNo.OK) {
-                log.error("撤回服务单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrmsg());
-                throw new BusinessException(ReturnNo.INTERNAL_SERVER_ERR);
+            if (ret == null || ret.getErrno() != ReturnNo.OK.getErrNo()) {
+                log.error("撤回服务单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrMsg());
+                // 远端撤回失败时记录日志，本地取消
+                return;
             }
             aftersaleOrder.setServiceOrderId(null);
         } else {
