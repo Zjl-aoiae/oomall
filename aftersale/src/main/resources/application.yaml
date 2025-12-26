@@ -37,6 +37,10 @@ feign:
     config:
       remote-service-order:
         url: http://localhost:8083  # 这里填写 service 模块的实际地址和端口
+      remote-create-payment:
+        url: http://localhost:8084
+      remote-create-freight:
+        url: http://localhost:8085
       default:
         connect-timeout: 5000
         read-timeout: 10000
