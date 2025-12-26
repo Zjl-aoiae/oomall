@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.CancelAftersaleDto;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.mapper.AftersaleRepository;
@@ -219,12 +220,17 @@ class AftersaleControllerTest {
     void cancelAftersaleSuccess() throws Exception {
         String reason = "客户撤销";
 
-                doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
+        doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
-        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
+        CancelAftersaleDto dto = new CancelAftersaleDto();
+        dto.setReason(reason);
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/cancel", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
 
-                verify(aftersaleService, times(1)).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
+        verify(aftersaleService, times(1)).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
     }
 
     @Test
@@ -232,13 +238,18 @@ class AftersaleControllerTest {
     void cancelAftersaleByShop() throws Exception {
         String reason = "商家取消";
 
-                doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
+        doNothing().when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
 
-                mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason)
-                                                .header("X-Operator", "SHOP"))
+                CancelAftersaleDto dto = new CancelAftersaleDto();
+                dto.setReason(reason);
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/cancel", SHOP_ID, AFTERSALE_ID)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                                                .content(objectMapper.writeValueAsString(dto))
+                                .header("X-Operator", "SHOP"))
                 .andExpect(status().isOk());
 
-                verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
+        verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.SHOP));
     }
 
     @Test
@@ -249,7 +260,12 @@ class AftersaleControllerTest {
         doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_STATUS))
                 .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
-        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
+        CancelAftersaleDto dto = new CancelAftersaleDto();
+        dto.setReason(reason);
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/cancel", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
 
         verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
@@ -263,7 +279,12 @@ class AftersaleControllerTest {
         doThrow(new BusinessException(ReturnNo.AFTERSALE_NULL_ID))
                 .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
-        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
+        CancelAftersaleDto dto = new CancelAftersaleDto();
+        dto.setReason(reason);
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/cancel", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
 
         verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
@@ -277,7 +298,12 @@ class AftersaleControllerTest {
         doThrow(new BusinessException(ReturnNo.AFTERSALE_WRONG_SHOP_ID))
                 .when(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));
 
-        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/{reason}/cancel", SHOP_ID, AFTERSALE_ID, reason))
+        CancelAftersaleDto dto = new CancelAftersaleDto();
+        dto.setReason(reason);
+
+        mockMvc.perform(put("/shops/{shopId}/aftersales/{id}/cancel", SHOP_ID, AFTERSALE_ID)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk());
 
         verify(aftersaleService).cancelAftersale(eq(SHOP_ID), eq(AFTERSALE_ID), eq(reason), eq(CancelOperator.CUSTOMER));

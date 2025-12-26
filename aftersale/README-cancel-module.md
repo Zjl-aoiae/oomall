@@ -9,14 +9,14 @@
 | 当前状态 (Status) | 允许操作方 | 允许售后类型 (Type) | 业务行为 (Behavior) |
 | :--- | :--- | :--- | :--- |
 | **待审核 (0)** | 顾客 | 任意 | 直接取消，记录顾客原因。 |
-| **待退货 (2)** | 顾客 | 退货(0) / 换货(1) | 若已存在运单 (`expressId`)，**撤回运单**；否则直接取消。若类型不匹配（如维修单）则报错。 |
-| **待服务 (3)** | 顾客 / 商家 | 维修(2) | 若已存在服务单 (`serviceOrderId`)，**撤回服务单**；否则直接取消。商家取消需记录商家原因。若类型不匹配（如退货单）则报错。 |
+| **待退货 (2)** | 顾客 | 退货(0) / 换货(1) | 若已存在运单 (`expressId`)，先调用“商户取消运单”API 撤回，成功后清空 `expressId`，再取消；否则直接取消。类型不匹配（如维修单）报错。 |
+| **待服务 (3)** | 顾客 / 商家 | 维修(2) | 若已存在服务单 (`serviceOrderId`)，先调用“商户/平台取消服务单”API 撤回，成功后清空 `serviceOrderId`，再取消。商家取消写 `reasonShop`，顾客取消写 `reasonCustomer`。类型不匹配报错。 |
 
 **通用规则**：
 1.  取消成功后，售后单状态变更为 `CANCELED (6)`。
-2.  必须记录取消原因 (`reasonCustomer` 或 `reasonShop`)。
+2.  必须记录取消原因 (`reasonCustomer` 或 `reasonShop`)，长度 ≤ 200（在 Service 校验）。
 3.  记录确认时间 (`confirmTime`)。
-4.  **校验严格**：状态不符、类型不符、店铺不匹配、ID不存在均会抛出业务异常。
+4.  **校验严格**：状态不符、类型不符、店铺不匹配、ID不存在均会抛出业务异常；商家仅能在待服务(3)取消。
 
 **实现要点（与代码一致）**：
 * Service 先校验 shopId、状态是否在 {0,2,3}，以及商家只能在待服务(3)取消，然后委派策略。
@@ -24,7 +24,7 @@
     - 0 待审核：直接置取消，记录顾客原因，写 confirmTime。
     - 2 待退货：仅退/换；若有运单就清空 `expressId`，再置取消并写顾客原因+时间。
     - 3 待服务：仅维修；若有服务单就清空 `serviceOrderId`；商家发起写 `reasonShop`，顾客发起写 `reasonCustomer`，最后置取消+时间。
-* DAO 在取消流程中只负责 `findById` 和 `save`，外部撤回动作在当前实现里体现为清空关联 ID。
+* DAO 在取消流程中只负责 `findById` 和 `save`，外部撤回动作通过 Feign 调用完成后再清空关联 ID。
 
 ---
 
@@ -54,11 +54,11 @@
 2.  **获取单据**：查询数据库，校验 `shopId` 是否匹配，校验当前状态是否在允许列表（0, 2, 3）。
 3.  **权限校验**：如果是商家操作 (`SHOP`)，强制要求状态必须是 `待服务 (3)`。
 4.  **策略路由**：调用 `cancelStrategyFactory.getStrategy(status)` 获取策略。
-5.  **执行策略**：调用 `strategy.execute(...)`，在策略内部进行**类型校验**（如待退货必须是退货/换货）和**资源清理**。
+5.  **执行策略**：调用 `strategy.execute(...)`，在策略内部进行**类型校验**（如待退货必须是退货/换货）、调用外部 API 撤回运单/服务单，并在成功后清理关联 ID。
 6.  **持久化**：保存修改后的售后单。
 
 ### Controller 层 (`AftersaleController.java`)
-*   API: `PUT /shops/{shopId}/aftersales/{id}/cancel`
+*   API: `PUT /shops/{shopId}/aftersales/{id}/cancel`（请求体 JSON `{ "reason": "..." }`，不再放在路径中，避免编码问题）。
 *   从请求头 `X-Operator` 解析操作人（顾客或商家）。
 *   全局异常处理 (`GlobalExceptionHandler`) 将业务异常转换为统一的 JSON 格式 (errno/errmsg)。
 
@@ -74,7 +74,7 @@
         *   *亮点*：专门测试了“待退货状态下取消维修单”抛出异常的分支，确保类型校验生效。
         *   *亮点*：测试了“有运单”和“无运单”两种情况的资源清理逻辑。
 *   **集成测试 (Integration Testing)**:
-    *   `AftersaleControllerTest`: 使用 **MockMvc** 模拟 HTTP 请求，验证 API 契约。
+    *   `AftersaleControllerTest`: 使用 **MockMvc** 模拟 HTTP 请求，验证 API 契约（已更新为请求体携带取消原因）。
 *   **代码覆盖率**:
     *   **JaCoCo** 报告显示核心业务逻辑分支覆盖率极高（接近 100%），证明代码健壮性。
 
@@ -86,7 +86,7 @@
 **A:** 权限不同。商家只能在无法提供服务（如维修缺货）时取消“待服务”的单子；顾客可以在更多阶段取消。且记录的原因字段不同（`reasonShop` vs `reasonCustomer`），方便后续追溯。
 
 **Q: 如果取消时，关联的运单或服务单撤回失败怎么办？**
-**A:** 目前是在策略中同步处理。在分布式场景下，这应该是一个分布式事务。当前设计保证了业务逻辑的完整性，即“取消动作”包含了“资源清理”。
+**A:** 策略中同步调用外部取消 API，失败会抛业务异常阻断取消（不清空关联 ID）。分布式场景可再加重试/补偿/告警。
 
 **Q: 为什么待退货状态不能取消维修单？**
 **A:** 这是业务规则的一致性校验。维修单的流程是“待审核 -> 待服务”，不会进入“待退货”状态。如果数据库中出现了“待退货的维修单”，说明数据异常，拒绝取消是保护机制。
@@ -98,25 +98,26 @@
 
 ## 6. 时序图讲解（对应代码逻辑）
 
-参见精简版时序图： [aftersale/docs/cancel-sequence-ref-homework.puml](aftersale/docs/cancel-sequence-ref-homework.puml)
+参见多态时序图（3 个文件，对应不同策略类）：
+* [aftersale/docs/cancel-sequence-status-0.puml](aftersale/docs/cancel-sequence-status-0.puml)
+* [aftersale/docs/cancel-sequence-status-2.puml](aftersale/docs/cancel-sequence-status-2.puml)
+* [aftersale/docs/cancel-sequence-status-3.puml](aftersale/docs/cancel-sequence-status-3.puml)
 
-* 参与者：
-    - Controller：接收请求，转交 Service。
-    - Service：只做校验与编排（shopId、状态 {0,2,3}、SHOP 仅能取消 3），然后选择策略、保存。
-    - Factory：按售后单当前状态返回策略实例。
-    - Strategy：真正的业务分支，直接修改 BO（状态、原因、confirmTime，清空 express/serviceId）。
-    - BO：AftersaleOrder，内存中的售后单。
-    - Dao：仅在取消流程中负责 `findById` 与 `save`。
+**为什么要拆成三张图？**
+* 老师要求“用多态表达不同处理”，所以每个状态对应一个具体策略类（各画一张时序图）：
+    - Diagram 1：`NewCancelStrategy`（status=0）
+    - Diagram 2：`ReturnPendingCancelStrategy`（status=2）
+    - Diagram 3：`ServicePendingCancelStrategy`（status=3）
+* 这样就不是在一张图里画 `alt` 分支，而是用“不同对象的同一接口调用”来体现多态。
 
-* 时序步骤：
-    1) Controller 调用 Service.cancelAftersale。
-    2) Service 让 Dao 取 BO；随后校验 shopId/状态/操作方权限。
-    3) Service 通过 Factory 获取对应状态的策略。
-    4) Service 调用 Strategy.execute(bo, reason, operator)；
-         - status=0：直接取消，写顾客原因、时间。
-         - status=2：如有运单清空 expressId，再取消并写顾客原因、时间。
-         - status=3：如有服务单清空 serviceOrderId，按操作方写 reasonShop 或 reasonCustomer，再取消并写时间。
-         （注意：分支在策略内，多态替代 if-else。）
-    5) Service 将修改后的 BO 交由 Dao.save 持久化。
+**每一页的结构都一致（讲给老师听的重点）**：
+1) Controller 调用 `AftersaleService.cancelAftersale`。
+2) Service 让 Dao `findById` 得到 BO，并做校验（shopId、允许状态 {0,2,3}、SHOP 仅能取消 3）。
+3) Service 调用 Factory `getStrategy(status)` 得到“具体策略对象”。
+4) Service 调用策略 `execute(bo, reason, operator)`，由策略类直接修改 BO（清空 express/serviceOrderId、写原因、写时间、置为 CANCELED）。
+5) Service 调用 Dao `save(bo)` 持久化。
 
-* 讲稿要点：强调 Service 无业务分支，分发由工厂+策略完成；外部资源撤回在当前实现中体现为清空关联 ID，符合代码。 
+**三页差异点（对应三种业务规则）**：
+* Diagram 1（status=0）：三种类型统一，直接取消 + `reasonCustomer` + `confirmTime`。
+* Diagram 2（status=2）：仅退/换；若 `expressId!=null` 则清空，再取消。
+* Diagram 3（status=3）：仅维修；若 `serviceOrderId!=null` 则清空；按 `operator` 写 `reasonShop` 或 `reasonCustomer`，再取消。

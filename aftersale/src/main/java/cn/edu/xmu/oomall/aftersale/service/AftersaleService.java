@@ -52,8 +52,8 @@ public class AftersaleService {
     public void cancelAftersale(Long shopId, Long afterSaleOrderId, String reason, CancelOperator operator) {
         log.debug("取消售后单: afterSaleOrderId={}, reason={}, operator={}", afterSaleOrderId, reason, operator);
 
-        if (reason == null || reason.isBlank()) {
-            log.error("取消原因为空: afterSaleOrderId={}", afterSaleOrderId);
+        if (reason == null || reason.isBlank() || reason.length() > 200) {
+            log.error("取消原因为空或超长: afterSaleOrderId={}, len={}", afterSaleOrderId, reason == null ? null : reason.length());
             throw new BusinessException(ReturnNo.FIELD_NOTVALID);
         }
 

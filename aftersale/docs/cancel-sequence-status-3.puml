@@ -1,0 +1,72 @@
+@startuml
+skinparam handwritten false
+skinparam shadow true
+skinparam backgroundColor white
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+skinparam participant {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam actor {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam note {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+
+' Polymorphism: one diagram per concrete strategy (no alt)
+
+title Aftersale Cancel Sequence (3/3)\nstatus=3 (SERVICE_PENDING) -> ServicePendingCancelStrategy
+
+participant "obj" as Controller
+participant ":AftersaleService" as Service
+participant "dao:AftersaleDao" as Dao
+participant "bo:AftersaleOrder" as BO
+participant "factory:AftersaleCancelStrategyFactory" as Factory
+participant "strategy:ServicePendingCancelStrategy" as Strategy
+
+activate Controller
+Controller -> Service : cancelAftersale(shopId, id, reason, operator=*)
+activate Service
+
+Service -> Dao : bo = findById(id)
+activate Dao
+Dao --> Service : bo(status=3, type=repair, serviceOrderId?)
+deactivate Dao
+
+note right of Service
+Validation: shopId matches; status in {0,2,3};\nSHOP can cancel only when status=3
+end note
+
+Service -> Factory : getStrategy(bo.status)
+activate Factory
+Factory --> Service : ServicePendingCancelStrategy
+deactivate Factory
+
+Service -> Strategy : execute(bo, reason, operator)
+activate Strategy
+Strategy -> BO : validate type is repair
+Strategy -> BO : (if serviceOrderId!=null) setServiceOrderId(null)
+Strategy -> BO : setReasonCustomer(reason) OR setReasonShop(reason)
+Strategy -> BO : setStatus(CANCELED)
+Strategy -> BO : setConfirmTime(now)
+Strategy --> Service : done (BO updated)
+deactivate Strategy
+
+Service -> Dao : save(bo)
+activate Dao
+Dao --> Service
+deactivate Dao
+
+Service --> Controller : void
+deactivate Service
+deactivate Controller
+
+@enduml

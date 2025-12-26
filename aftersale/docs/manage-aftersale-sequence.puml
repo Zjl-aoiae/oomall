@@ -1,0 +1,67 @@
+@startuml
+skinparam handwritten false
+skinparam shadow true
+skinparam backgroundColor white
+
+skinparam participant {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam actor {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+skinparam note {
+    BackgroundColor white
+    BorderColor black
+    FontColor black
+}
+
+participant "obj" as Obj
+participant "AftersaleService" as Service
+participant "AftersaleDao" as Dao
+participant "AftersaleServiceOrder" as Order
+
+Obj -> Service : 1. getShopAftersales(shopId, status)
+activate Service
+Service -> Dao : 2. findList(shopId, status)
+activate Dao
+Dao --> Service : AFTERSALE_LIST
+deactivate Dao
+Service --> Obj : AFTERSALE_LIST
+deactivate Service
+
+Obj -> Service : 3. getAftersalesId(id)
+activate Service
+Service -> Dao : 4. findById(id)
+activate Dao
+Dao --> Service : AFTERSALE_DATA
+deactivate Dao
+Service -> Order : 5. getAftersaleData()
+activate Order
+Order --> Service : AFTERSALE_DATA
+deactivate Order
+Service --> Obj : AFTERSALE_DATA
+deactivate Service
+
+Obj -> Service : 6. confirmAftersale(shopId, id, dto)
+activate Service
+Service -> Dao : 7. updateStatus(id, status)
+activate Dao
+Dao --> Service : ok
+deactivate Dao
+Service --> Obj : ok
+deactivate Service
+
+Obj -> Service : 8. receiveReturnedGoods(shopId, id, dto)
+activate Service
+Service -> Dao : 9. updateStatus(id, status)
+activate Dao
+Dao --> Service : ok
+deactivate Dao
+Service --> Obj : ok
+deactivate Service
+
+@enduml

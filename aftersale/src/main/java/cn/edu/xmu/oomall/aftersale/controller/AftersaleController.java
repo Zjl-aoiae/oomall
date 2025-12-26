@@ -1,7 +1,7 @@
 package cn.edu.xmu.oomall.aftersale.controller;
 
-import cn.edu.xmu.oomall.aftersale.controller.dto.Confirm;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ConfirmDto;
+import cn.edu.xmu.oomall.aftersale.controller.dto.CancelAftersaleDto;
 import cn.edu.xmu.oomall.aftersale.controller.dto.ReceiveDto;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleService;
@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -55,24 +56,25 @@ public class AftersaleController {
     }
 
         // 取消售后：顾客或商家根据状态撤销售后单并写入取消原因
-    @Operation(summary = "取消售后", description = "PUT /shops/{shopId}/aftersales/{id}/{reason}/cancel，顾客可在待审核/待退货/待服务阶段取消，商户可在待服务阶段取消。可选请求头 X-Operator: CUSTOMER|SHOP，默认 CUSTOMER。")
+    @Operation(summary = "取消售后", description = "PUT /shops/{shopId}/aftersales/{id}/cancel，顾客可在待审核/待退货/待服务阶段取消，商户可在待服务阶段取消。可选请求头 X-Operator: CUSTOMER|SHOP，默认 CUSTOMER。")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "取消成功"),
             @ApiResponse(responseCode = "400", description = "非法状态或参数", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class))),
             @ApiResponse(responseCode = "404", description = "售后单不存在", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class))),
             @ApiResponse(responseCode = "403", description = "售后单不属于该商户", content = @Content(schema = @Schema(implementation = cn.edu.xmu.javaee.core.model.ReturnNo.class)))
     })
-    @PutMapping("/{id}/{reason}/cancel")
+    @PutMapping("/{id}/cancel")
     public ResponseEntity<Void> cancelAftersale(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long afterSaleOrderId,
-            @PathVariable("reason") String reason,
+            @RequestBody CancelAftersaleDto cancelRequest,
             @RequestHeader(value = "X-Operator", required = false) String operatorHeader) {
 
+        log.info("Cancel request: shopId={}, aftersaleId={}, payload={}", shopId, afterSaleOrderId, cancelRequest);
         CancelOperator operator = CancelOperator.fromHeader(operatorHeader);
 
         // 取消售后入口，委托策略处理
-        aftersaleService.cancelAftersale(shopId, afterSaleOrderId, reason, operator);
+        aftersaleService.cancelAftersale(shopId, afterSaleOrderId, cancelRequest.getReason(), operator);
         return ResponseEntity.ok().build();
     }
 }

@@ -2,10 +2,13 @@ package cn.edu.xmu.oomall.aftersale.service.strategies;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleType;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.state.AftersaleStatus;
+import cn.edu.xmu.oomall.aftersale.feign.RemotePackageClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +21,12 @@ import java.time.LocalDateTime;
 @Slf4j
 public class ReturnPendingCancelStrategy implements AftersaleCancelStrategy {
     private static final int STATUS_RETURN_PENDING = 2;
+
+    private final RemotePackageClient packageClient;
+
+    public ReturnPendingCancelStrategy(RemotePackageClient packageClient) {
+        this.packageClient = packageClient;
+    }
 
     @Override
     public boolean supports(Integer status) {
@@ -34,6 +43,11 @@ public class ReturnPendingCancelStrategy implements AftersaleCancelStrategy {
 
         if (aftersaleOrder.getExpressId() != null) {
             log.info("撤回运单 expressId={}，售后单={}", aftersaleOrder.getExpressId(), aftersaleOrder.getId());
+            var ret = packageClient.cancelPackage(aftersaleOrder.getShopId(), aftersaleOrder.getExpressId());
+            if (ret == null || ret.getErrno() != cn.edu.xmu.javaee.core.model.ReturnNo.OK) {
+                log.error("撤回运单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrmsg());
+                throw new BusinessException(ReturnNo.INTERNAL_SERVER_ERR);
+            }
             aftersaleOrder.setExpressId(null);
         } else {
             log.info("待退货阶段未创建运单，直接取消售后单{}", aftersaleOrder.getId());

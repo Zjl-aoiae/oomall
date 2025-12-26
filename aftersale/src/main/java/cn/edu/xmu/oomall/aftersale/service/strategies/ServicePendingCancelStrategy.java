@@ -6,6 +6,7 @@ import cn.edu.xmu.oomall.aftersale.dao.bo.AftersaleOrder;
 import cn.edu.xmu.oomall.aftersale.service.AftersaleType;
 import cn.edu.xmu.oomall.aftersale.service.CancelOperator;
 import cn.edu.xmu.oomall.aftersale.service.state.AftersaleStatus;
+import cn.edu.xmu.oomall.aftersale.feign.RemoteServiceCancelClient;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -18,6 +19,12 @@ import java.time.LocalDateTime;
 @Slf4j
 public class ServicePendingCancelStrategy implements AftersaleCancelStrategy {
     private static final int STATUS_SERVICE_PENDING = 3;
+
+    private final RemoteServiceCancelClient serviceCancelClient;
+
+    public ServicePendingCancelStrategy(RemoteServiceCancelClient serviceCancelClient) {
+        this.serviceCancelClient = serviceCancelClient;
+    }
 
     @Override
     public boolean supports(Integer status) {
@@ -34,6 +41,11 @@ public class ServicePendingCancelStrategy implements AftersaleCancelStrategy {
 
         if (aftersaleOrder.getServiceOrderId() != null) {
             log.info("撤回服务单 serviceOrderId={}，aftersaleId={}", aftersaleOrder.getServiceOrderId(), aftersaleOrder.getId());
+            var ret = serviceCancelClient.cancelService(aftersaleOrder.getShopId(), aftersaleOrder.getServiceOrderId());
+            if (ret == null || ret.getErrno() != cn.edu.xmu.javaee.core.model.ReturnNo.OK) {
+                log.error("撤回服务单失败: errno={} msg={}", ret == null ? "null" : ret.getErrno(), ret == null ? "null" : ret.getErrmsg());
+                throw new BusinessException(ReturnNo.INTERNAL_SERVER_ERR);
+            }
             aftersaleOrder.setServiceOrderId(null);
         } else {
             log.info("待服务阶段未创建服务单，直接取消售后单{}", aftersaleOrder.getId());

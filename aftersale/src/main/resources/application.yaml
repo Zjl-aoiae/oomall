@@ -41,6 +41,10 @@ feign:
         url: http://localhost:8084
       remote-create-freight:
         url: http://localhost:8085
+      remote-logistics-package:
+        url: http://localhost:8085
+      remote-service-cancel:
+        url: http://localhost:8083
       default:
         connect-timeout: 5000
         read-timeout: 10000
