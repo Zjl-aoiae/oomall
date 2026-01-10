@@ -175,7 +175,7 @@ public class RegionDao {
      * @return po对象
      */
     private RegionPo findPoById(Long id){
-        return this.regionPoMapper.findById(id)
-                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id)));
+        return this.regionPoMapper.findById(id).orElseThrow(
+                () -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "Region.name", id));
     }
 }

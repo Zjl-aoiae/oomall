@@ -8,7 +8,7 @@ import java.util.Map;
  * 各模块公用的错误码
  * @author Ming Qiu
  */
-public enum ReturnNo {
+public enum ReturnNo implements ErrorNo {
 
     OK(0,"ReturnNo.OK"),
     CREATED(1, "ReturnNo.CREATED", 201),
@@ -105,13 +105,6 @@ public enum ReturnNo {
      **************************************************/
     ORDER_CHANGENOTALLOW(801,"订单(id=%d)地址费用变化"),
     ITEM_OVERMAXQUANTITY(802,"销售对象(id=%d)的数量(%d)操过单次可购买数量(%d)"),
-
-
-    /**************************************
-     *  地区模块
-     ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
 
 
     /**************************************

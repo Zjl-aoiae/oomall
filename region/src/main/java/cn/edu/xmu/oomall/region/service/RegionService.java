@@ -11,6 +11,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
+import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,11 +25,10 @@ import java.util.stream.Collectors;
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
 @Slf4j
-public class RegionService {
+public class RegionService  {
 
     private final RegionDao regionDao;
     private final RedisUtil redisUtil;
-
 
     /**
      * 获取所有的下级地区
@@ -88,7 +88,7 @@ public class RegionService {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), parent.getId()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, id);
         }
     }
 
@@ -103,7 +103,7 @@ public class RegionService {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), region.getId()));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, region.getId());
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);
@@ -149,7 +149,9 @@ public class RegionService {
      * @return
      */
     public List<StatusDto> retrieveRegionsStates() {
-        return Region.STATUSNAMES.keySet().stream().map(key -> new StatusDto(key, Region.STATUSNAMES.get(key))).collect(Collectors.toList());
+        return Region.STATUSNAMES.keySet().stream()
+                .map(key -> new StatusDto(key, Region.STATUSNAMES.get(key)))
+                .collect(Collectors.toList());
     }
 
     /**
@@ -175,5 +177,4 @@ public class RegionService {
         Region region = this.regionDao.findById(id);
         return this.regionDao.retrieveParentsRegions(region).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
-
 }

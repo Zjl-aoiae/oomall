@@ -7,6 +7,7 @@ import cn.edu.xmu.oomall.region.RegionApplication;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
+import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -28,6 +29,7 @@ import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
 
 @SpringBootTest(classes = RegionApplication.class)
@@ -109,7 +111,7 @@ public class AdminRegionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(RegionReturnNo.REGION_ABANDONE.getErrNo())));
     }
 
     @Test
@@ -228,7 +230,7 @@ public class AdminRegionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_ABANDONE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(RegionReturnNo.REGION_ABANDONE.getErrNo())));
 
     }
 
@@ -378,7 +380,7 @@ public class AdminRegionControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.REGION_INVALID.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(RegionReturnNo.REGION_INVALID.getErrNo())));
     }
 
     @Test

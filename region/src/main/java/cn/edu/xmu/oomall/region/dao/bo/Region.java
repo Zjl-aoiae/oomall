@@ -10,12 +10,11 @@ import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
+import cn.edu.xmu.oomall.region.model.RegionReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.Serializable;
 import java.time.Instant;
@@ -33,7 +32,7 @@ import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom(RegionPo.class)
 @CopyNotNullTo(RegionPo.class)
-public class Region implements Serializable {
+public class Region implements Serializable{
 
     /**
      * 两种特殊id
@@ -64,9 +63,9 @@ public class Region implements Serializable {
     @JsonIgnore
     public static final Map<Byte, String> STATUSNAMES = new HashMap<>() {
         {
-            put(VALID, "有效");
-            put(SUSPENDED, "停用");
-            put(ABANDONED, "废弃");
+            put(VALID, "Obj.VALID");
+            put(SUSPENDED, "Obj.SUSPENDED");
+            put(ABANDONED, "Obj.ABANDONED");
         }
     };
 
@@ -104,14 +103,6 @@ public class Region implements Serializable {
             ret = allowStatusSet.contains(status);
         }
         return ret;
-    }
-
-    /**
-     * 获得当前状态名称
-     */
-    @JsonIgnore
-    public String getStatusName() {
-        return STATUSNAMES.get(this.status);
     }
 
     @Setter
@@ -190,6 +181,14 @@ public class Region implements Serializable {
     @ToString.Exclude
     private RegionDao regionDao;
 
+    /**
+     * 获得当前状态名称
+     */
+    @JsonIgnore
+    public String getStatusName() {
+        return STATUSNAMES.get(this.status);
+    }
+
     @JsonIgnore
     public Region getParentRegion() {
         log.debug("getParentRegion: pid = {}", this.pid);
@@ -224,7 +223,7 @@ public class Region implements Serializable {
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -232,7 +231,7 @@ public class Region implements Serializable {
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_INVALID, String.format("上级地区%s不是正常的状态", invalidRegions.get(0).getName()));
+            throw new BusinessException(RegionReturnNo.REGION_INVALID, this.id);
         }
     }
 
@@ -246,7 +245,7 @@ public class Region implements Serializable {
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "地区", this.id, STATUSNAMES.get(this.status)));
+            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
         }
 
         Region region = new Region();
@@ -287,7 +286,7 @@ public class Region implements Serializable {
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(ReturnNo.REGION_ABANDONE, String.format(ReturnNo.REGION_ABANDONE.getMessage(), this.id));
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, this.id);
         }
 
     }
