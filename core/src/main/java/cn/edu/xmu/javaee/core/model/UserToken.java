@@ -2,12 +2,10 @@
 package cn.edu.xmu.javaee.core.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Date;
 
@@ -19,14 +17,8 @@ import java.util.Date;
 @AllArgsConstructor
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@ToString
 public class UserToken implements Serializable {
-
-    public UserToken(Long id, String name, Long departId, Integer userLevel) {
-        this.id = id;
-        this.name = name;
-        this.departId = departId;
-        this.userLevel = userLevel;
-    }
 
     private Long id;
     /**
@@ -41,7 +33,8 @@ public class UserToken implements Serializable {
     /**
      * 过期时间
      */
-    private Date expireTime;
+    private Instant expireTime;
+
     /**
      * 用户级别
      */

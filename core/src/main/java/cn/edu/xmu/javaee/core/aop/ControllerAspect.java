@@ -4,9 +4,13 @@ package cn.edu.xmu.javaee.core.aop;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ErrorNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -39,8 +43,11 @@ import static cn.edu.xmu.javaee.core.model.Constants.END_TIME;
 @Aspect
 @Component
 @Order(10)
+@RequiredArgsConstructor
+@Slf4j
 public class ControllerAspect {
-    private final Logger logger = LoggerFactory.getLogger(ControllerAspect.class);
+
+    private final static Pattern pattern = Pattern.compile("\\$\\{(.*?)\\}");
 
     @Value("${oomall.core.page-size.max}")
     private int max_page_size;
@@ -49,10 +56,6 @@ public class ControllerAspect {
     private int default_page_size;
 
     private final MessageSource messageSource;
-
-    public ControllerAspect(MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
 
     /**
      * 所有返回值为ReturnObject的Controller
@@ -70,28 +73,24 @@ public class ControllerAspect {
         HttpServletResponse response = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getResponse();
 
         String[] paramNames = ms.getParameterNames();
-        logger.debug("doAround: method = {}, paramNames = {}", ms.getName(), paramNames);
+        log.debug("doAround: method = {}, paramNames = {}", ms.getName(), paramNames);
         Object[] args = jp.getArgs();
         MessageSourceAccessor messageSourceAccessor = new MessageSourceAccessor(this.messageSource, LocaleContextHolder.getLocale());
         try {
             Object[] newArgs = checkPageTimeLimit(request, paramNames, args);
             retVal = (ReturnObject) jp.proceed(newArgs);
-            // 处理正常返回的国际化：将errMsg从消息 key 翻译为实际文案
-            if (retVal != null && retVal.getErrMsg() != null) {
-                ErrorNo code = retVal.getCode();
-                String messageKey = retVal.getErrMsg();
-                if (messageKey.startsWith("ReturnNo.")) {
-                    String translatedMsg = messageSource.getMessage(messageKey, null, LocaleContextHolder.getLocale());
-                    retVal = new ReturnObject(code, translatedMsg, retVal.getData());
-                }
+            // 处理未给出errMsg的ReturnObject
+            if (Objects.nonNull(retVal) && Objects.isNull(retVal.getErrMsg())) {
+                String errMsg = messageSourceAccessor.getMessage(retVal.getCode().getMessage());
+                retVal = new ReturnObject(retVal.getCode(), errMsg, retVal.getData());
             }
         } catch (BusinessException exception) {
-            logger.info("doAround: BusinessException， errno = {}", exception.getErrno());
+            log.info("doAround: BusinessException， errno = {}", exception.getErrno());
             retVal = new ReturnObject(exception.getErrno(), this.getI18nMessage(exception, messageSourceAccessor));
         }
 
         ErrorNo code = retVal.getCode();
-        logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
+        log.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;
     }
@@ -109,7 +108,6 @@ public class ControllerAspect {
         }else{
             if (StringUtils.startsWithIgnoreCase(message, "[") && StringUtils.endsWithIgnoreCase(message, "]")) {
                 //Array
-                Pattern pattern = Pattern.compile("\\$\\{(.*?)\\}");
                 List<String> args = JacksonUtil.parseObjectList(message, String.class).stream().map(arg -> {
                     Matcher matcher = pattern.matcher(arg);
                     String parsedArg = arg;
@@ -169,32 +167,32 @@ public class ControllerAspect {
                     }
                 }
             } catch (Exception e) {
-                logger.debug("Exception occurs in time checking: {}", e.getMessage());
+                log.debug("Exception occurs in time checking: {}", e.getMessage());
             }
         }
 
         for (int i = 0; i < paramNames.length; i++) {
-            logger.debug("checkPageTimeLimit: paramNames[{}] = {}", i, paramNames[i]);
+            log.debug("checkPageTimeLimit: paramNames[{}] = {}", i, paramNames[i]);
             if (paramNames[i].equals("page")) {
-                logger.debug("checkPageTimeLimit: set {} to {}",paramNames[i], page);
+                log.debug("checkPageTimeLimit: set {} to {}",paramNames[i], page);
                 args[i] = page;
                 continue;
             }
 
             if (paramNames[i].equals("pageSize")) {
-                logger.debug("checkPageTimeLimit: set {} to {}",paramNames[i], pageSize);
+                log.debug("checkPageTimeLimit: set {} to {}",paramNames[i], pageSize);
                 args[i] = pageSize;
                 continue;
             }
 
             if (paramNames[i].equals("beginTime") && (args[i] == null)){
-                logger.debug("checkPageTimeLimit: set {} to {}",paramNames[i], BEGIN_TIME);
+                log.debug("checkPageTimeLimit: set {} to {}",paramNames[i], BEGIN_TIME);
                 args[i] = beginTime;
                 continue;
             }
 
             if (paramNames[i].equals("endTime") && (args[i] == null)){
-                logger.debug("checkPageTimeLimit: set {} to {}",paramNames[i], END_TIME);
+                log.debug("checkPageTimeLimit: set {} to {}",paramNames[i], END_TIME);
                 args[i] = endTime;
             }
         }

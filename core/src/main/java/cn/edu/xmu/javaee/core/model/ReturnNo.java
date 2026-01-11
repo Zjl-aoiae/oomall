@@ -25,6 +25,7 @@ public enum ReturnNo implements ErrorNo {
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
+    NEED_LOGIN(32, "ReturnNo.NEED_LOGIN"),
 
     /**************************************
      *  支付模块

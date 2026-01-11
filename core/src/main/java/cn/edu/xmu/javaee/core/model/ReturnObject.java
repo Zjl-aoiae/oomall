@@ -23,7 +23,7 @@ public class ReturnObject {
     /**
      * 自定义的错误码
      */
-    @JsonProperty(value = "errmsg")
+    @JsonProperty(value = "errMsg")
     String errMsg;
 
     /**
@@ -37,7 +37,6 @@ public class ReturnObject {
      */
     public ReturnObject() {
         this.code = ReturnNo.OK;
-        this.errMsg = ReturnNo.OK.getMessage();
     }
 
     /**
@@ -55,7 +54,6 @@ public class ReturnObject {
      */
     public ReturnObject(ErrorNo code) {
         this.code = code;
-        this.errMsg = code.getMessage();
     }
 
     /**
@@ -94,7 +92,7 @@ public class ReturnObject {
      * 错误码
      * @return 错误码
      */
-    @JsonProperty(value = "errno")
+    @JsonProperty(value = "errNo")
     public int getErrno(){
         return this.code.getErrNo();
     }

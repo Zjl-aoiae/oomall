@@ -6,6 +6,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
@@ -21,14 +22,11 @@ import org.springframework.stereotype.Repository;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
 
 
 @Repository
@@ -115,9 +113,13 @@ public class RegionDao {
      * 创建地区
      *
      * @param bo   地区bo
-     * @param user 登录用户
      */
-    public Region insert(Region bo, UserToken user){
+    public Region insert(Region bo){
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.isNull(user)){
+            throw new BusinessException(ReturnNo.NEED_LOGIN);
+        }
+
         bo.setId(null);
         bo.setCreator(user.getName());
         bo.setGmtCreate(Instant.now());
@@ -135,7 +137,11 @@ public class RegionDao {
      * @param user 登录用户
      * @return
      */
-    public String save(@NotNull Region bo, UserToken user){
+    public String update(@NotNull Region bo){
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.isNull(user)){
+            throw new BusinessException(ReturnNo.NEED_LOGIN);
+        }
         RegionPo oldPo = this.findPoById(bo.getId());
         bo.setModifier(user.getName());
         bo.setGmtModified(Instant.now().now());

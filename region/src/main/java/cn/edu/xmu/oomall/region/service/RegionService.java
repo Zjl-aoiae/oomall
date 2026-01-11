@@ -3,7 +3,6 @@ package cn.edu.xmu.oomall.region.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
@@ -66,9 +65,9 @@ public class RegionService  {
      * @param user 登录用户
      * @return 新region对象，带id
      */
-    public IdNameTypeVo createSubRegions(Long id, Region region, UserToken user) {
+    public IdNameTypeVo createSubRegions(Long id, Region region) {
         Region parent = this.regionDao.findById(id);
-        Region newRegion = parent.createSubRegion(region, user);
+        Region newRegion = parent.createSubRegion(region);
         IdNameTypeVo vo = IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         return vo;
     }
@@ -77,19 +76,18 @@ public class RegionService  {
      * 创建新的子地区（贫血版本）
      * @param id
      * @param region
-     * @param user
      * @return
      */
-    public IdNameTypeVo createSubRegionsAnemia(Long id, Region region, UserToken user) {
+    public IdNameTypeVo createSubRegionsAnemia(Long id, Region region) {
         Region parent = this.regionDao.findById(id);
         if (Region.VALID.equals(parent.getStatus()) || Region.SUSPENDED.equals(parent.getStatus())) {
             region.setStatus(Region.SUSPENDED);
             region.setLevel((byte) (parent.getLevel() + 1));
             region.setPid(parent.getId());
-            Region newRegion = this.regionDao.insert(region, user);
+            Region newRegion = this.regionDao.insert(region);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            String [] args = new String[]{id.toString()};
+            String[] args = new String[]{id.toString()};
             throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
         }
     }
@@ -98,17 +96,16 @@ public class RegionService  {
      * 通过id更新地区
      * 废弃地区不能修改
      * @param region   地区
-     * @param user 登录用户
      */
 
-    public void updateById(Region region, UserToken user) {
+    public void updateById(Region region) {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
             String[] args = new String[] {region.getId().toString()};
             throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
         }
-        String key = this.regionDao.save(region, user);
+        String key = this.regionDao.update(region);
         this.redisUtil.del(key);
     }
 
@@ -116,33 +113,30 @@ public class RegionService  {
      * 取消地区，会取消子地区
      *
      * @param id     地区id
-     * @param user   操作者
      */
-    public void abandonRegion(Long id, UserToken user) {
+    public void abandonRegion(Long id) {
         Region region = this.regionDao.findById(id);
-        List<String> keys = region.changeStatus(Region.ABANDONED, user);
+        List<String> keys = region.changeStatus(Region.ABANDONED);
         this.redisUtil.del(keys.toArray(new String[0]));
     }
 
     /**
      * 暂停地区，会暂停子地区
-     * @param user   操作者
      * @param id     地区id
      */
-    public void suspendRegion(Long id, UserToken user) {
+    public void suspendRegion(Long id) {
         Region region = this.regionDao.findById(id);
-        List<String> keys = region.changeStatus(Region.SUSPENDED, user);
+        List<String> keys = region.changeStatus(Region.SUSPENDED);
         this.redisUtil.del(keys.toArray(new String[0]));
     }
 
     /**
      * 恢复地区，会恢复子地区
-     * @param user   操作者
      * @param id     地区id
      */
-    public void resumeRegion(Long id, UserToken user) {
+    public void resumeRegion(Long id) {
         Region region = this.regionDao.findById(id);
-        List<String> keys = region.resume(user);
+        List<String> keys = region.resume();
         this.redisUtil.del(keys.toArray(new String[0]));
     }
 

@@ -11,6 +11,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -31,7 +32,7 @@ import static org.hamcrest.CoreMatchers.is;
 class UnAuthorizedControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     private static final String STATES = "/regions/states";
     private static final String SUB_REGIONS = "/regions/{id}/subregions";
@@ -47,7 +48,7 @@ class UnAuthorizedControllerTest {
                         .header("Accept-Language", "zh-CN")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(3)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '0')].name", hasItem("有效")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '1')].name", hasItem("停用")))
@@ -64,7 +65,7 @@ class UnAuthorizedControllerTest {
                         .param("pageSize","100")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(11)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '6')].name", hasItem("银闸社区居委会")))
@@ -93,7 +94,7 @@ class UnAuthorizedControllerTest {
                         .param("pageSize","100")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(11)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '6')].name", hasItem("银闸社区居委会")))
@@ -116,7 +117,7 @@ class UnAuthorizedControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(REGION, 4)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(4)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("东华门街道办事处")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.shortName", is("东华门")))
@@ -144,7 +145,7 @@ class UnAuthorizedControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(REGION, 4)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(4)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("东华门街道办事处")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.shortName", is("东华门")))
@@ -162,6 +163,6 @@ class UnAuthorizedControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(REGION, 400122022)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 }

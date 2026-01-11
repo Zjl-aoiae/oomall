@@ -16,18 +16,20 @@
 
 package cn.edu.xmu.javaee.core.config;
 
-import cn.edu.xmu.javaee.core.util.JwtHelper;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.servlet.http.HttpServletRequest;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Enumeration;
 import java.util.Objects;
 
@@ -47,8 +49,6 @@ public class OpenFeignConfig{
 
 @Slf4j
 class OpenFeignHeaderInterceptor implements RequestInterceptor {
-
-    private static final JwtHelper jwtHelper = new JwtHelper();
 
     @Override
     public void apply(RequestTemplate requestTemplate) {
@@ -85,9 +85,12 @@ class OpenFeignHeaderInterceptor implements RequestInterceptor {
         this.addHeader(requestTemplate, "Content-Type", new String[]{"application/json;charset=UTF-8"});
 
         log.debug("apply: add admin token...");
-        String adminToken = jwtHelper.createToken(1L, "admin", 0L, 1, 3600);
+
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("admin").departId(0L).userLevel(1).expireTime(expire).build();
+        String adminToken = JacksonUtil.toJson(adminUser);
         if (!hasAuth) {
-            this.addHeader(requestTemplate, "authorization", adminToken);
+            this.addHeader(requestTemplate, "Authorization", adminToken);
         }
     }
 

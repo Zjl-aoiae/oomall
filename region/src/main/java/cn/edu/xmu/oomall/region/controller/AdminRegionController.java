@@ -31,7 +31,6 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
  */
 @RestController /*Restful的Controller对象*/
 @RequestMapping(value = "/platforms/{did}", produces = "application/json;charset=UTF-8")
-@Transactional
 @RequiredArgsConstructor
 @Slf4j
 public class AdminRegionController{
@@ -60,17 +59,16 @@ public class AdminRegionController{
      * 管理员创建子地区
      * @param did 管理员id，PLATFORM
      * @param id 地区id
-     * @param user 登录用户
      * @param dto 地区数据
      * @return
      */
     @PostMapping("/regions/{id}/subregions")
     @Audit(departName = "platforms")
-    public ReturnObject createSubRegions(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
+    public ReturnObject createSubRegions(@PathVariable Long did, @PathVariable Long id,
                                          @Validated(NewGroup.class) @RequestBody RegionDto dto) {
         validatePlatformPermission(did, id);
         Region region = CloneFactory.copy(new Region(), dto);
-        IdNameTypeVo vo = this.regionService.createSubRegions(id, region, user);
+        IdNameTypeVo vo = this.regionService.createSubRegions(id, region);
         return new ReturnObject(ReturnNo.CREATED, vo);
     }
 
@@ -79,19 +77,18 @@ public class AdminRegionController{
      * 废弃地区不能修改
      * @param did 管理员id，PLATFORM
      * @param id 地区id
-     * @param user 登录用户
      * @param dto 修改内容
      * @return
      */
     @PutMapping("/regions/{id}")
     @Audit(departName = "platforms")
-    public ReturnObject updateRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
+    public ReturnObject updateRegionById(@PathVariable Long did, @PathVariable Long id,
                                          @RequestBody @Validated(UpdateGroup.class) RegionDto dto) {
         validatePlatformPermission(did, id);
         Region region = CloneFactory.copy(new Region(), dto);
         region.setId(id);
         log.debug("updateRegionById: region = {}", region);
-        this.regionService.updateById(region, user);
+        this.regionService.updateById(region);
         return new ReturnObject(ReturnNo.OK);
     }
 
@@ -100,14 +97,13 @@ public class AdminRegionController{
      * 下级地区一并废弃
      * @param did 管理员id，PLATFORM
      * @param id 地区id
-     * @param user 登录用户
      * @return
      */
     @DeleteMapping("/regions/{id}")
     @Audit(departName = "platforms")
-    public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+    public ReturnObject deleteRegionById(@PathVariable Long did, @PathVariable Long id) {
         validatePlatformPermission(did, id);
-        this.regionService.abandonRegion(id, user);
+        this.regionService.abandonRegion(id);
         return new ReturnObject(ReturnNo.OK);
     }
 
@@ -116,14 +112,13 @@ public class AdminRegionController{
      * 下级地区一并停用
      * @param did 管理员id，PLATFORM
      * @param id 地区id
-     * @param user 登录用户
      * @return
      */
     @PutMapping("/regions/{id}/suspend")
     @Audit(departName = "platforms")
-    public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+    public ReturnObject suspendRegionById(@PathVariable Long did, @PathVariable Long id) {
         validatePlatformPermission(did, id);
-        this.regionService.suspendRegion(id, user);
+        this.regionService.suspendRegion(id);
         return new ReturnObject(ReturnNo.OK);
     }
 
@@ -133,14 +128,13 @@ public class AdminRegionController{
      * 上级地区需都是valid状态
      * @param did 管理员id，PLATFORM
      * @param id 地区id
-     * @param user 登录用户
      * @return
      */
     @PutMapping("/regions/{id}/resume")
     @Audit(departName = "platforms")
-    public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+    public ReturnObject resumeRegionById(@PathVariable Long did, @PathVariable Long id) {
         validatePlatformPermission(did, id);
-        this.regionService.resumeRegion(id, user);
+        this.regionService.resumeRegion(id);
         return new ReturnObject(ReturnNo.OK);
     }
 

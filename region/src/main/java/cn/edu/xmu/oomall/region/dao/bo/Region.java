@@ -3,10 +3,8 @@ package cn.edu.xmu.oomall.region.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
@@ -19,7 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -221,7 +218,7 @@ public class Region implements Serializable{
      * @param user 操作者
      * @return 删除的redis key
      */
-    public List<String> resume(UserToken user) {
+    public List<String> resume() {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
             String[] args = new String[] {"${Region.name}", this.id.toString(), String.format("${%s}", this.getStatusName())};
@@ -231,7 +228,7 @@ public class Region implements Serializable{
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
         List<Region> invalidRegions = ancestors.stream().filter(o -> !o.getStatus().equals(Region.VALID)).collect(Collectors.toList());
         if (0 == invalidRegions.size()) {
-            return this.changeStatus(Region.VALID, user);
+            return this.changeStatus(Region.VALID);
         } else {
             String[] args = new String[] {this.id.toString()};
             throw new BusinessException(RegionReturnNo.REGION_INVALID, JacksonUtil.toJson(args));
@@ -243,7 +240,7 @@ public class Region implements Serializable{
      *
      * @param status 状态
      */
-    public List<String> changeStatus(Byte status, UserToken user) {
+    public List<String> changeStatus(Byte status) {
         log.debug("changeStatus: id = {}, status = {}", this.id, status);
 
         if (!this.allowTransitStatus(status)) {
@@ -255,7 +252,7 @@ public class Region implements Serializable{
         Region region = new Region();
         region.setStatus(status);
         region.setId(this.id);
-        String key = this.regionDao.save(region, user);
+        String key = this.regionDao.update(region);
 
         List<Region> subRegions = this.regionDao.retrieveSubRegionsById(this.id, 1, MAX_RETURN);
         log.debug("changeStatus: subRegion = {}", subRegions);
@@ -263,7 +260,7 @@ public class Region implements Serializable{
                 .flatMap(subRegion -> {
                     List sub = null;
                     if (subRegion.allowTransitStatus(status)) {
-                        sub = subRegion.changeStatus(status, user);
+                        sub = subRegion.changeStatus(status);
                         return (Stream<String>) sub.stream();
                     }else{
                         return new ArrayList<String>(0).stream();
@@ -282,13 +279,13 @@ public class Region implements Serializable{
      * @param user   创建者
      * @return
      */
-    public Region createSubRegion(Region region, UserToken user) {
+    public Region createSubRegion(Region region) {
         if (VALID.equals(this.status) || SUSPENDED.equals(this.status)) {
             region.setStatus(Region.SUSPENDED);
             region.setLevel((byte) (this.getLevel() + 1));
             region.setPid(this.id);
             log.debug("createSubRegion: region = {}", region);
-            return this.regionDao.insert(region, user);
+            return this.regionDao.insert(region);
         } else {
             String [] args = new String[]{this.id.toString()};
             throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));

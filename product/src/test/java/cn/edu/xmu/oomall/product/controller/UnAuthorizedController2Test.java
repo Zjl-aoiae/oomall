@@ -4,7 +4,6 @@ package cn.edu.xmu.oomall.product.controller;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 
 import cn.edu.xmu.oomall.product.ProductTestApplication;
@@ -162,7 +161,7 @@ public class UnAuthorizedController2Test {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }

@@ -3,7 +3,6 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
@@ -56,7 +55,7 @@ public class CustomerControllerTest {
                         .param("billCode", "9999999999")
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -72,7 +71,7 @@ public class CustomerControllerTest {
                         .param("billCode", "JT1234567891234")
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id").value(3));
     }
 
@@ -84,7 +83,7 @@ public class CustomerControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
 //        resultActions.andDo(print());
@@ -111,7 +110,7 @@ public class CustomerControllerTest {
                         .header("authorization", customerToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].id",is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].region.id",is(483250)));
     }
@@ -128,7 +127,7 @@ public class CustomerControllerTest {
                         .header("authorization", customerToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()",is(0)));
     }
 }
