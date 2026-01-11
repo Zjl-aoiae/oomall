@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
@@ -88,7 +89,8 @@ public class RegionService  {
             Region newRegion = this.regionDao.insert(region, user);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, id);
+            String [] args = new String[]{id.toString()};
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
         }
     }
 
@@ -103,7 +105,8 @@ public class RegionService  {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, region.getId());
+            String[] args = new String[] {region.getId().toString()};
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
         }
         String key = this.regionDao.save(region, user);
         this.redisUtil.del(key);

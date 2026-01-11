@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -152,7 +153,7 @@ public class ShopControllerTest {
         shop.setDepositThreshold(1000000L);
         shop.setStatus((byte) 2);
         shop.setCreator("admin");
-        shop.setGmtCreate(LocalDateTime.parse("2021-11-11T13:24:49"));
+        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49"));
         shop.setAddress("黄图岗南街112");
         shop.setConsignee("张三");
         shop.setMobile("111111");
@@ -216,7 +217,7 @@ public class ShopControllerTest {
         shop.setStatus(Shop.ABANDON);
         shop.setCreatorId(1L);
         shop.setCreatorName("admin");
-        shop.setGmtCreate(LocalDateTime.parse("2021-11-11T13:24:49"));
+        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49"));
         shop.setAddress("黄图岗南街112");
         shop.setConsignee("张三");
         shop.setMobile("111111");

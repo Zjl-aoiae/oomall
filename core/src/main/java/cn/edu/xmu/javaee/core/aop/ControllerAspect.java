@@ -4,6 +4,7 @@ package cn.edu.xmu.javaee.core.aop;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ErrorNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -15,12 +16,19 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.BEGIN_TIME;
 import static cn.edu.xmu.javaee.core.model.Constants.END_TIME;
@@ -64,6 +72,7 @@ public class ControllerAspect {
         String[] paramNames = ms.getParameterNames();
         logger.debug("doAround: method = {}, paramNames = {}", ms.getName(), paramNames);
         Object[] args = jp.getArgs();
+        MessageSourceAccessor messageSourceAccessor = new MessageSourceAccessor(this.messageSource, LocaleContextHolder.getLocale());
         try {
             Object[] newArgs = checkPageTimeLimit(request, paramNames, args);
             retVal = (ReturnObject) jp.proceed(newArgs);
@@ -78,35 +87,41 @@ public class ControllerAspect {
             }
         } catch (BusinessException exception) {
             logger.info("doAround: BusinessException， errno = {}", exception.getErrno());
-            ErrorNo code = exception.getErrno();
-            Object[] exArgs = exception.getArgs();
-            String errMsg;
-            if (exArgs != null && exArgs.length > 0) {
-                Object[] resolvedArgs = new Object[exArgs.length];
-                for (int i = 0; i < exArgs.length; i++) {
-                    Object arg = exArgs[i];
-                    // 约定所有 String 类型参数都视为消息 key,其它类型作为占位值
-                    if (arg instanceof String) {
-                        resolvedArgs[i] = messageSource.getMessage((String) arg, null, LocaleContextHolder.getLocale());
-                    } else if (arg instanceof Number) {
-                        // 数字类型转为字符串,避免MessageFormat添加千位分隔符
-                        resolvedArgs[i] = String.valueOf(arg);
-                    } else {
-                        resolvedArgs[i] = arg;
-                    }
-                }
-                errMsg = messageSource.getMessage(code.getMessage(), resolvedArgs, LocaleContextHolder.getLocale());
-            } else {
-                // 兼容旧代码：直接使用异常中的 message
-                errMsg = exception.getMessage();
-            }
-            retVal = new ReturnObject(code, errMsg);
+            retVal = new ReturnObject(exception.getErrno(), this.getI18nMessage(exception, messageSourceAccessor));
         }
 
         ErrorNo code = retVal.getCode();
         logger.debug("doAround: jp = {}, code = {}", jp.getSignature().getName(), code);
         response.setStatus(code.getHttpStatus());
         return retVal;
+    }
+
+    /**
+     * 获得国际化的message
+     * @param e 错误Exception
+     * @return 国际化的信息
+     */
+    private String getI18nMessage(BusinessException e, MessageSourceAccessor messageSourceAccessor) {
+        String message = e.getMessage();
+        String errMsg = e.getErrno().getMessage();
+        if (Objects.isNull(message)) {
+            message = messageSourceAccessor.getMessage(errMsg);
+        }else{
+            if (StringUtils.startsWithIgnoreCase(message, "[") && StringUtils.endsWithIgnoreCase(message, "]")) {
+                //Array
+                Pattern pattern = Pattern.compile("\\$\\{(.*?)\\}");
+                List<String> args = JacksonUtil.parseObjectList(message, String.class).stream().map(arg -> {
+                    Matcher matcher = pattern.matcher(arg);
+                    String parsedArg = arg;
+                    if (matcher.find()) {
+                        parsedArg =  messageSourceAccessor.getMessage(matcher.group(1));
+                    }
+                    return parsedArg;
+                }).collect(Collectors.toList());
+                message = messageSourceAccessor.getMessage(errMsg, args.toArray());
+            }
+        }
+        return message;
     }
 
     /**

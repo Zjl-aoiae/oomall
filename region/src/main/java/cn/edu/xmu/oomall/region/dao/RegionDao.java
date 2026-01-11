@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.region.dao.bo.Region;
 import cn.edu.xmu.oomall.region.mapper.RegionPoMapper;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
@@ -176,6 +177,9 @@ public class RegionDao {
      */
     private RegionPo findPoById(Long id){
         return this.regionPoMapper.findById(id).orElseThrow(
-                () -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "Region.name", id));
+                () -> {
+                    String[] args = new String[] {"${Region.name}", id.toString()};
+                    return new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
+                });
     }
 }

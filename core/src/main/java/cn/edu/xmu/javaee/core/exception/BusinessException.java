@@ -24,15 +24,6 @@ public class BusinessException extends RuntimeException{
         this.errno = errno;
     }
 
-    /**
-     * 只传错误码和占位参数，具体文案交给控制层处理
-     */
-    public BusinessException(ErrorNo errno, Object... args) {
-        super(errno.getMessage());
-        this.errno = errno;
-        this.args = args;
-    }
-
     public ErrorNo getErrno(){
         return this.errno;
     }

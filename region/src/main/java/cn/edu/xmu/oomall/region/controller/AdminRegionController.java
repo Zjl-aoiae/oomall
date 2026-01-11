@@ -9,6 +9,7 @@ import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.javaee.core.validation.UpdateGroup;
 import cn.edu.xmu.oomall.region.controller.dto.RegionDto;
@@ -150,7 +151,8 @@ public class AdminRegionController{
      */
     private void validatePlatformPermission(Long did, Long resourceId) {
         if (!PLATFORM.equals(did)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, "Region.name", resourceId, did);
+            String[] args = new String[] {"${Region.name}", resourceId.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
     }
 

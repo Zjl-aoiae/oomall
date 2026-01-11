@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 /**
  */
 @NoArgsConstructor
+@Data
 public class ShopDto {
     @NotBlank(message = "店铺名称不能为空")
     private String name;
@@ -18,20 +19,4 @@ public class ShopDto {
      */
     private ShopConsigneeDto consignee;
 
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public ShopConsigneeDto getConsignee1() {
-        return consignee;
-    }
-
-    public void setConsignee(ShopConsigneeDto consignee) {
-        this.consignee = consignee;
-    }
 }

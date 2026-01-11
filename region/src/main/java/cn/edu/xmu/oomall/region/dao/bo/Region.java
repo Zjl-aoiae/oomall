@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.region.dao.RegionDao;
 import cn.edu.xmu.oomall.region.mapper.po.RegionPo;
 import cn.edu.xmu.oomall.region.model.RegionReturnNo;
@@ -223,7 +224,8 @@ public class Region implements Serializable{
     public List<String> resume(UserToken user) {
         if (!this.allowTransitStatus(Region.VALID)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
+            String[] args = new String[] {"${Region.name}", this.id.toString(), String.format("${%s}", this.getStatusName())};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
 
         List<Region> ancestors = this.regionDao.retrieveParentsRegions(this);
@@ -231,7 +233,8 @@ public class Region implements Serializable{
         if (0 == invalidRegions.size()) {
             return this.changeStatus(Region.VALID, user);
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_INVALID, this.id);
+            String[] args = new String[] {this.id.toString()};
+            throw new BusinessException(RegionReturnNo.REGION_INVALID, JacksonUtil.toJson(args));
         }
     }
 
@@ -245,7 +248,8 @@ public class Region implements Serializable{
 
         if (!this.allowTransitStatus(status)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, "Region.name", this.id, this.getStatusName());
+            String[] args = new String[] {"${Region.name}", this.id.toString(), String.format("${%s}", this.getStatusName())};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
 
         Region region = new Region();
@@ -286,7 +290,8 @@ public class Region implements Serializable{
             log.debug("createSubRegion: region = {}", region);
             return this.regionDao.insert(region, user);
         } else {
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, this.id);
+            String [] args = new String[]{this.id.toString()};
+            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
         }
 
     }

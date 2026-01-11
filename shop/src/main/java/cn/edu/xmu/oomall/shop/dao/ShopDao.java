@@ -7,19 +7,17 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
-import cn.edu.xmu.oomall.freight.domain.openfeign.RegionDao;
-import cn.edu.xmu.oomall.freight.mapper.ShopPoMapper;
-import cn.edu.xmu.oomall.freight.mapper.po.ShopPo;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
+import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -28,6 +26,7 @@ import java.util.stream.Collectors;
  */
 @Repository
 @Slf4j
+@RequiredArgsConstructor
 public class ShopDao {
 
     public static final String KEY = "S%d";
@@ -39,23 +38,9 @@ public class ShopDao {
 
     private final ShopPoMapper shopPoMapper;
 
-    private final RegionDao regionDao;
-
-    private final TemplateDao templateDao;
+    private final RegionRepository regionRepository;
 
     private final SnowFlakeIdWorker snowFlakeIdWorker;
-
-    @Autowired
-    @Lazy
-    public ShopDao(RedisUtil redisUtil, ShopPoMapper shopPoMapper, RegionDao regionDao, TemplateDao templateDao, SnowFlakeIdWorker snowFlakeIdWorker) {
-        this.redisUtil = redisUtil;
-        this.shopPoMapper = shopPoMapper;
-        this.regionDao = regionDao;
-        this.templateDao = templateDao;
-        this.snowFlakeIdWorker = snowFlakeIdWorker;
-    }
-
-
 
     /**
      * 获得bo对象
@@ -84,8 +69,7 @@ public class ShopDao {
      */
     private Shop build(Shop bo){
         bo.setShopDao(this);
-        bo.setRegionDao(this.regionDao);
-        bo.setTemplateDao(this.templateDao);
+        bo.setRegionRepository(this.regionRepository);
         return bo;
     }
 
@@ -130,20 +114,6 @@ public class ShopDao {
         return ret;
     }
 
-    /**
-    * 按照创建者找到对象
-    *
-    * @param creatorId
-    * @return List<Shop>
-    */
-    public List<Shop> retrieveByCreatorId(Long creatorId, Integer page, Integer pageSize) throws RuntimeException{
-        List<Shop> ret = new ArrayList<>();
-        Pageable pageable = PageRequest.of(page-1, pageSize);
-        List<ShopPo> pos =  this.shopPoMapper.findByCreatorId(creatorId, pageable);
-        ret = pos.stream().map(po -> CloneFactory.copy(new Shop(),po)).collect(Collectors.toList());
-        log.info("bos size:{}", ret.size());
-        return ret;
-    }
 
     /**
      * 插入商铺
@@ -152,8 +122,8 @@ public class ShopDao {
      * @task 2023-dgn1-007
      */
     public Shop insert(Shop shop, UserToken userToken) throws RuntimeException{
-        shop.setCreator(userToken);
-        shop.setGmtCreate(LocalDateTime.now());
+        shop.setCreator(userToken.getName());
+        shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
         ShopPo po = CloneFactory.copy(new ShopPo(), shop);
         po.setId(snowFlakeIdWorker.nextId());
@@ -174,11 +144,25 @@ public class ShopDao {
             throw new IllegalArgumentException("save: shop id is null");
         }
         String key = String.format(KEY, shop.getId());
-        shop.setModifier(userToken);
-        shop.setGmtModified(LocalDateTime.now());
+        shop.setModifier(userToken.getName());
+        shop.setGmtModified(Instant.now());
         ShopPo po = CloneFactory.copy(new ShopPo(),shop);
         log.debug("save: po = {}", po);
         this.shopPoMapper.save(po);
         return key;
+    }
+
+    /**
+     * 按照创建者找到对象
+     *
+     * @return List<Shop>
+     */
+    public List<Shop> retrieveByCreator(String creator, Integer page, Integer pageSize) throws RuntimeException{
+        List<Shop> ret = new ArrayList<>();
+        Pageable pageable = PageRequest.of(page-1, pageSize);
+        List<ShopPo> pos =  this.shopPoMapper.findByCreator(creator, pageable);
+        ret = pos.stream().map(po -> CloneFactory.copy(new Shop(),po)).collect(Collectors.toList());
+        log.info("bos size:{}", ret.size());
+        return ret;
     }
 }
