@@ -2,24 +2,33 @@
 package cn.edu.xmu.javaee.core.exception;
 
 
-import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.ErrorNo;
 
 
 public class BusinessException extends RuntimeException{
 
-    private ReturnNo errno;
+    private ErrorNo errno;
 
-    public BusinessException(ReturnNo errno, String message) {
+    /**
+     * 用于消息国际化的参数，占位符会在控制层统一解析
+     */
+    private Object[] args;
+
+    public BusinessException(ErrorNo errno, String message) {
         super(message);
         this.errno = errno;
     }
 
-    public BusinessException(ReturnNo errno) {
+    public BusinessException(ErrorNo errno) {
         super(errno.getMessage());
         this.errno = errno;
     }
 
-    public ReturnNo getErrno(){
+    public ErrorNo getErrno(){
         return this.errno;
+    }
+
+    public Object[] getArgs() {
+        return args;
     }
 }

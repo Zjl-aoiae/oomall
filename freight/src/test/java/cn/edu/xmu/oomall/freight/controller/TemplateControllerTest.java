@@ -4,7 +4,6 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
@@ -100,7 +99,7 @@ public class TemplateControllerTest {
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试计件模版001")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
 
     }
 
@@ -124,7 +123,7 @@ public class TemplateControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试计重模版001")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
 
     }
 
@@ -147,7 +146,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
 
     }
 
@@ -169,7 +168,7 @@ public class TemplateControllerTest {
 
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '18')].name", hasItem("贪心计重模板")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
     }
 
@@ -199,7 +198,7 @@ public class TemplateControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '1')].name", hasItem("最大简单分包计重模板")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '2')].name", hasItem("平均背包分包计件模板")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '23')].name", hasItem("最大简单分包计件模板")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -214,7 +213,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/clone", 1, 1)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
 
     }
 
@@ -230,7 +229,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/clone", 1, 7)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -245,7 +244,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/clone", 1, 16)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -263,7 +262,7 @@ public class TemplateControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(2)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("平均背包分包计件模板")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
     }
 
@@ -287,7 +286,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
     }
 
@@ -311,7 +310,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
     }
 
@@ -335,7 +334,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
 
     }
     /**
@@ -357,7 +356,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
 
     }
 
@@ -374,7 +373,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}", 1, 2)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
     }
 
@@ -422,7 +421,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
 
     }
 
@@ -469,7 +468,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
 
     }
 
@@ -512,7 +511,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
@@ -530,7 +529,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
@@ -547,7 +546,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -562,7 +561,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
     /**
      * 管理员定义件数模板明细
@@ -600,7 +599,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
 
     }
 
@@ -639,7 +638,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
 
     }
 
@@ -676,7 +675,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
@@ -714,7 +713,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
 
 
     }
@@ -750,7 +749,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
 
     }
 
@@ -771,7 +770,7 @@ public class TemplateControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(3)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '105')].regionId", hasItem(248059)))
 
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
@@ -791,7 +790,7 @@ public class TemplateControllerTest {
                                 1, 1, 107,0)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }

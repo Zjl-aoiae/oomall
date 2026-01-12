@@ -2,13 +2,14 @@ package cn.edu.xmu.oomall.shop.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.freight.domain.ShopDao;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
+import cn.edu.xmu.oomall.shop.dao.ShopDao;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,9 +22,8 @@ import java.util.Objects;
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
+@Slf4j
 public class ShopService {
-
-    private static  final Logger logger = LoggerFactory.getLogger(ShopService.class);
 
     private final ShopDao shopDao;
     private final RedisUtil redisUtil;
@@ -34,13 +34,13 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public Shop createShop(Shop shop, UserToken user){
-        List<Shop> shops = this.shopDao.retrieveByCreatorId(user.getId(), 1, 10);
+    public IdNameTypeVo createShop(Shop shop, UserToken user){
+        List<Shop> shops = this.shopDao.retrieveByCreator(user.getName(), 1, 10);
         if(shops.size()!=0) {
             throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
         }
-        Shop ret = this.shopDao.insert(shop, user);
-        return ret;
+        Shop obj = this.shopDao.insert(shop, user);
+        return IdNameTypeVo.builder().id(obj.getId()).name(obj.getName()).build();
     }
 
     /**
@@ -49,9 +49,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public Shop findShopById(Long id){
+    public ShopVo findShopById(Long id){
         Shop ret = this.shopDao.findById(id);
-        return ret;
+        return new ShopVo(ret);
     }
 
     /**
@@ -78,7 +78,7 @@ public class ShopService {
         if(oldShop.getStatus().equals(Shop.ABANDON)){
             throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", shop.getId(), shop.getStatusName()));
         }
-        String key = this.shopDao.save(shop, user);
+        String key = this.shopDao.update(shop, user);
         this.redisUtil.del(key);
     }
 

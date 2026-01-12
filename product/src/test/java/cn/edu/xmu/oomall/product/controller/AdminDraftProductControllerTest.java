@@ -25,7 +25,6 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.ProductDraftDto;
 import cn.edu.xmu.oomall.product.infrastructure.openfeign.ShopClient;
@@ -85,7 +84,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("test1")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.originPlace", is("100")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.originalPrice", is(1000)));
@@ -104,7 +103,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CATEGORY_NOTALLOW.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CATEGORY_NOTALLOW.getErrNo())));
     }
 
     @Test
@@ -120,7 +119,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
     }
 
     @Test
@@ -129,7 +128,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].id", is(70)));
     }
@@ -140,7 +139,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop1)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(0)));
     }
 
@@ -156,7 +155,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop10)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(70)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.shop.id", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.product.id", is(1576)));
@@ -175,7 +174,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(70)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.shop.id", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.product.id", is(1576)));
@@ -187,7 +186,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop1)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     @Test
@@ -218,7 +217,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CATEGORY_NOTALLOW.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CATEGORY_NOTALLOW.getErrNo())));
     }
 
     @Test
@@ -234,7 +233,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     @Test
@@ -250,7 +249,7 @@ public class AdminDraftProductControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     @Test
@@ -259,7 +258,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop10)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     @Test
@@ -274,7 +273,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     @Test
@@ -283,7 +282,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop1)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
     /**
      * POST
@@ -385,7 +384,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop10)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -402,7 +401,7 @@ public class AdminDraftProductControllerTest {
                         .header("authorization", shop10)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
     }
 
 }

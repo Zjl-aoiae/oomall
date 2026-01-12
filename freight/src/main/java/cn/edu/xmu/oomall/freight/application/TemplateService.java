@@ -7,7 +7,6 @@ import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
 import cn.edu.xmu.oomall.freight.domain.ShopRepository;

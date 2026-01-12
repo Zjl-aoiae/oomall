@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.logistics.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -52,7 +51,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -70,7 +69,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -85,7 +84,7 @@ public class WarehouseControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -101,7 +100,7 @@ public class WarehouseControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -118,7 +117,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.CREATED.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()));
 
         // display:
         resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -136,7 +135,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -154,7 +153,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -172,7 +171,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -190,7 +189,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -207,7 +206,7 @@ public class WarehouseControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.FREIGHT_WAREHOUSELOGISTIC_EXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.FREIGHT_WAREHOUSELOGISTIC_EXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -224,7 +223,7 @@ public class WarehouseControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].shopLogistics.id",is(28)));
 
         // display:

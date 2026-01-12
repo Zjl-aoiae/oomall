@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.product.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
 import cn.edu.xmu.oomall.product.model.Category;
 import org.junit.jupiter.api.BeforeAll;
@@ -61,7 +60,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -80,7 +79,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(7)));
     }
     /**
@@ -99,7 +98,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(0)));
     }
     /**
@@ -116,7 +115,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(7)));
     }
     /**
@@ -137,7 +136,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(0)));
     }
     @Test
@@ -151,7 +150,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is(404))
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
     }
 
     /**
@@ -173,7 +172,7 @@ public class CategoryControllerTest {
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.CREATED.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name").value("test"));
     }
 
@@ -207,7 +206,7 @@ public class CategoryControllerTest {
                         .header("authorization", adminToken)
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.CATEGORY_NOTPERMIT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CATEGORY_NOTPERMIT.getErrNo()));
     }
 
     @Test
@@ -225,7 +224,7 @@ public class CategoryControllerTest {
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.CREATED.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name").value("test"));
     }
 
@@ -260,7 +259,7 @@ public class CategoryControllerTest {
                         .header("authorization", shopToken))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
     }
 
     @Test
@@ -278,7 +277,7 @@ public class CategoryControllerTest {
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is(404))
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
     }
 
     /**
@@ -297,7 +296,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()").value(7))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == '186')].name", hasItem("女式上装")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == '186')].commissionRatio", hasItem(6)))
@@ -315,7 +314,7 @@ public class CategoryControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is(404))
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
     }
     @Test
     public void testAdminGetSubCategoriesWhenIsNotAdmin() throws Exception {
@@ -329,7 +328,7 @@ public class CategoryControllerTest {
                         .header("authorization", shopToken))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
     }
     /**
      * 管理员更新商品分类关系
@@ -350,7 +349,7 @@ public class CategoryControllerTest {
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0));
     }
 
     @Test
@@ -368,7 +367,7 @@ public class CategoryControllerTest {
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(4));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(4));
     }
 
     @Test
@@ -385,7 +384,7 @@ public class CategoryControllerTest {
                         .header("authorization", shopToken)
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
     }
 
 
@@ -405,7 +404,7 @@ public class CategoryControllerTest {
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0));
 
     }
 
@@ -421,7 +420,7 @@ public class CategoryControllerTest {
                         .header("authorization", shopToken))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
     }
 
     @Test
@@ -436,7 +435,7 @@ public class CategoryControllerTest {
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
     }
     @Test
     public void testDeleteCategoryWhenIdIs1L() throws Exception {
@@ -450,7 +449,7 @@ public class CategoryControllerTest {
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0));
     }
 
     @Test
@@ -465,7 +464,7 @@ public class CategoryControllerTest {
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(0));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(0));
     }
 
 }

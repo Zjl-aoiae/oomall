@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.logistics.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.dao.bo.Express;
 import cn.edu.xmu.oomall.logistics.dao.logistics.JTAdaptor;
@@ -77,7 +76,7 @@ public class ExpressControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.CREATED.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()));
     }
 
     /**
@@ -108,7 +107,7 @@ public class ExpressControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_ID, 114514)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -145,7 +144,7 @@ public class ExpressControllerTest {
                         .param("billCode", billCode)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -160,7 +159,7 @@ public class ExpressControllerTest {
                         .param("billCode", billCode)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -173,7 +172,7 @@ public class ExpressControllerTest {
                         .header("authorization", shop1Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE).content(json))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -186,7 +185,7 @@ public class ExpressControllerTest {
                         .header("authorization", shop2Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE).content(json))
                 .andExpect(status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -199,7 +198,7 @@ public class ExpressControllerTest {
                         .header("authorization", shop1Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE).content(json))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
     }
 
     /**
@@ -211,7 +210,7 @@ public class ExpressControllerTest {
                         .header("authorization", shop1Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -224,7 +223,7 @@ public class ExpressControllerTest {
                         .header("authorization", shop1Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
     }
 
     /**
@@ -238,7 +237,7 @@ public class ExpressControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -252,6 +251,6 @@ public class ExpressControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 }

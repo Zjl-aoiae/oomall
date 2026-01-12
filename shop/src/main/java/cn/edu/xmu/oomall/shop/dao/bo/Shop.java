@@ -3,24 +3,24 @@
 package cn.edu.xmu.oomall.shop.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopConsigneeDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopModifyDto;
-import cn.edu.xmu.oomall.freight.domain.RegionRepository;
-import cn.edu.xmu.oomall.freight.domain.ShopDao;
-import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopConsigneeDto;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
+import cn.edu.xmu.oomall.shop.dao.RegionRepository;
+import cn.edu.xmu.oomall.shop.dao.ShopDao;
+import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -32,7 +32,8 @@ import java.util.Set;
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
 @CopyFrom({ShopDto.class, ShopModifyDto.class, ShopConsigneeDto.class, ShopPo.class})
-public class Shop extends OOMallObject implements Serializable {
+@CopyNotNullTo(ShopPo.class)
+public class Shop implements Serializable {
 
     /**
      * 申请
@@ -133,62 +134,100 @@ public class Shop extends OOMallObject implements Serializable {
         return STATUSNAMES.get(this.status);
     }
 
+    @Setter
+    @Getter
+    private Long id;
+
     /**
-     * 服务商
+     * 创建者
      */
-    @JsonIgnore
-    @ToString.Exclude
-    public static final Byte SERVICE = 1;
+    @Setter
+    @Getter
+    private String creator;
+
     /**
-     * 电商
+     * 修改者
      */
-    @JsonIgnore
-    @ToString.Exclude
-    public static final Byte RETAILER = 0;
+    @Setter
+    @Getter
+    private String modifier;
+
+    /**
+     * 创建时间
+     */
+    @Setter
+    @Getter
+    private Instant gmtCreate;
+
+    /**
+     * 修改时间
+     */
+    @Setter
+    @Getter
+    private Instant gmtModified;
+
 
     /**
      * 商铺名称
      */
+    @Setter
+    @Getter
     private String name;
 
     /**
      * 商铺保证金
      */
+    @Setter
+    @Getter
     private Long deposit;
 
     /**
      * 商铺保证金门槛
      */
+    @Setter
+    @Getter
     private Long depositThreshold;
 
     /**
      * 状态
      */
+    @Setter
+    @Getter
     private Byte status;
 
     /**
      * 详细地址
      */
+    @Setter
+    @Getter
     private String address;
 
     /**
      * 联系人
      */
+    @Setter
+    @Getter
     private String consignee;
 
     /**
      * 电话
      */
+    @Setter
+    @Getter
     private String mobile;
 
     /**
      * 免邮门槛
      */
+    @Setter
+    @Getter
     private Integer freeThreshold;
 
     /**
      * 地区
      */
+    @Setter
+    @Getter
     private Long regionId;
 
 
@@ -200,7 +239,6 @@ public class Shop extends OOMallObject implements Serializable {
     @JsonIgnore
     @ToString.Exclude
     private RegionRepository regionRepository;
-
 
     public Region getRegion() {
         if (this.region.equals(null) && !this.regionRepository.equals(null)) {
@@ -216,18 +254,9 @@ public class Shop extends OOMallObject implements Serializable {
 
     @ToString.Exclude
     @JsonIgnore
-    private Shop shop;
-
-    @ToString.Exclude
-    @JsonIgnore
     @Setter
     private ShopDao shopDao;
 
-
-    @ToString.Exclude
-    @JsonIgnore
-    @Setter
-    private TemplateRepository templateRepository;
 
     /**
      * 商铺审核通过
@@ -295,137 +324,6 @@ public class Shop extends OOMallObject implements Serializable {
         Shop shop = new Shop();
         shop.setStatus(status);
         shop.setId(this.id);
-        this.shopDao.save(shop, user);
-    }
-
-
-
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Long getDeposit() {
-        return deposit;
-    }
-
-    public void setDeposit(Long deposit) {
-        this.deposit = deposit;
-    }
-
-    public Long getDepositThreshold() {
-        return depositThreshold;
-    }
-
-    public void setDepositThreshold(Long depositThreshold) {
-        this.depositThreshold = depositThreshold;
-    }
-
-    public Byte getStatus() {
-        return status;
-    }
-
-    public void setStatus(Byte status) {
-        this.status = status;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getConsignee() {
-        return consignee;
-    }
-
-    public void setConsignee(String consignee) {
-        this.consignee = consignee;
-    }
-
-    public String getMobile() {
-        return mobile;
-    }
-
-    public void setMobile(String mobile) {
-        this.mobile = mobile;
-    }
-
-    public Integer getFreeThreshold() {
-        return freeThreshold;
-    }
-
-    public void setFreeThreshold(Integer freeThreshold) {
-        this.freeThreshold = freeThreshold;
-    }
-
-    public Long getRegionId() {
-        return regionId;
-    }
-
-    public void setRegionId(Long regionId) {
-        this.regionId = regionId;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(Long creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getCreatorName() {
-        return creatorName;
-    }
-
-    public void setCreatorName(String creatorName) {
-        this.creatorName = creatorName;
-    }
-
-    public Long getModifierId() {
-        return modifierId;
-    }
-
-    public void setModifierId(Long modifierId) {
-        this.modifierId = modifierId;
-    }
-
-    public String getModifierName() {
-        return modifierName;
-    }
-
-    public void setModifierName(String modifierName) {
-        this.modifierName = modifierName;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
+        this.shopDao.update(shop, user);
     }
 }

@@ -64,7 +64,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
     }
 
     /**
@@ -94,7 +94,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -122,7 +122,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -150,7 +150,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -192,7 +192,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -212,7 +212,7 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
     }
 
     @Test
@@ -223,7 +223,7 @@ public class CustomerControllerTest {
                         param("page","1").
                         param("pageSize","100")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(2)))
                 .andExpect(jsonPath("$.data.list[?(@.id == '501')].channel.name", hasItem("微信支付")))
                 .andExpect(jsonPath("$.data.list[?(@.id == '528')].channel.name", hasItem("支付宝")))
@@ -238,7 +238,7 @@ public class CustomerControllerTest {
                         param("page","1").
                         param("pageSize","100")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
                 .andExpect(jsonPath("$.data.list[?(@.id == '536')].channel.name", hasItem("支付宝")))
                 .andDo(MockMvcResultHandlers.print());
@@ -253,7 +253,7 @@ public class CustomerControllerTest {
         this.mockMvc.perform((MockMvcRequestBuilders.get("/refund/states"))
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(4)))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
                 .andExpect(jsonPath("$.data[0].name", is("待退款")))
@@ -275,7 +275,7 @@ public class CustomerControllerTest {
         this.mockMvc.perform((MockMvcRequestBuilders.get("/payments/states"))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(6)))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
                 .andExpect(jsonPath("$.data[0].name", is("待支付")))
@@ -300,7 +300,7 @@ public class CustomerControllerTest {
         this.mockMvc.perform((MockMvcRequestBuilders.get("/divpay/states"))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(4)))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
                 .andExpect(jsonPath("$.data[0].name", is("待支付")))
@@ -321,7 +321,7 @@ public class CustomerControllerTest {
         this.mockMvc.perform((MockMvcRequestBuilders.get("/divrefund/states"))
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(5)))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
                 .andExpect(jsonPath("$.data[0].name", is("待支付")))
@@ -374,6 +374,6 @@ public class CustomerControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 }

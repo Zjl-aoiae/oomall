@@ -3,7 +3,6 @@ package cn.edu.xmu.oomall.product.controller;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.product.ProductTestApplication;
 import cn.edu.xmu.oomall.product.adaptor.controller.dto.OnSaleDto;
@@ -101,7 +100,7 @@ public class ShopProductController2Test {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.GOODS_ONSALE_CONFLICT.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.GOODS_ONSALE_CONFLICT.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -138,7 +137,7 @@ public class ShopProductController2Test {
                         .content(Objects.requireNonNull(JacksonUtil.toJson(vo))))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -170,7 +169,7 @@ public class ShopProductController2Test {
                         .param("pageSize","10"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.OK.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -201,7 +200,7 @@ public class ShopProductController2Test {
                         .param("pageSize","10"))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -231,7 +230,7 @@ public class ShopProductController2Test {
                 )
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.OK.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -261,7 +260,7 @@ public class ShopProductController2Test {
                 )
                 .andExpect(MockMvcResultMatchers.status().is(403))
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -290,7 +289,7 @@ public class ShopProductController2Test {
                 )
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -304,7 +303,7 @@ public class ShopProductController2Test {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -318,7 +317,7 @@ public class ShopProductController2Test {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -338,7 +337,7 @@ public class ShopProductController2Test {
                         .param("pageSize", "5"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -357,7 +356,7 @@ public class ShopProductController2Test {
                         .param("pageSize", "5"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -371,7 +370,7 @@ public class ShopProductController2Test {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -385,7 +384,7 @@ public class ShopProductController2Test {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -402,7 +401,7 @@ public class ShopProductController2Test {
                         .content(JacksonUtil.toJson(body)))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -418,7 +417,7 @@ public class ShopProductController2Test {
                         .content(JacksonUtil.toJson(body)))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -433,7 +432,7 @@ public class ShopProductController2Test {
                         .param("productId", "2261"))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 
@@ -448,7 +447,7 @@ public class ShopProductController2Test {
                         .param("productId", "2261"))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
                 .andExpect(MockMvcResultMatchers.content().contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
                 //.andDo(MockMvcResultHandlers.print());
     }
 }
