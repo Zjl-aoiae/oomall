@@ -138,7 +138,7 @@ public class ShopTemplateController {
     public ReturnObject createWeightTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody WeightTemplateDto dto,
+            @Validated @RequestBody WeightTemplateDto dto
     ) {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setTemplateId(id);

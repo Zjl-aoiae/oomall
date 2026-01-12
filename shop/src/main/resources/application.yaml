@@ -52,7 +52,7 @@ spring:
         format_sql: false
 
 server:
-  port: 8085
+  port: 8080
   tomcat:
     threads:
       max: 100

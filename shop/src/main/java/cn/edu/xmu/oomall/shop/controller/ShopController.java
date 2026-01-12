@@ -62,10 +62,10 @@ public class ShopController {
             throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
         }
         Shop shop = CloneFactory.copy(new Shop(), shopDto);
-        shop.setConsignee(shopDto.getConsignee1().getName());
-        shop.setAddress(shopDto.getConsignee1().getAddress());
-        shop.setMobile(shopDto.getConsignee1().getMobile());
-        shop.setRegionId(shopDto.getConsignee1().getRegionId());
+        shop.setConsignee(shopDto.getConsignee().getName());
+        shop.setAddress(shopDto.getConsignee().getAddress());
+        shop.setMobile(shopDto.getConsignee().getMobile());
+        shop.setRegionId(shopDto.getConsignee().getRegionId());
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
         IdNameTypeVo ret = this.shopService.createShop(shop, user);
@@ -100,10 +100,10 @@ public class ShopController {
                                    @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop.setConsignee(vo.getConsignee1().getName());
-        shop.setAddress(vo.getConsignee1().getAddress());
-        shop.setMobile(vo.getConsignee1().getMobile());
-        shop.setRegionId(vo.getConsignee1().getRegionId());
+        shop.setConsignee(vo.getConsignee().getName());
+        shop.setAddress(vo.getConsignee().getAddress());
+        shop.setMobile(vo.getConsignee().getMobile());
+        shop.setRegionId(vo.getConsignee().getRegionId());
         shop.setId(id);
 
         this.shopService.updateShop(shop, user);

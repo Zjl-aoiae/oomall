@@ -6,6 +6,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
@@ -16,6 +17,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.Assert;
 
 import java.time.Instant;
 import java.util.*;
@@ -125,7 +127,7 @@ public class ShopDao {
         shop.setCreator(userToken.getName());
         shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
-        ShopPo po = CloneFactory.copy(new ShopPo(), shop);
+        ShopPo po = CloneFactory.copyNotNull(new ShopPo(), shop);
         po.setId(snowFlakeIdWorker.nextId());
         log.debug("insert: po = {}", po);
         this.shopPoMapper.save(po);
@@ -139,14 +141,14 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public String save(Shop shop, UserToken userToken) throws RuntimeException{
-        if (shop.getId().equals(null)){
-            throw new IllegalArgumentException("save: shop id is null");
-        }
+    public String update(Shop shop, UserToken userToken) throws RuntimeException{
+        Assert.notNull(shop.getId(),"save: shop id is null");
+        ShopPo oldPo = this.findPo(shop.getId());
+        ShopPo po = CloneFactory.copyNotNull(oldPo,shop);
         String key = String.format(KEY, shop.getId());
-        shop.setModifier(userToken.getName());
-        shop.setGmtModified(Instant.now());
-        ShopPo po = CloneFactory.copy(new ShopPo(),shop);
+
+        po.setModifier(userToken.getName());
+        po.setGmtModified(Instant.now());
         log.debug("save: po = {}", po);
         this.shopPoMapper.save(po);
         return key;
@@ -164,5 +166,12 @@ public class ShopDao {
         ret = pos.stream().map(po -> CloneFactory.copy(new Shop(),po)).collect(Collectors.toList());
         log.info("bos size:{}", ret.size());
         return ret;
+    }
+
+    private ShopPo findPo(Long id){
+        return this.shopPoMapper.findById(id).orElseThrow(()->{
+            String[] args = new String[] {"${Shop.name}", id.toString()};
+            return new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
+        });
     }
 }

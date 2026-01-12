@@ -3,6 +3,7 @@
 package cn.edu.xmu.oomall.shop.dao.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
@@ -31,6 +32,7 @@ import java.util.Set;
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
 @CopyFrom({ShopDto.class, ShopModifyDto.class, ShopConsigneeDto.class, ShopPo.class})
+@CopyNotNullTo(ShopPo.class)
 public class Shop implements Serializable {
 
     /**
@@ -322,6 +324,6 @@ public class Shop implements Serializable {
         Shop shop = new Shop();
         shop.setStatus(status);
         shop.setId(this.id);
-        this.shopDao.save(shop, user);
+        this.shopDao.update(shop, user);
     }
 }

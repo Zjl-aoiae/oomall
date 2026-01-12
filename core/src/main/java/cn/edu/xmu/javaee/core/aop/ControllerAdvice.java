@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import jakarta.validation.ValidationException;
 import jdk.jfr.ContentType;
+import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -23,9 +24,8 @@ import java.util.List;
  * 处理RestController的validation Exception
  */
 @RestControllerAdvice
+@Slf4j
 public class ControllerAdvice {
-
-    private final Logger logger = LoggerFactory.getLogger(ControllerAdvice.class);
 
     /**
      * 需要配置
@@ -53,21 +53,21 @@ public class ControllerAdvice {
         }else{
             sb.append(e.getMessage());
         }
-        logger.debug("bindExceptionHandler: e = {}",sb.toString());
+        log.debug("bindExceptionHandler: e = {}",sb.toString());
         return new ReturnObject(ReturnNo.FIELD_NOTVALID, sb.toString());
     }
 
     @ResponseStatus(code = HttpStatus.BAD_REQUEST)
     @ExceptionHandler(value = NumberFormatException.class)
     public ReturnObject numberFormatException(NumberFormatException exception) {
-        logger.debug("numberFormatNotValid: msg = {}", exception.getMessage());
+        log.debug("numberFormatNotValid: msg = {}", exception.getMessage());
         return new ReturnObject(ReturnNo.FIELD_NOTVALID, exception.getMessage());
     }
 
     @ResponseStatus(code = HttpStatus.BAD_REQUEST)
     @ExceptionHandler(value = HttpMessageNotReadableException.class)
     public ReturnObject httpMessageNotReadableException(HttpMessageNotReadableException exception) {
-        logger.debug("httpMessageNotReadableException: msg = {}", exception.getMessage());
+        log.debug("httpMessageNotReadableException: msg = {}", exception.getMessage());
         return new ReturnObject(ReturnNo.FIELD_NOTVALID, exception.getMessage());
     }
 

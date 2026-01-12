@@ -99,9 +99,6 @@ public class AdminRegionControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
-    /**
-     * @Author 37220222203708
-     */
 
     @Test
     void updateRegionGivenNotAllow() throws Exception {

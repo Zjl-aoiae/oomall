@@ -2,6 +2,7 @@
 package cn.edu.xmu.oomall.shop.controller.dto;
 
 
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;

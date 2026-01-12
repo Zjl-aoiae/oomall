@@ -291,7 +291,7 @@ public class PayTrans extends Transaction{
 
     public List<RefundTrans> getRefundTransList() throws BusinessException {
         if (Objects.isNull(this.refundTransList) && Objects.nonNull(this.refundTransDao)){
-            this.refundTransList = ;
+            this.refundTransList = this.refundTransDao.retrieveByPayTransId(this.id, 1, MAX_RETURN);
         }
         return this.refundTransList;
     }

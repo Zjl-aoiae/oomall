@@ -78,7 +78,7 @@ public class ShopService {
         if(oldShop.getStatus().equals(Shop.ABANDON)){
             throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", shop.getId(), shop.getStatusName()));
         }
-        String key = this.shopDao.save(shop, user);
+        String key = this.shopDao.update(shop, user);
         this.redisUtil.del(key);
     }
 
