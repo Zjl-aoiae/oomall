@@ -17,6 +17,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
+import java.util.Locale;
+import java.util.Arrays;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,6 +33,8 @@ public class RegionService  {
 
     private final RegionDao regionDao;
     private final RedisUtil redisUtil;
+
+    private final MessageSource messageSource;
 
     /**
      * 获取所有的下级地区
@@ -87,8 +93,9 @@ public class RegionService  {
             Region newRegion = this.regionDao.insert(region);
             return IdNameTypeVo.builder().id(newRegion.getId()).name(newRegion.getName()).build();
         } else {
-            String[] args = new String[]{id.toString()};
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
+            // 使用 "region.field.id" 这个 Key 作为参数，实现字段名的国际化
+            String errorMsg = getI18nMessage("region.id.notfound", "region.field.id", parent.getId());
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, errorMsg);
         }
     }
 
@@ -102,8 +109,8 @@ public class RegionService  {
         Region bo = this.regionDao.findById(region.getId());
         log.debug("updateRegionById: bo = {}", bo);
         if (Region.ABANDONED.equals(bo.getStatus())) {
-            String[] args = new String[] {region.getId().toString()};
-            throw new BusinessException(RegionReturnNo.REGION_ABANDONE, JacksonUtil.toJson(args));
+            String errorMsg = getI18nMessage("region.id.notfound", "region.field.id", region.getId());
+            throw new BusinessException(ReturnNo.REGION_ABANDONE, errorMsg);
         }
         String key = this.regionDao.update(region);
         this.redisUtil.del(key);
@@ -174,4 +181,30 @@ public class RegionService  {
         Region region = this.regionDao.findById(id);
         return this.regionDao.retrieveParentsRegions(region).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
     }
+
+    /**
+     * 国际化消息解析工具
+     * @param code 错误模板的 Key (例如 region.id.notfound)
+     * @param args 模板参数 (可以是普通的 ID 值，也可以是参数名的 Key 如 region.field.id)
+     */
+    private String getI18nMessage(String code, Object... args) {
+        Locale locale = LocaleContextHolder.getLocale();
+
+        // 对参数数组进行预处理：如果是 Key 则先翻译参数
+        Object[] translatedArgs = Arrays.stream(args).map(arg -> {
+            if (arg instanceof String) {
+                try {
+                    // 尝试将参数作为 Key 进行翻译
+                    return messageSource.getMessage((String) arg, null, locale);
+                } catch (Exception e) {
+                    return arg; // 翻译失败则原样返回
+                }
+            }
+            return arg;
+        }).toArray();
+
+        // 解析最终的错误消息
+        return messageSource.getMessage(code, translatedArgs, code, locale);
+    }
+
 }

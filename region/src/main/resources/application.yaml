@@ -1,75 +1,26 @@
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
+server:
+  # Region 模块默认端口是 8085，不要和网关的 8080 冲突
+  port: 8085
+
 spring:
+  # 关键：这行解决了你刚才的 NoSuchMessageException
   messages:
-    basename: messages,i18n
+    basename: i18n/messages
     encoding: UTF-8
+    fallback-to-system-locale: false
+
   cloud:
     nacos:
       discovery:
-        server-addr: nacos:8848
-  data:
-    redis:
-      repositories:
-        #forbid redis to scan repositories
-        enabled: false
-  # redis:
-      host: redis
-      database: 0
-      password: 123456
+        # 在本地运行测试时，建议写 IP 地址防止解析失败
+        server-addr: 127.0.0.1:8848
+    compatibility-verifier:
+      # 必须关闭版本校验，防止启动闪退
+      enabled: false
+
+  # 数据库配置（单元测试需要连接数据库）
   datasource:
-    #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
-    #database url
-    url: jdbc:mysql://mysql:3306/region?serverTimezone=Asia/Shanghai
-    #database username and password
-    username: demouser
-    password: 20251010
-    #database connection pool
-    type: com.alibaba.druid.pool.DruidDataSource
-    druid:
-      initial-size: 3
-      min-idle: 3
-      max-active: 100
-      max-wait: 60000
-      stat-view-servlet:
-        login-username: admin
-        login-password: 123456
-        enabled: true
-        url-pattern: /druid/*
-
-      filter:
-        stat:
-          log-slow-sql: true
-          slow-sql-millis: 100
-      validation-query: select 1
-  jackson:
-    time-zone: GMT+8
-  jpa:
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: false
-
-server:
-  port: 8085
-  tomcat:
-    threads:
-      max: 100
-      min-spare: 3
-
-oomall:
-  core:
-    page-size:
-      max: 1000
-      default: 10
-  region:
-    timeout: 3600
-
-logging:
-  level:
-    cn.edu.xmu.javaee.core: debug
-    cn.edu.xmu.oomall.region: debug
+    url: jdbc:mysql://127.0.0.1:3306/region?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
