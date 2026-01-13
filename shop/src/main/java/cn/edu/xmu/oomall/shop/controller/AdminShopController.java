@@ -51,7 +51,7 @@ public class AdminShopController {
      */
     @DeleteMapping("/{id}")
     @Audit(departName = "shops")
-    public ReturnObject deleteShop(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
+    public ReturnObject deleteShop(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
         this.shopService.deleteShop(id, UserContext.getLoginUser());
         return new ReturnObject();
@@ -65,7 +65,7 @@ public class AdminShopController {
      */
     @GetMapping("/{id}/shops")
     @Audit(departName = "shops")
-    public ReturnObject retrieveAllShops(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken,
+    public ReturnObject retrieveAllShops(@PathVariable("id") Long id,
                                          @RequestParam(required = false) Byte status,
                                          @RequestParam(required = false) String name,
                                          @RequestParam(required = false,defaultValue = "1") Integer page,
@@ -83,7 +83,7 @@ public class AdminShopController {
      */
     @PutMapping ("/{shopId}/audit")
     @Audit(departName = "shops")
-    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
+    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @Validated @RequestBody ShopAuditDto shopAuditDto){
         validatePlatformPermission(shopId);
         this.shopService.updateShopAudit(shopId, UserContext.getLoginUser(), shopAuditDto.getConclusion());
         return new ReturnObject();
@@ -97,7 +97,7 @@ public class AdminShopController {
      */
     @PutMapping ("/{id}/online")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOnline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
+    public ReturnObject updateShopOnline(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
         this.shopService.onlineShop(id, UserContext.getLoginUser());
         return new ReturnObject();
@@ -111,7 +111,7 @@ public class AdminShopController {
      */
     @PutMapping("/{id}/offline")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOffline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
+    public ReturnObject updateShopOffline(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
         this.shopService.offlineShop(id, UserContext.getLoginUser());
         return new ReturnObject();

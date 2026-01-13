@@ -51,7 +51,7 @@ public class ShopController {
      */
     @PostMapping("")
     @Audit(departName = "shops")
-    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto) {
         if(NOSHOP != UserContext.getLoginUser().getDepartId() || PLATFORM == UserContext.getLoginUser().getDepartId()) {
             String[] args = new String[] {UserContext.getLoginUser().getDepartId().toString()};
             throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
@@ -77,8 +77,7 @@ public class ShopController {
     @PutMapping("/{id}")
     @Audit(departName = "shops")
     public ReturnObject updateShop(@PathVariable("id") Long id,
-                                   @Validated @RequestBody ShopModifyDto vo,
-                                   @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
+                                   @Validated @RequestBody ShopModifyDto vo){
         validateShopPermission(id);
         log.debug("updateShop: id ={}", id);
         //Shop shop = CloneFactory.copy(new Shop(), vo);
