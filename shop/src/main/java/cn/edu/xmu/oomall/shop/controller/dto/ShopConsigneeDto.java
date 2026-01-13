@@ -14,14 +14,14 @@ public class ShopConsigneeDto {
     /**
      * 店铺联系人姓名和电话
      */
-    @NotBlank(message = "店铺联系人姓名不能为空")
+    @NotBlank(message = "Shop.contacts_not_null")
     private String name;
-    @NotBlank(message = "店铺联系人电话不能为空")
+    @NotBlank(message = "Shop.mobile_not_null")
     private String mobile;
 
-    @NotNull(message = "地区必填")
+    @NotNull(message = "Shop.regionId_not_null")
     private Long regionId;
 
-    @NotBlank(message = "店铺联系人详细地址不能为空")
+    @NotBlank(message = "Shop.address_not_null")
     private String address;
 }

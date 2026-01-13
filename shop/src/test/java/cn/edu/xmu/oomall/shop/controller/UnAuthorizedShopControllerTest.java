@@ -1,15 +1,17 @@
-package cn.edu.xmu.oomall.freight.controller;
-
+package cn.edu.xmu.oomall.shop.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 //import cn.edu.xmu.oomall.shop.ShopTestApplication;
-import cn.edu.xmu.oomall.freight.ShopTestApplication;
+import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.oomall.shop.ShopApplication;
+import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+//import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -24,15 +26,19 @@ import static org.hamcrest.CoreMatchers.is;
  * @author WuTong
  * @Task 2023-dgn1-007
  */
-@SpringBootTest(classes = ShopTestApplication.class)
+@SpringBootTest(classes = ShopApplication.class)
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.REQUIRED)
+public class UnAuthorizedShopControllerTest{
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     private static final String STATES = "/shops/states";
-
+    @MockitoBean  // 添加这个
+    private RegionClient regionClient;
+    @MockitoBean
+    private SnowFlakeIdWorker snowFlakeIdWorker;
     @Test
     void testRetrieveShopStates() throws Exception {
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
@@ -40,6 +46,7 @@ import static org.hamcrest.CoreMatchers.is;
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(STATES)
+                        .header("Accept-Language", "zh-CN")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))

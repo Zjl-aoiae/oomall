@@ -7,12 +7,14 @@ import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopConsigneeDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
 import cn.edu.xmu.oomall.shop.dao.RegionRepository;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
+import com.alibaba.nacos.shaded.com.google.protobuf.FieldType;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -31,7 +33,7 @@ import java.util.Set;
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
-@CopyFrom({ShopDto.class, ShopModifyDto.class, ShopConsigneeDto.class, ShopPo.class})
+@CopyFrom({ShopConsigneeDto.class, ShopPo.class})
 @CopyNotNullTo(ShopPo.class)
 public class Shop implements Serializable {
 
@@ -67,10 +69,10 @@ public class Shop implements Serializable {
     @ToString.Exclude
     public static final Map<Byte, String> STATUSNAMES = new HashMap() {
         {
-            put(NEW, "申请");
-            put(OFFLINE, "下线");
-            put(ONLINE, "上线");
-            put(ABANDON, "停用");
+            put(NEW, "Obj.NEW");
+            put(OFFLINE, "Obj.OFFLINE");
+            put(ONLINE, "Obj.ONLINE");
+            put(ABANDON, "Obj.ABANDON");
         }
     };
 
@@ -99,6 +101,7 @@ public class Shop implements Serializable {
             });
         }
     };
+
 
     /**
      * 是否允许状态迁移
@@ -266,7 +269,8 @@ public class Shop implements Serializable {
      */
     public void approved(UserToken user) {
         if (!this.status.equals(Shop.NEW)) {
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.getId(), user.getDepartId()));
+            String[] args = new String[] {"${Shop.name}", this.getId().toString(),user.getDepartId().toString()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         this.changeStatus(Shop.OFFLINE, user);
     }
@@ -279,7 +283,8 @@ public class Shop implements Serializable {
      */
     public void abandon(UserToken user) {
         if (!this.status.equals(Shop.OFFLINE)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.getId(), user.getDepartId()));
+            String[] args = new String[] {"${Shop.name}", this.getId().toString(),user.getDepartId().toString()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         this.changeStatus(Shop.ABANDON, user);
     }
@@ -292,7 +297,8 @@ public class Shop implements Serializable {
      */
     public void online(UserToken user) {
         if (!this.status.equals(Shop.OFFLINE)) {
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.getId(), user.getDepartId()));
+            String[] args = new String[] {"${Shop.name}", this.getId().toString(),user.getDepartId().toString()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         this.changeStatus(Shop.ONLINE, user);
     }
@@ -305,7 +311,8 @@ public class Shop implements Serializable {
      */
     public void offline(UserToken user) {
         if (!this.status.equals(Shop.ONLINE)) {
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.getId(), user.getDepartId()));
+            String[] args = new String[] {"${Shop.name}", this.getId().toString(),user.getDepartId().toString()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         this.changeStatus(Shop.OFFLINE, user);
     }
@@ -319,7 +326,8 @@ public class Shop implements Serializable {
     private void changeStatus(Byte status, UserToken user) {
         if (!this.allowStatus(status)) {
             // 状态不允许变动
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.id, STATUSNAMES.get(this.status)));
+            String[] args = new String[] {"${Shop.name}", this.getId().toString(),user.getDepartId().toString()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         Shop shop = new Shop();
         shop.setStatus(status);

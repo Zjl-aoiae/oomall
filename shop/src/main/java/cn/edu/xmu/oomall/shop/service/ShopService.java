@@ -5,9 +5,12 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
+import com.alibaba.druid.support.logging.JakartaCommonsLoggingImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,7 +40,8 @@ public class ShopService {
     public IdNameTypeVo createShop(Shop shop, UserToken user){
         List<Shop> shops = this.shopDao.retrieveByCreator(user.getName(), 1, 10);
         if(shops.size()!=0) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+            String[] args = new String[] {user.getId().toString()};
+            throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
         Shop obj = this.shopDao.insert(shop, user);
         return IdNameTypeVo.builder().id(obj.getId()).name(obj.getName()).build();
@@ -76,7 +80,8 @@ public class ShopService {
         Shop oldShop = this.shopDao.findById(shop.getId());
         // 这里应该改成oldShop，因为oldShop中才保存着status
         if(oldShop.getStatus().equals(Shop.ABANDON)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", shop.getId(), shop.getStatusName()));
+            String[] args = new String[] {"${Shop.name}",oldShop.getId().toString(),String.format("${%s}",oldShop.getStatusName())};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         String key = this.shopDao.update(shop, user);
         this.redisUtil.del(key);
