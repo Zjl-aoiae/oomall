@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
@@ -123,8 +124,12 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public Shop insert(Shop shop, UserToken userToken) throws RuntimeException{
-        shop.setCreator(userToken.getName());
+    public Shop insert(Shop shop) throws RuntimeException{
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.isNull(user)) {
+            throw new BusinessException(ReturnNo.NEED_LOGIN);
+        }
+        shop.setCreator(user.getName());
         shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
         ShopPo po = CloneFactory.copyNotNull(new ShopPo(), shop);
@@ -141,13 +146,17 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public String update(Shop shop, UserToken userToken) throws RuntimeException{
+    public String update(Shop shop) throws RuntimeException{
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.isNull(user)) {
+            throw new BusinessException(ReturnNo.NEED_LOGIN);
+        }
         Assert.notNull(shop.getId(),"save: shop id is null");
         ShopPo oldPo = this.findPo(shop.getId());
         ShopPo po = CloneFactory.copyNotNull(oldPo,shop);
         String key = String.format(KEY, shop.getId());
 
-        po.setModifier(userToken.getName());
+        po.setModifier(user.getName());
         po.setGmtModified(Instant.now());
         log.debug("save: po = {}", po);
         this.shopPoMapper.save(po);
