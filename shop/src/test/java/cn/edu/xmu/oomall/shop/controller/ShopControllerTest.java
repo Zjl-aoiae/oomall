@@ -105,9 +105,7 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试商铺001")));
-    }
-
-    // 已经创建商铺的商户再次创建
+    }    // 已经创建商铺的商户再次创建
     @Test
     void testCreteShopWhenUserHasShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\", "
@@ -115,7 +113,7 @@ public class ShopControllerTest {
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
-                        .header("authorization", impossibleToken)
+                        .header("authorization", shopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())

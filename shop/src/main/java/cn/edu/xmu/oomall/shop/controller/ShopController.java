@@ -37,12 +37,11 @@ public class ShopController {
      *
      * @author WuTong
      * @task 2023-dgn1-007
-     */
-    @PostMapping("")
+     */    @PostMapping("")
     @Audit(departName = "shops")
     public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto) {
         UserToken user = UserContext.getLoginUser();
-        if (NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
+        if (NOSHOP != user.getDepartId()) {
             throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
         }        Shop shop = CloneFactory.copy(new Shop(), shopDto);
         shop.setConsignee(shopDto.getConsigneeInfo().getConsignee());

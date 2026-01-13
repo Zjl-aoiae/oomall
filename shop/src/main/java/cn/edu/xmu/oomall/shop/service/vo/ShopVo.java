@@ -39,19 +39,22 @@ public class ShopVo {
     @Setter
     private String modifier;
     private LocalDateTime gmtCreate;
-    private LocalDateTime gmtModified;
-
-    public void setGmtCreate(Instant gmtCreate){
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+    private LocalDateTime gmtModified;    public void setGmtCreate(Instant gmtCreate){
+        if (gmtCreate != null) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
     public void setGmtModified(Instant gmtModified){
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
-    }
-
-    public ShopVo(Shop shop){
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
+    }public ShopVo(Shop shop){
         super();
         CloneFactory.copy(this, shop);
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
+        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).consignee(shop.getConsignee()).build();
+    }
+
+    public void setConsignee(String consignee) {
     }
 }
