@@ -2,10 +2,14 @@ package cn.edu.xmu.oomall.shop.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.oomall.shop.JwtHelper;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.ShopApplication;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +24,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.hamcrest.CoreMatchers.hasItem;
@@ -38,19 +43,36 @@ public class ShopControllerTest {
     private MockMvc mockMvc;
     @MockitoBean
     private RedisUtil redisUtil;
+    @MockitoBean
+    private RegionClient regionClient;
+    @MockitoBean
+    private SnowFlakeIdWorker snowFlakeIdWorker;
+
+    @BeforeEach
+    void init() {
+        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
+        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+        Mockito.when(snowFlakeIdWorker.nextId()).thenReturn(12345L);
+    }
 
     @BeforeAll
     static void setUp() {
-        JwtHelper jwtHelper = new JwtHelper();
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
         // 未创建过商铺的商户(shopId = -1)
-        UnregisteredShopToken = jwtHelper.createToken(3L, "wt", -1L, 1, 3600);
+        UserToken unregisteredUser = UserToken.builder().id(3L).name("wt").departId(-1L).userLevel(1).expireTime(expire).build();
+        UnregisteredShopToken = JacksonUtil.toJson(unregisteredUser);
         // 创建过商铺的商户(shopId != -1)
-        shopToken = jwtHelper.createToken(2L, "wt", 1L, 1, 3600);
+        UserToken shopUser = UserToken.builder().id(2L).name("wt").departId(1L).userLevel(1).expireTime(expire).build();
+        shopToken = JacksonUtil.toJson(shopUser);
         // 平台管理人员(shopId = 0)
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
-        WrongShopToken = jwtHelper.createToken(4L, "wt", 100L, 1, 3600);
-        inAuditShopToken = jwtHelper.createToken(5L, "wt", 8L, 1, 3600);
-        impossibleToken = jwtHelper.createToken(1L, "wt", -1L, 1, 3600);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        UserToken wrongShopUser = UserToken.builder().id(4L).name("wt").departId(100L).userLevel(1).expireTime(expire).build();
+        WrongShopToken = JacksonUtil.toJson(wrongShopUser);
+        UserToken inAuditShopUser = UserToken.builder().id(5L).name("wt").departId(8L).userLevel(1).expireTime(expire).build();
+        inAuditShopToken = JacksonUtil.toJson(inAuditShopUser);
+        UserToken impossibleUser = UserToken.builder().id(1L).name("wt").departId(-1L).userLevel(1).expireTime(expire).build();
+        impossibleToken = JacksonUtil.toJson(impossibleUser);
     }
 
     /* post API /shops      描述：店家申请店铺 */
@@ -58,7 +80,7 @@ public class ShopControllerTest {
     @Test
     void testCreateShopsWhenUserIsAdmin() throws Exception {
         String body = "{\"name\":\"测试商铺001\", "
-                + "\"consigneeInfo\":{\"consignee\":\"admin\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
+                + "\"consignee\":{\"consignee\":\"admin\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
@@ -73,7 +95,7 @@ public class ShopControllerTest {
     @Test
     void testCreteShopWhenUserHasNoShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\","
-                + "\"consigneeInfo\":{\"consignee\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\"}"
+                + "\"consignee\":{\"consignee\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\"}"
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
@@ -89,7 +111,7 @@ public class ShopControllerTest {
     @Test
     void testCreteShopWhenUserHasShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\", "
-                + "\"consigneeInfo\":{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
+                + "\"consignee\":{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")

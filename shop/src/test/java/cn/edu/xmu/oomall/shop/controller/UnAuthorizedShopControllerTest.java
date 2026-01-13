@@ -2,7 +2,9 @@ package cn.edu.xmu.oomall.shop.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.ShopApplication;
+import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,12 @@ public class UnAuthorizedShopControllerTest {
     @MockitoBean
     private RedisUtil redisUtil;
 
+    @MockitoBean
+    private RegionClient regionClient;
+
+    @MockitoBean
+    private SnowFlakeIdWorker snowFlakeIdWorker;
+
     private static final String STATES = "/shops/states";
 
     @Test
@@ -40,6 +48,7 @@ public class UnAuthorizedShopControllerTest {
                 .thenReturn(true);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(STATES)
+                        .header("Accept-Language", "zh-CN")
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo",
