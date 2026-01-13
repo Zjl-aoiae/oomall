@@ -58,19 +58,17 @@ public class Shop implements Serializable {
      */
     @JsonIgnore
     @ToString.Exclude
-    public static final Byte ABANDON = 3;
-
-    /**
-     * 状态和名称的对应
+    public static final Byte ABANDON = 3;    /**
+     * 状态和名称的对应（国际化key）
      */
     @JsonIgnore
     @ToString.Exclude
     public static final Map<Byte, String> STATUSNAMES = new HashMap() {
         {
-            put(NEW, "申请");
-            put(OFFLINE, "下线");
-            put(ONLINE, "上线");
-            put(ABANDON, "停用");
+            put(NEW, "Shop.NEW");
+            put(OFFLINE, "Shop.OFFLINE");
+            put(ONLINE, "Shop.ONLINE");
+            put(ABANDON, "Shop.ABANDON");
         }
     };
 

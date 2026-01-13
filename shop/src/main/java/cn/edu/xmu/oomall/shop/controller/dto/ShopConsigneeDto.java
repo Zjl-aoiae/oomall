@@ -15,7 +15,7 @@ public class ShopConsigneeDto {
      * 店铺联系人姓名和电话
      */
     @NotBlank(message = "店铺联系人姓名不能为空")
-    private String name;
+    private String consignee;
     @NotBlank(message = "店铺联系人电话不能为空")
     private String mobile;
 

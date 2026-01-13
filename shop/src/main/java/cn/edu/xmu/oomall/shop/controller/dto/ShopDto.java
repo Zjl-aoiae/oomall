@@ -2,6 +2,7 @@
 package cn.edu.xmu.oomall.shop.controller.dto;
 
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -18,6 +19,7 @@ public class ShopDto {
     /**
      * 联系人信息
      */
-    private ShopConsigneeDto consignee;
+    @JsonProperty("consignee")
+    private ShopConsigneeDto consigneeInfo;
 
 }
