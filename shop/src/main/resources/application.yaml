@@ -1,0 +1,4 @@
+spring:
+  messages:
+    basename: messages,i18n/shop/messages
+    encoding: UTF-8

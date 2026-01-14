@@ -10,13 +10,12 @@ import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.StatusDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopAuditDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.dto.ShopModifyDto;
-import cn.edu.xmu.oomall.freight.adapter.controller.vo.ShopVo;
-import cn.edu.xmu.oomall.freight.controller.dto.*;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
-import cn.edu.xmu.oomall.freight.application.ShopService;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
+import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.service.ShopService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -60,7 +59,7 @@ public class ShopController {
     @Audit(departName = "shops")
     public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if(NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, user.getId());
         }
         Shop shop = CloneFactory.copy(new Shop(), shopDto);
         shop.setConsignee(shopDto.getConsignee1().getName());

@@ -3,7 +3,7 @@ package cn.edu.xmu.javaee.core.exception;
 
 import cn.edu.xmu.javaee.core.model.ErrorCode;
 
-public class BusinessException extends RuntimeException{
+public class BusinessException extends RuntimeException {
 
     private ErrorCode errno;
     private Object[] args;
@@ -30,7 +30,7 @@ public class BusinessException extends RuntimeException{
         this.args = args;
     }
 
-    public ErrorCode getErrno(){
+    public ErrorCode getErrno() {
         return this.errno;
     }
 

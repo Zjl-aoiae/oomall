@@ -4,8 +4,8 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.freight.domain.ShopDao;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
+import cn.edu.xmu.oomall.shop.dao.ShopDao;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,7 +37,7 @@ public class ShopService {
     public Shop createShop(Shop shop, UserToken user){
         List<Shop> shops = this.shopDao.retrieveByCreatorId(user.getId(), 1, 10);
         if(shops.size()!=0) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, user.getId());
         }
         Shop ret = this.shopDao.insert(shop, user);
         return ret;
