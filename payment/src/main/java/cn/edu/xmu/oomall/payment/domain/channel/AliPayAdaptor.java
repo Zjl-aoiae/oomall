@@ -11,6 +11,7 @@ import cn.edu.xmu.oomall.payment.domain.channel.vo.PostPayTransAdaptorVo;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.PostRefundAdaptorVo;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.AliPayMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.alipay.*;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Repository;
@@ -72,7 +73,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createPayment: param = {}, code = {}, message = {}", p, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝支付接口"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝支付接口"));
         } else {
             PostPayTransAdaptorVo dto = PostPayTransAdaptorVo.builder().
                     outTradeNo(retObj.getOut_trade_no()).
@@ -114,7 +115,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("retrievePayTrans: param = {}, code = {}, message = {}", p, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝查询支付"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝查询支付"));
         }else {
             PayTrans trans = new PayTrans();
             trans.setOutNo(retObj.getOut_trade_no());
@@ -166,7 +167,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (null == retObj){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createRefund: param = {}, code = {}, message = {}", p, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝取消支付"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝取消支付"));
         }
     }
 
@@ -198,7 +199,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createRefund: param = {}, code = {}, message = {}", p, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝退款"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝退款"));
         } else {
             PostRefundAdaptorVo dto = PostRefundAdaptorVo.builder()
                     .transNo(retObj.getTrade_no())
@@ -225,7 +226,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createRefund: param = {}, code = {}, message = {}", param, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝查询退款"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝查询退款"));
         } else {
             RefundTrans trans = new RefundTrans();
             trans.setTransNo(retObj.getTrade_no());
@@ -236,7 +237,6 @@ public class AliPayAdaptor implements PayAdaptor {
             }else if (retObj.getRefund_status().equals("REFUND_SUCCESS")){
                 trans.setStatus(RefundTrans.SUCCESS);
             }
-            trans.setDivAmount((long)(retObj.getRefund_royaltys().get(0).getRefund_amount() * 100));
             trans.setSuccessTime(retObj.getGmt_refund_pay());
             return trans;
         }
@@ -270,7 +270,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createRefund: param = {}, code = {}, message = {}", param, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝支付分账接口"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝支付分账接口"));
         } else {
             PostDivPayAdaptorVo dto = PostDivPayAdaptorVo.builder()
                     .orderId(retObj.getSettle_no())
@@ -281,52 +281,6 @@ public class AliPayAdaptor implements PayAdaptor {
         }
     }
 
-
-    /**
-     * 分账退款
-     * https://opendocs.alipay.com/open-v3/09d1eu?scene=common&pathHash=19d27b3b
-     * https://opendocs.alipay.com/support/01rg1b
-     * 只退分账，不退款
-     * refund_amount（退款金额）设置为0元。
-     * refund_royalty_parameters 按照以上参数说明设置退分账信息和金额。
-     */
-    @Override
-    public PostRefundAdaptorVo createDivRefund(DivRefundTrans divRefundTrans) {
-        RefundTrans refundTrans = divRefundTrans.getRefundTrans();
-        assert Objects.nonNull(refundTrans) : "AliPayAdaptor.createDivRefund: refundTrans is null";
-        PayTrans payTrans = refundTrans.getPayTrans();
-        assert Objects.nonNull(payTrans) : "AliPayAdaptor.createDivRefund:payTrans is null";
-        Account shop = divRefundTrans.getAccount();
-        assert Objects.nonNull(shop): "AliPayAdaptor.createDivRefund:shop is null";
-        Channel channel = shop.getChannel();
-        assert Objects.nonNull(channel): "AliPayAdaptor.createDivRefund:channel is null";
-
-        String authorization = this.getAuthorization(channel.getSpAppid(),shop.getSubMchid());
-
-        //仅仅退分账
-        PostRefundParam p = PostRefundParam.builder()
-                .trade_no(payTrans.getTransNo())
-                .refund_amount(0.0)
-                .refund_royalty_parameters(new ArrayList<>() {
-                    {
-                        add(RoyaltyDetailInfoPojo.builder().trans_out(channel.getSpMchid()).amount(divRefundTrans.getAmount() / 100.0).build());
-                    }
-                }).build();
-
-        String ret = this.aliPayMapper.refund(authorization, p);
-        PostRefundRetObj retObj = JacksonUtil.toObj(ret, PostRefundRetObj.class);
-        if (Objects.isNull(retObj)){
-            ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
-            log.error("createDivRefund: param = {}, code = {}, message = {}", p, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝分账退款"));
-        } else {
-            PostRefundAdaptorVo dto = PostRefundAdaptorVo.builder()
-                    .transNo(retObj.getTrade_no())
-                    .userReceivedAccount(retObj.getBuyer_login_id())
-                    .build();
-            return dto;
-        }
-    }
     /**
      * 2023-dgn1-006
      * @author huangzian
@@ -348,7 +302,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createChannel: param = {}, code = {}, message = {}", param, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝删除分账"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝删除分账"));
         }
     }
 
@@ -374,7 +328,7 @@ public class AliPayAdaptor implements PayAdaptor {
         if (Objects.isNull(retObj)){
             ExceptionRetObj retObj1  = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("createChannel: param = {}, code = {}, message = {}", param, retObj1.getCode(), retObj1.getMessage());
-            throw new BusinessException(ReturnNo.PAY_INVOKEAPI_ERROR, String.format(ReturnNo.PAY_INVOKEAPI_ERROR.getMessage(), "支付宝创建分账"));
+            throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "支付宝创建分账"));
         }
     }
 

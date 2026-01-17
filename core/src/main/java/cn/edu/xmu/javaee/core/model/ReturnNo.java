@@ -27,15 +27,6 @@ public enum ReturnNo implements ErrorNo {
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
     NEED_LOGIN(32, "ReturnNo.NEED_LOGIN"),
 
-    /**************************************
-     *  支付模块
-     ************************************/
-    PAY_CHANNEL_INVALID(102,"%s支付渠道无效"),
-    PAY_CHANNEL_EXIST(103,"商铺(id=%d)的支付渠道(id=%d)已经存在"),
-    PAY_REFUND_MORE(104,"退款金额超过支付对象(id=%d)的金额"),
-    PAY_DIVREFUND_MORE(105,"分账退回金额超过支付对象(id=%d)的支付分账金额"),
-
-    PAY_INVOKEAPI_ERROR(106, "调用%s接口失败"),
 
     /***************************************************
      *    商铺模块错误码
