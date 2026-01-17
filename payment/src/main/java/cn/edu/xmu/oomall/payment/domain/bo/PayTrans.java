@@ -2,12 +2,14 @@
 package cn.edu.xmu.oomall.payment.domain.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.domain.PayTransDao;
-import cn.edu.xmu.oomall.payment.domain.RefundTransDao;
+import cn.edu.xmu.javaee.core.model.PageInfo;
+import cn.edu.xmu.oomall.payment.domain.PayTransRepostory;
+import cn.edu.xmu.oomall.payment.domain.RefundTransRepository;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.PostRefundAdaptorVo;
@@ -15,72 +17,60 @@ import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.PayTransPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 
 import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
-import static cn.edu.xmu.javaee.core.model.Constants.SYSTEM;
 
 /**
  * 支付交易
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @EqualsAndHashCode(callSuper = true)
-@NoArgsConstructor
 @CopyFrom({PayTransPo.class})
-@CopyTo({PayTransPo.class})
+@CopyNotNullTo({PayTransPo.class})
 @Slf4j
 public class PayTrans extends Transaction{
 
     /**
      * 未支付
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte NEW = 0;
     /**
      * 已支付
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte SUCCESS = 1;
     /**
      * 错账
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte WRONG = 3;
     /**
      * 支付失败
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte FAIL = 4;
     /**
      * 取消
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte CANCEL = 5;
-    /**
-     * 分账
-     */
-    @ToString.Exclude
-    @JsonIgnore
-    public static final Byte DIV = 7;
 
     /**
      * 状态和名称的对应
      */
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(NEW, "待支付");
-            put(SUCCESS, "已支付");
-            put(WRONG, "错账");
-            put(FAIL, "支付失败");
-            put(CANCEL, "取消");
-            put(DIV, "分账");
+            put(NEW, "Obj.NEW");
+            put(SUCCESS, "Obj.SUCCESS");
+            put(WRONG, "Obj.WRONG");
+            put(FAIL, "Obj.FAIL");
+            put(CANCEL, "Obj.CANCEL");
         }
     };
 
@@ -101,11 +91,6 @@ public class PayTrans extends Transaction{
                     add(WRONG);
                 }
             });
-            put(SUCCESS, new HashSet<>(){
-                {
-                    add(DIV);
-                }
-            });
             put(WRONG, new HashSet<>(){
                 {
                     add(SUCCESS);
@@ -113,6 +98,10 @@ public class PayTrans extends Transaction{
             });
         }
     };
+
+    public PayTrans(){
+        super();
+    }
 
     /**
      * 是否允许状态迁移
@@ -150,7 +139,7 @@ public class PayTrans extends Transaction{
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private PayTransDao payTransDao;
+    private PayTransRepostory payTransRepostory;
 
 
     /**
@@ -167,39 +156,26 @@ public class PayTrans extends Transaction{
     /**
      * 退款
      * @param amount 退款金额
-     * @param divAmount 退款分账金额
-     * @param user 操作者
      * @return
      */
-    public RefundTrans refund(Long amount, Long divAmount, UserToken user){
-
-        //先改变支付交易在退款中，不能允许支付交易同时处理两笔退款, 写操作会锁住其他操作
-        PayTrans temp = new PayTrans();
-        temp.setId(this.id);
-        temp.setInRefund(PayTrans.REFUNDING);
-        this.payTransDao.update(temp, user);
+    public RefundTrans refund(Long amount){
 
         //创建退款交易
-        RefundTrans trans = new RefundTrans(this, amount, divAmount);
-        RefundTrans newTrans = this.refundTransDao.insert(trans, user);
+        RefundTrans trans = new RefundTrans(this, amount);
+        RefundTrans newTrans = this.refundTransRepository.insert(trans);
         //获得完整的bo对象
-        RefundTrans refundTrans = this.refundTransDao.findById(trans.getShopId(), newTrans.getId());
+        RefundTrans refundTrans = this.refundTransRepository.findById(trans.getShopId(), newTrans.getId());
 
         try {
-            //查询是否分账
-            if (this.status.equals(PayTrans.DIV)) {
-                DivPayTrans divPayTrans = this.getDivTrans();
-                divPayTrans.refund(refundTrans, user);
-            }
             PostRefundAdaptorVo vo = this.payAdaptor.createRefund(refundTrans);
             refundTrans.setTransNo(vo.getTransNo());
             refundTrans.setAmount(vo.getAmount());
             refundTrans.setId(newTrans.getId());
-            refundTrans.setSuccessTime(LocalDateTime.now());
-            this.refundTransDao.update(refundTrans, user);
+            refundTrans.setSuccessTime(Instant.now());
+            this.refundTransRepository.update(refundTrans);
         }catch (Exception e){
             refundTrans.setStatus(RefundTrans.FAIL);
-            this.refundTransDao.update(refundTrans, user);
+            this.refundTransRepository.update(refundTrans);
             throw e;
         }
         return refundTrans;
@@ -219,7 +195,7 @@ public class PayTrans extends Transaction{
         PayTrans newTrans = new PayTrans();
         newTrans.setStatus(CANCEL);
         newTrans.setId(this.getId());
-        this.payTransDao.update(newTrans,user);
+        this.payTransRepostory.update(newTrans);
     }
 
     /**
@@ -239,17 +215,29 @@ public class PayTrans extends Transaction{
     /**
      * 交易结束时间
      */
-    @Setter
     @Getter
-    private LocalDateTime timeExpire;
+    private Instant timeExpire;
 
+    public void setTimeExpire(Instant timeExpire){
+        this.timeExpire = timeExpire;
+    }
+
+    public void setTimeExpire(LocalDateTime timeExpire){
+        this.timeExpire = timeExpire.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant();
+    }
     /**
      * 交易开始时间
      */
-    @Setter
     @Getter
-    private LocalDateTime timeBegin;
+    private Instant timeBegin;
 
+    public void setTimeBegin(Instant timeBegin){
+        this.timeBegin = timeBegin;
+    }
+
+    public void setTimeBegin(LocalDateTime timeBegin){
+        this.timeBegin = timeBegin.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant();
+    }
     /**
      * 预支付id
      */
@@ -264,34 +252,21 @@ public class PayTrans extends Transaction{
     @Getter
     private Long divAmount;
 
-    /**
-     * 退款中
-     */
-    @ToString.Exclude
-    @JsonIgnore
-    public static final Byte REFUNDING = 1;
-
-    /**
-     * 0 正常 1退款中
-     */
-    @Setter
-    @Getter
-    private Byte inRefund;
 
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private RefundTransDao refundTransDao;
+    private RefundTransRepository refundTransRepository;
     /**
      * 关联的退款交易
      */
     @ToString.Exclude
     @JsonIgnore
-    private List<RefundTrans> refundTransList;
+    private PageInfo<RefundTrans> refundTransList;
 
-    public List<RefundTrans> getRefundTransList() throws BusinessException {
-        if (Objects.isNull(this.refundTransList) && Objects.nonNull(this.refundTransDao)){
-            this.refundTransList = this.refundTransDao.retrieveByPayTransId(this.id, 1, MAX_RETURN);
+    public PageInfo<RefundTrans> getRefundTransList() throws BusinessException {
+        if (Objects.isNull(this.refundTransList) && Objects.nonNull(this.refundTransRepository)){
+            this.refundTransList = this.refundTransRepository.retrieveByPayTransId(this.id, 1, MAX_RETURN);
         }
         return this.refundTransList;
     }
@@ -306,31 +281,10 @@ public class PayTrans extends Transaction{
      * task 2023-dgn1-005
      */
     public Long getRefundAmount(){
-        return this.getRefundTransList().stream()
+        return this.getRefundTransList().getContent().stream()
             .filter(trans -> RefundTrans.FAIL != trans.getStatus())
             .map(RefundTrans::getAmount)
             .reduce((x,y)->x + y)
             .orElse(0L);
-    }
-
-    /**
-     * 创建支付交易
-     * @author Ming Qiu
-     * <p>
-     * date: 2022-11-14 6:43
-     * @param account
-     * @param spOpenid
-     * @param timeExpire 过期时间，单位秒
-     * @param amount
-     */
-    public PayTrans(LocalDateTime timeBegin, LocalDateTime timeExpire,  String spOpenid,  Long amount, long divAmount, Account account) {
-        this.spOpenid = spOpenid;
-        this.timeExpire = timeExpire;
-        this.spOpenid = spOpenid;
-        this.accountId = account.getId();
-        this.amount = amount;
-        this.timeBegin = timeBegin;
-        this.timeExpire = timeExpire;
-        this.divAmount = divAmount;
     }
 }

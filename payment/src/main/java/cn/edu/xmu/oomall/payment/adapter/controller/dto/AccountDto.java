@@ -13,6 +13,6 @@ import jakarta.validation.constraints.NotBlank;
 @NoArgsConstructor
 public class AccountDto {
 
-    @NotBlank(message = "子商户号必填")
+    @NotBlank(message = "Account.subMchid")
     private String subMchid;
 }

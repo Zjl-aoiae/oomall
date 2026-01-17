@@ -2,25 +2,21 @@
 package cn.edu.xmu.oomall.payment.domain.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.domain.DivRefundTransDao;
-import cn.edu.xmu.oomall.payment.domain.PayTransDao;
-import cn.edu.xmu.oomall.payment.domain.RefundTransDao;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.oomall.payment.domain.PayTransRepostory;
+import cn.edu.xmu.oomall.payment.domain.RefundTransRepository;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
-import cn.edu.xmu.oomall.payment.infrastructure.mapper.generator.po.RefundTransPo;
+import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.RefundTransPo;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
-import java.time.LocalDateTime;
 import java.util.*;
-
-import static cn.edu.xmu.javaee.core.model.Constants.SYSTEM;
 
 /**
  * 退款交易
@@ -29,42 +25,37 @@ import static cn.edu.xmu.javaee.core.model.Constants.SYSTEM;
 @EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
 @CopyFrom({RefundTransPo.class})
-@CopyTo({RefundTransPo.class})
+@CopyNotNullTo({RefundTransPo.class})
+@Slf4j
 public class RefundTrans extends Transaction{
-
-    private static final Logger logger = LoggerFactory.getLogger(RefundTrans.class);
 
     /**
      * 待退款
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte NEW = 0;
     /**
      * 已退款
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte SUCCESS = 1;
     /**
      * 错账
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte WRONG = 3;
     /**
      * 退款失败
      */
-    @ToString.Exclude
     @JsonIgnore
     public static final Byte FAIL = 4;
 
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(NEW, "待退款");
-            put(SUCCESS, "已退款");
-            put(FAIL, "退款失败");
-            put(WRONG, "错账");
+            put(NEW, "Obj.NEW");
+            put(SUCCESS, "Obj.SUCCESS");
+            put(FAIL, "Obj.FAIL");
+            put(WRONG, "Obj.WRONG");
         }
     };
 
@@ -112,30 +103,7 @@ public class RefundTrans extends Transaction{
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private RefundTransDao refundTransDao;
-
-    @Override
-    public void adjust(UserToken user) {
-        if (!this.allowStatus(RefundTrans.SUCCESS) || !this.status.equals(WRONG)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "退款交易", this.id, STATUSNAMES.get(this.status)));
-        }else {
-            RefundTrans trans = new RefundTrans();
-            trans.setId(this.id);
-            trans.setAdjustId(user.getId());
-            trans.setAdjustName(user.getName());
-            trans.setStatus(RefundTrans.SUCCESS);
-            if (null != this.refundTransDao) {
-                this.refundTransDao.update(trans, user);
-            } else {
-                logger.error("adjust: refundTransDao is null");
-            }
-        }
-    }
-
-    @Override
-    public String getTransName() {
-        return "退款交易";
-    }
+    private RefundTransRepository refundTransRepository;
 
     /**
      * 获得当前状态名称
@@ -156,13 +124,6 @@ public class RefundTrans extends Transaction{
     private String userReceivedAccount;
 
     /**
-     * 待退回的分账金额
-     */
-    @Setter
-    @Getter
-    private Long divAmount;
-
-    /**
      * 关联的支付交易
      */
     @ToString.Exclude
@@ -176,34 +137,16 @@ public class RefundTrans extends Transaction{
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private PayTransDao payTransDao;
+    private PayTransRepostory payTransRepostory;
 
 
     public PayTrans getPayTrans(){
-        if (null == this.payTrans && null != this.payTransDao){
-            this.payTrans = this.payTransDao.findById(this.shopId, this.payTransId);
+        if (null == this.payTrans && null != this.payTransRepostory){
+            this.payTrans = this.payTransRepostory.findById(this.shopId, this.payTransId);
         }
         return this.payTrans;
     }
 
-    /**
-     * 关联的分账退回
-     */
-    @ToString.Exclude
-    @JsonIgnore
-    private DivRefundTrans divTrans;
-
-    @Setter
-    @ToString.Exclude
-    @JsonIgnore
-    private DivRefundTransDao divRefundTransDao;
-
-    public DivRefundTrans getDivTrans(){
-        if (null == this.divTrans && null != this.divRefundTransDao) {
-            this.divTrans = this.divRefundTransDao.findByRefundTransId(this.id);
-        }
-        return this.divTrans;
-    }
 
     @ToString.Exclude
     @JsonIgnore
@@ -217,31 +160,21 @@ public class RefundTrans extends Transaction{
      * 退款交易构造函数
      * @param payTrans 支付交易
      * @param amount 退款金额
-     * @param divAmount 分账退款金额
      * @throws BusinessException
      * modified By Rui Li
      * task 2023-dgn1-005
      */
-    public RefundTrans(PayTrans payTrans, Long amount, Long divAmount) throws BusinessException{
+    public RefundTrans(PayTrans payTrans, Long amount) throws BusinessException{
         super();
-        Set<Byte> admitStatue = new HashSet<>(){
-            {
-                add(PayTrans.SUCCESS);
-                add(PayTrans.DIV);
-            }
-        };
-        if (!admitStatue.contains(payTrans.getStatus())){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(),"支付对象", payTrans.getId(), payTrans.getStatusName()));
+        if (!PayTrans.SUCCESS.equals(payTrans.getStatus())){
+            String[] args = new String[]{"$Payment.name", payTrans.getId().toString(), String.format("${%s}", payTrans.getStatusName())};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
 
         // 判断退款金额总和小于支付金额
         if (amount + payTrans.getRefundAmount() > payTrans.getAmount()){
-            throw new BusinessException(ReturnNo.PAY_REFUND_MORE, String.format(ReturnNo.PAY_REFUND_MORE.getMessage(), payTrans.getId()));
-        }
-
-        // 判断分账退款金额总和小于支付分账金额
-        if (divAmount + payTrans.getDivRefundAmount() > payTrans.getDivAmount()){
-            throw new BusinessException(ReturnNo.PAY_DIVREFUND_MORE, String.format(ReturnNo.PAY_DIVREFUND_MORE.getMessage(), payTrans.getId()));
+            String[] args = new String[]{payTrans.getId().toString()};
+            throw new BusinessException(PaymentReturnNo.REFUND_MORE, JacksonUtil.toJson(args));
         }
 
         this.amount = amount;
@@ -249,49 +182,7 @@ public class RefundTrans extends Transaction{
         this.payTransId = payTrans.getId();
         this.outNo = payTrans.getOutNo();
         this.status = RefundTrans.NEW;
-        this.divAmount = divAmount;
         this.shopId = payTrans.getShopId();
-    }
-
-    /**
-     * 对账
-     * @return 对账成功与否
-     */
-    public Boolean check(){
-        Boolean ret = true;
-        if (this.getStatus().equals(SUCCESS) ||
-        this.getStatus().equals(FAIL)){
-            Account account = this.getAccount();
-            RefundTrans queryTrans;
-            if (Objects.isNull(this.getOutNo())){
-                logger.error("findRefundById: RefundTrans (id = {}) outNo is null", id);
-                throw new BusinessException(ReturnNo.INCONSISTENT_DATA, String.format("退款交易(id = %d )的tranNo和outNo均为空",  id));
-            }
-            queryTrans = this.payAdaptor.returnRefund(account, this.getOutNo());
-
-            if (queryTrans.getAmount().equals(this.getAmount())){
-                queryTrans.setId(id);
-                this.refundTransDao.update(queryTrans, SYSTEM);
-            }else{
-                //错账
-                Ledger ledger = new Ledger();
-                ledger.setCheckTime(LocalDateTime.now());
-                ledger.setAmount(queryTrans.getAmount());
-                ledger.setTransNo(queryTrans.getTransNo());
-                ledger.setOutNo(queryTrans.getOutNo());
-                ledger.setAccountId(account.getId());
-                Ledger newLedger = this.ledgerDao.insert(ledger, SYSTEM);
-                RefundTrans updateTrans = new RefundTrans();
-                updateTrans.setId(id);
-                updateTrans.setLedgerId(newLedger.getId());
-                updateTrans.setStatus(PayTrans.WRONG);
-                this.refundTransDao.update(updateTrans, SYSTEM);
-                this.setLedgerId(newLedger.getId());
-                this.setStatus(PayTrans.WRONG);
-                ret = false;
-            }
-        }
-        return ret;
     }
 
 }

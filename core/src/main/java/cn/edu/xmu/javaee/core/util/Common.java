@@ -1,15 +1,15 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.javaee.core.util;
 
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import lombok.extern.slf4j.Slf4j;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * 通用工具类
@@ -89,4 +89,48 @@ public class Common {
         return sb.toString();
     }
 
+    /**
+     * 将Page<K>转化为PageInfo<T>
+     * @param pagePo
+     * @return
+     */
+    public static <T, K> PageInfo<T> transferToPageInfo(Page<K> pagePo, CloneFactoryCopy<T, K> copyFunc) {
+        PageInfo<T> ret;
+        if (Objects.isNull(pagePo.getContent()) || pagePo.getContent().isEmpty()) {
+            ret = PageInfo.<T>builder().empty(true).build();
+        }else{
+            List<T> data = pagePo.getContent().stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
+            ret = PageInfo.<T>builder().empty(false).totalPages(pagePo.getTotalPages())
+                    .number(pagePo.getNumber()+1).size(pagePo.getSize()).content(data).build();
+        }
+        return ret;
+    }
+
+    /**
+     * 将PageInfo<K>转化为PageInfo<T>
+     * @param pagePo
+     * @return
+     */
+    public static <T, K> PageInfo<T> transferToPageInfoData(PageInfo<K> pagePo, CloneFactoryCopy<T, K> copyFunc) {
+        PageInfo<T> ret;
+        if (Objects.isNull(pagePo.getContent()) || pagePo.getContent().isEmpty()) {
+            ret = PageInfo.<T>builder().empty(true).build();
+        }else {
+            List<T> data = pagePo.getContent().stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
+            ret = PageInfo.<T>builder().empty(false).totalPages(pagePo.getTotalPages())
+                    .number(pagePo.getNumber()).size(pagePo.getSize()).content(data).build();
+        }
+        return ret;
+    }
+
+    public static <T, K> PageInfo<T> transferToPageInfoList(List<K> pagePo,Integer page, Integer pageSize, CloneFactoryCopy<T, K> copyFunc){
+        PageInfo<T> ret;
+        if (Objects.isNull(pagePo) || pagePo.isEmpty()){
+            ret = PageInfo.<T>builder().empty(true).build();
+        }else {
+            List<T> data = pagePo.stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
+            ret = PageInfo.<T>builder().empty(false).number(page).size(pageSize).content(data).build();
+        }
+        return ret;
+    }
 }
