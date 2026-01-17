@@ -264,12 +264,18 @@ public class Shop implements Serializable {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void approved(UserToken user) {
+    /**
+     * 商铺审核通过
+     *
+     * @author WuTong
+     * @task 2023-dgn1-007
+     */
+    public void approved() {
         if (!this.status.equals(Shop.NEW)) {
             String[] args = new String[]{"${Shop.name}", this.getId().toString(), this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        this.changeStatus(Shop.OFFLINE, user);
+        this.changeStatus(Shop.OFFLINE);
     }
 
     /**
@@ -278,12 +284,12 @@ public class Shop implements Serializable {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void abandon(UserToken user) {
+    public void abandon() {
         if (!this.status.equals(Shop.OFFLINE)){
             String[] args = new String[]{"${Shop.name}", this.getId().toString(), this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        this.changeStatus(Shop.ABANDON, user);
+        this.changeStatus(Shop.ABANDON);
     }
 
     /**
@@ -292,12 +298,12 @@ public class Shop implements Serializable {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void online(UserToken user) {
+    public void online() {
         if (!this.status.equals(Shop.OFFLINE)) {
             String[] args = new String[]{"${Shop.name}", this.getId().toString(), this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        this.changeStatus(Shop.ONLINE, user);
+        this.changeStatus(Shop.ONLINE);
     }
 
     /**
@@ -306,12 +312,12 @@ public class Shop implements Serializable {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void offline(UserToken user) {
+    public void offline() {
         if (!this.status.equals(Shop.ONLINE)) {
             String[] args = new String[]{"${Shop.name}", this.getId().toString(), this.getStatusName()};
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        this.changeStatus(Shop.OFFLINE, user);
+        this.changeStatus(Shop.OFFLINE);
     }
 
     /**
@@ -320,7 +326,7 @@ public class Shop implements Serializable {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    private void changeStatus(Byte status, UserToken user) {
+    private void changeStatus(Byte status) {
         if (!this.allowStatus(status)) {
             String[] args = new String[]{"${Shop.name}", this.id.toString(), STATUSNAMES.get(this.status)};
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
@@ -328,6 +334,6 @@ public class Shop implements Serializable {
         Shop shop = new Shop();
         shop.setStatus(status);
         shop.setId(this.id);
-        this.shopDao.update(shop, user);
+        this.shopDao.update(shop);
     }
 }

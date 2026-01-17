@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
@@ -60,6 +61,7 @@ class ShopDaoTest {
                 .expireTime(Instant.now().plusSeconds(3600))
                 .userLevel(1)
                 .build();
+        UserContext.setLoginUser(userToken);
     }
 
     /* findById 测试 */
@@ -198,7 +200,7 @@ class ShopDaoTest {
             return po;
         });
 
-        Shop result = shopDao.insert(shop, userToken);
+        Shop result = shopDao.insert(shop);
 
         assertNotNull(result);
         assertEquals(generatedId, result.getId());
@@ -229,7 +231,7 @@ class ShopDaoTest {
         when(shopPoMapper.findById(shopId)).thenReturn(Optional.of(oldPo));
         when(shopPoMapper.save(any(ShopPo.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        String key = shopDao.update(shop, userToken);
+        String key = shopDao.update(shop);
 
         assertEquals("S1", key);
 
@@ -246,7 +248,7 @@ class ShopDaoTest {
         when(shopPoMapper.findById(shopId)).thenReturn(Optional.empty());
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shopDao.update(shop, userToken);
+            shopDao.update(shop);
         });
 
         assertEquals(ReturnNo.RESOURCE_ID_NOTEXIST, exception.getErrno());

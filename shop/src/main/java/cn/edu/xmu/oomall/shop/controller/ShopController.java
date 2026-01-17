@@ -73,7 +73,7 @@ public class ShopController {
         Shop shop = CloneFactory.copy(new Shop(), shopDto);
         shop.setFreeThreshold(0);
 
-        IdNameTypeVo ret = this.shopService.createShop(shop, user);
+        IdNameTypeVo ret = this.shopService.createShop(shop);
         return new ReturnObject(ReturnNo.CREATED, ret);
     }
 
@@ -103,7 +103,7 @@ public class ShopController {
         Shop shop = CloneFactory.copy(new Shop(), vo);
         shop.setId(id);
 
-        this.shopService.updateShop(shop, user);
+        this.shopService.updateShop(shop);
         return new ReturnObject();
     }
 
@@ -114,7 +114,7 @@ public class ShopController {
     @Audit(departName = "shops")
     public ReturnObject deleteShop(@PathVariable("id") Long id) {
         UserToken user = UserContext.getLoginUser();
-        this.shopService.deleteShop(id, user);
+        this.shopService.deleteShop(id);
         return new ReturnObject();
     }
 
@@ -165,7 +165,7 @@ public class ShopController {
             String[] args = new String[] { "${Shop.name}", shopId.toString(), shopId.toString() };
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
-        this.shopService.updateShopAudit(shopId, user, shopAuditDto.getConclusion());
+        this.shopService.updateShopAudit(shopId, shopAuditDto.getConclusion());
         return new ReturnObject();
     }
 
@@ -177,7 +177,7 @@ public class ShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopOnline(@PathVariable("id") Long id) {
         UserToken user = UserContext.getLoginUser();
-        this.shopService.onlineShop(id, user);
+        this.shopService.onlineShop(id);
         return new ReturnObject();
     }
 
@@ -189,7 +189,7 @@ public class ShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopOffline(@PathVariable("id") Long id) {
         UserToken user = UserContext.getLoginUser();
-        this.shopService.offlineShop(id, user);
+        this.shopService.offlineShop(id);
         return new ReturnObject();
     }
 }

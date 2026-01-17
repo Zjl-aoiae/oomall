@@ -16,7 +16,7 @@ spring:
       repositories:
         #forbid redis to scan repositories
         enabled: false
-  # redis:
+      # redis:
       host: redis
       database: 0
       password: 123456

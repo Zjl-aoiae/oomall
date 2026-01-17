@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
@@ -64,6 +65,7 @@ class ShopServiceTest {
     @Test
     void testCreateShopSuccess() {
         // 准备测试数据
+        UserContext.setLoginUser(userToken);
         Shop shop = new Shop();
         shop.setName("测试商铺");
 
@@ -73,10 +75,10 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.retrieveByCreator(anyString(), anyInt(), anyInt())).thenReturn(new ArrayList<>());
-        when(shopDao.insert(any(Shop.class), any(UserToken.class))).thenReturn(savedShop);
+        when(shopDao.insert(any(Shop.class))).thenReturn(savedShop);
 
         // 执行测试
-        IdNameTypeVo result = shopService.createShop(shop, userToken);
+        IdNameTypeVo result = shopService.createShop(shop);
 
         // 验证结果
         assertNotNull(result);
@@ -85,12 +87,13 @@ class ShopServiceTest {
 
         // 验证调用
         verify(shopDao, times(1)).retrieveByCreator(anyString(), anyInt(), anyInt());
-        verify(shopDao, times(1)).insert(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).insert(any(Shop.class));
     }
 
     @Test
     void testCreateShopWhenUserAlreadyHasShop() {
         // 准备测试数据
+        UserContext.setLoginUser(userToken);
         Shop shop = new Shop();
         shop.setName("测试商铺");
 
@@ -104,13 +107,13 @@ class ShopServiceTest {
 
         // 执行测试并验证异常
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shopService.createShop(shop, userToken);
+            shopService.createShop(shop);
         });
 
         assertEquals(ShopReturnNo.SHOP_USER_HASSHOP, exception.getErrno());
 
         // 验证没有调用 insert
-        verify(shopDao, times(0)).insert(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(0)).insert(any(Shop.class));
     }
 
     /* findShopById 测试 */
@@ -169,6 +172,7 @@ class ShopServiceTest {
     @Test
     void testUpdateShopSuccess() {
         // 准备测试数据
+        UserContext.setLoginUser(userToken);
         Shop shop = new Shop();
         shop.setId(1L);
         shop.setName("更新后的商铺");
@@ -179,15 +183,15 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.findById(1L)).thenReturn(oldShop);
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
         doNothing().when(redisUtil).del(anyString());
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.updateShop(shop, userToken));
+        assertDoesNotThrow(() -> shopService.updateShop(shop));
 
         // 验证调用
         verify(shopDao, times(1)).findById(1L);
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
         verify(redisUtil, times(1)).del(anyString());
     }
 
@@ -206,13 +210,13 @@ class ShopServiceTest {
 
         // 执行测试并验证异常
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shopService.updateShop(shop, userToken);
+            shopService.updateShop(shop);
         });
 
         assertEquals(ReturnNo.STATENOTALLOW, exception.getErrno());
 
         // 验证没有调用 update
-        verify(shopDao, times(0)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(0)).update(any(Shop.class));
     }
 
     /* updateShopAudit 测试 */
@@ -222,7 +226,7 @@ class ShopServiceTest {
         // 准备测试数据 - 拒绝审核，不应该调用任何 DAO 方法
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.updateShopAudit(1L, adminToken, false));
+        assertDoesNotThrow(() -> shopService.updateShopAudit(1L, false));
 
         // 验证没有调用 findById
         verify(shopDao, times(0)).findById(anyLong());
@@ -288,15 +292,15 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.findById(1L)).thenReturn(shop);
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.updateShopAudit(1L, adminToken, true));
+        assertDoesNotThrow(() -> shopService.updateShopAudit(1L, true));
 
         // 验证调用
         verify(shopDao, times(1)).findById(1L);
         // Verify update was called (via shop.changeStatus)
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     /* onlineShop 测试 */
@@ -310,14 +314,14 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.findById(1L)).thenReturn(shop);
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.onlineShop(1L, userToken));
+        assertDoesNotThrow(() -> shopService.onlineShop(1L));
 
         // 验证调用
         verify(shopDao, times(1)).findById(1L);
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     /* offlineShop 测试 */
@@ -331,14 +335,14 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.findById(1L)).thenReturn(shop);
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.offlineShop(1L, userToken));
+        assertDoesNotThrow(() -> shopService.offlineShop(1L));
 
         // 验证调用
         verify(shopDao, times(1)).findById(1L);
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     /* deleteShop 测试 */
@@ -352,13 +356,13 @@ class ShopServiceTest {
 
         // Mock 方法
         when(shopDao.findById(1L)).thenReturn(shop);
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
         // 执行测试
-        assertDoesNotThrow(() -> shopService.deleteShop(1L, userToken));
+        assertDoesNotThrow(() -> shopService.deleteShop(1L));
 
         // 验证调用
         verify(shopDao, times(1)).findById(1L);
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 }

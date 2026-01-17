@@ -63,7 +63,7 @@ public class ShopControllerTest {
                 .name("测试商铺001")
                 .build();
 
-        Mockito.when(shopService.createShop(any(), any())).thenReturn(result);
+        Mockito.when(shopService.createShop(any())).thenReturn(result);
 
         String body = "{\"name\":\"测试商铺001\","
                 + "\"consignee\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\""
@@ -118,7 +118,7 @@ public class ShopControllerTest {
 
     @Test
     void testUpdateShopSuccess() throws Exception {
-        Mockito.doNothing().when(shopService).updateShop(any(), any());
+        Mockito.doNothing().when(shopService).updateShop(any());
 
         String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
@@ -136,7 +136,7 @@ public class ShopControllerTest {
     void testUpdateShopNotFound() throws Exception {
         // 由于ControllerAspect处理异常，简化测试期望
         Mockito.doThrow(new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, "[\"100\"]"))
-                .when(shopService).updateShop(any(), any());
+                .when(shopService).updateShop(any());
 
         String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
@@ -174,7 +174,7 @@ public class ShopControllerTest {
 
     @Test
     void testAuditShopSuccess() throws Exception {
-        Mockito.doNothing().when(shopService).updateShopAudit(anyLong(), any(), anyBoolean());
+        Mockito.doNothing().when(shopService).updateShopAudit(anyLong(), anyBoolean());
 
         String body = "{\"conclusion\":true}";
 
@@ -190,7 +190,7 @@ public class ShopControllerTest {
 
     @Test
     void testOnlineShopSuccess() throws Exception {
-        Mockito.doNothing().when(shopService).onlineShop(anyLong(), any());
+        Mockito.doNothing().when(shopService).onlineShop(anyLong());
 
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}/online", 1)
                         .header("authorization", shopToken))
@@ -202,7 +202,7 @@ public class ShopControllerTest {
 
     @Test
     void testOfflineShopSuccess() throws Exception {
-        Mockito.doNothing().when(shopService).offlineShop(anyLong(), any());
+        Mockito.doNothing().when(shopService).offlineShop(anyLong());
 
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}/offline", 1)
                         .header("authorization", shopToken))
@@ -214,7 +214,7 @@ public class ShopControllerTest {
 
     @Test
     void testDeleteShopSuccess() throws Exception {
-        Mockito.doNothing().when(shopService).deleteShop(anyLong(), any());
+        Mockito.doNothing().when(shopService).deleteShop(anyLong());
 
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{id}", 5)
                         .header("authorization", adminToken))

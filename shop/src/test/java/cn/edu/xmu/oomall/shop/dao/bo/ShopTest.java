@@ -142,11 +142,11 @@ class ShopTest {
         shop.setStatus(Shop.NEW);
         shop.setShopDao(shopDao);
 
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
-        assertDoesNotThrow(() -> shop.approved(userToken));
+        assertDoesNotThrow(() -> shop.approved());
 
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     @Test
@@ -156,7 +156,7 @@ class ShopTest {
         shop.setStatus(Shop.OFFLINE);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shop.approved(userToken);
+            shop.approved();
         });
 
         assertEquals(ReturnNo.STATENOTALLOW, exception.getErrno());
@@ -171,11 +171,11 @@ class ShopTest {
         shop.setStatus(Shop.OFFLINE);
         shop.setShopDao(shopDao);
 
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
-        assertDoesNotThrow(() -> shop.abandon(userToken));
+        assertDoesNotThrow(() -> shop.abandon());
 
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     @Test
@@ -185,7 +185,7 @@ class ShopTest {
         shop.setStatus(Shop.ONLINE);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shop.abandon(userToken);
+            shop.abandon();
         });
 
         assertEquals(ReturnNo.STATENOTALLOW, exception.getErrno());
@@ -200,11 +200,11 @@ class ShopTest {
         shop.setStatus(Shop.OFFLINE);
         shop.setShopDao(shopDao);
 
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
-        assertDoesNotThrow(() -> shop.online(userToken));
+        assertDoesNotThrow(() -> shop.online());
 
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     @Test
@@ -214,7 +214,7 @@ class ShopTest {
         shop.setStatus(Shop.NEW);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shop.online(userToken);
+            shop.online();
         });
 
         assertEquals(ReturnNo.STATENOTALLOW, exception.getErrno());
@@ -229,11 +229,11 @@ class ShopTest {
         shop.setStatus(Shop.ONLINE);
         shop.setShopDao(shopDao);
 
-        when(shopDao.update(any(Shop.class), any(UserToken.class))).thenReturn("S1");
+        when(shopDao.update(any(Shop.class))).thenReturn("S1");
 
-        assertDoesNotThrow(() -> shop.offline(userToken));
+        assertDoesNotThrow(() -> shop.offline());
 
-        verify(shopDao, times(1)).update(any(Shop.class), any(UserToken.class));
+        verify(shopDao, times(1)).update(any(Shop.class));
     }
 
     @Test
@@ -243,7 +243,7 @@ class ShopTest {
         shop.setStatus(Shop.OFFLINE);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
-            shop.offline(userToken);
+            shop.offline();
         });
 
         assertEquals(ReturnNo.STATENOTALLOW, exception.getErrno());
