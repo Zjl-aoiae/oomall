@@ -4,6 +4,9 @@ management:
       exposure:
         include: "*"
 spring:
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
   cloud:
     nacos:
       discovery:
@@ -63,6 +66,9 @@ oomall:
     page-size:
       max: 1000
       default: 10
+  shop:
+    shop:
+      timeout: 3600
 logging:
   level:
     cn.edu.xmu.javaee.core: debug

@@ -67,10 +67,10 @@ public class Shop implements Serializable {
     @ToString.Exclude
     public static final Map<Byte, String> STATUSNAMES = new HashMap() {
         {
-            put(NEW, "申请");
-            put(OFFLINE, "下线");
-            put(ONLINE, "上线");
-            put(ABANDON, "停用");
+            put(NEW, "Shop.status.NEW");
+            put(OFFLINE, "Shop.status.OFFLINE");
+            put(ONLINE, "Shop.status.ONLINE");
+            put(ABANDON, "Shop.status.ABANDON");
         }
     };
 
@@ -241,7 +241,7 @@ public class Shop implements Serializable {
     private RegionRepository regionRepository;
 
     public Region getRegion() {
-        if (this.region.equals(null) && !this.regionRepository.equals(null)) {
+        if (null == this.region && null != this.regionRepository) {
             this.region = this.regionRepository.findById(this.regionId);
         }
         return this.region;

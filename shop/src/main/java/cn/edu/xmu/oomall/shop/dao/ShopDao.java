@@ -82,7 +82,7 @@ public class ShopDao {
     * @return Shop
     */
     public Shop findById(Long id){
-        if (id.equals(null)) {
+        if (null == id) {
             throw new IllegalArgumentException("findById: id is null");
         }
         log.debug("findObjById: id = {}",id);
