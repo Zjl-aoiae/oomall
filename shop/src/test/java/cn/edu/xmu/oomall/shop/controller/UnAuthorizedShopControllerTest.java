@@ -32,7 +32,8 @@ public class UnAuthorizedShopControllerTest {
     @Test
     void testRetrieveShopStates() throws Exception {
         this.mockMvc.perform(MockMvcRequestBuilders.get(STATES)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .header("Accept-Language", "zh-CN"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(4)))
