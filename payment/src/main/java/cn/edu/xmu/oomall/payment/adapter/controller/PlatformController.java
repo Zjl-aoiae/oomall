@@ -5,7 +5,7 @@ import cn.edu.xmu.javaee.core.aop.Audit;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.service.ChannelService;
+import cn.edu.xmu.oomall.payment.application.ChannelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 

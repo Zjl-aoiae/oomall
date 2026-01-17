@@ -27,7 +27,10 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
@@ -159,6 +162,7 @@ public class ControllerAspect {
 
             try {
                 if (null != beginTimeString && null != endTimeString && !beginTimeString.isEmpty() && !endTimeString.isEmpty()) {
+                    ZoneId zoneId = LocaleContextHolder.getTimeZone().toZoneId();
                     beginTime = LocalDateTime.parse(beginTimeString);
                     endTime = LocalDateTime.parse(endTimeString);
                     if (beginTime.isAfter(endTime)) {

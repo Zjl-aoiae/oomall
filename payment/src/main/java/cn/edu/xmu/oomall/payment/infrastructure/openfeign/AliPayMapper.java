@@ -2,9 +2,7 @@
 
 package cn.edu.xmu.oomall.payment.infrastructure.openfeign;
 
-import cn.edu.xmu.oomall.payment.infrastructure.mapper.openfeign.alipay.*;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.alipay.*;
-import cn.edu.xmu.oomall.payment.mapper.openfeign.alipay.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
 

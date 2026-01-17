@@ -3,8 +3,7 @@ package cn.edu.xmu.oomall.region.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.StatusDto;
-import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
@@ -145,9 +144,9 @@ public class RegionService  {
      *
      * @return
      */
-    public List<StatusDto> retrieveRegionsStates() {
+    public List<StatusVo> retrieveRegionsStates() {
         return Region.STATUSNAMES.keySet().stream()
-                .map(key -> new StatusDto(key, Region.STATUSNAMES.get(key)))
+                .map(key -> new StatusVo(key, Region.STATUSNAMES.get(key)))
                 .collect(Collectors.toList());
     }
 

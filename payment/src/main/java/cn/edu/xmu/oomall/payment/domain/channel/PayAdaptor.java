@@ -49,11 +49,6 @@ public interface PayAdaptor {
     PostDivPayAdaptorVo createDivPay(PayTrans payTrans, String outNo);
 
 
-    /**
-     * 退款分账交易
-     * */
-    PostRefundAdaptorVo createDivRefund(DivRefundTrans divRefundTrans);
-
 
     /**
      * 分账关系解绑

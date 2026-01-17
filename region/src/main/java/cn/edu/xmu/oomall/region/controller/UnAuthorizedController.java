@@ -5,9 +5,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.model.StatusDto;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.oomall.region.dao.bo.Region;
+import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.oomall.region.service.RegionService;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +33,7 @@ public class UnAuthorizedController {
      */
     @GetMapping("/regions/states")
     public ReturnObject getRegionsState() {
-        List<StatusDto> dtoList = this.regionService.retrieveRegionsStates();
+        List<StatusVo> dtoList = this.regionService.retrieveRegionsStates();
         dtoList.forEach(dto -> {
             String nameKey = dto.getName();
             String name = messageSource.getMessage(nameKey, null, LocaleContextHolder.getLocale());

@@ -3,18 +3,15 @@
 package cn.edu.xmu.oomall.payment.domain.bo;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.OOMallObject;
-import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.domain.LedgerDao;
-import cn.edu.xmu.oomall.payment.domain.AccountDao;
+import cn.edu.xmu.oomall.payment.domain.AccountRepository;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
@@ -61,9 +58,15 @@ public abstract class Transaction{
      * 交易时间
      */
     @Getter
-    @Setter
     protected Instant successTime;
 
+    public void setSuccessTime(Instant successTime){
+        this.successTime  = successTime;
+    }
+
+    public void setSuccessTime(LocalDateTime successTime){
+        this.successTime = successTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant();
+    }
     /**
      * 状态
      */
@@ -77,6 +80,7 @@ public abstract class Transaction{
     @Getter
     @Setter
     protected Long shopId;
+
 
     /**
      * 状态迁移
@@ -118,11 +122,11 @@ public abstract class Transaction{
     @Setter
     @ToString.Exclude
     @JsonIgnore
-    protected AccountDao accountDao;
+    protected AccountRepository accountRepository;
 
     public Account getAccount() throws BusinessException {
-        if (Objects.isNull(this.account) && !Objects.isNull(this.accountDao)) {
-            this.account = this.accountDao.findById(PLATFORM, this.accountId);
+        if (Objects.isNull(this.account) && !Objects.isNull(this.accountRepository)) {
+            this.account = this.accountRepository.findById(PLATFORM, this.accountId);
         }
         return this.account;
     }

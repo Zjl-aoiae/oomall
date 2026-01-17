@@ -46,7 +46,7 @@ public class UnAuthorizedController {
      */
     @GetMapping("/states")
     public ReturnObject retrieveShopStates() {
-        List<StatusDto> statusList = Shop.STATUSNAMES.keySet().stream()
+        List<StatusVo> statusList = Shop.STATUSNAMES.keySet().stream()
                 .map(key -> {
                     String i18nKey = Shop.STATUSNAMES.get(key);
                     String localizedName = messageSource.getMessage(
@@ -54,7 +54,7 @@ public class UnAuthorizedController {
                             null,
                             LocaleContextHolder.getLocale()
                     );
-                    return new StatusDto(key, localizedName);
+                    return new StatusVo(key, localizedName);
                 })
                 .collect(Collectors.toList());
 

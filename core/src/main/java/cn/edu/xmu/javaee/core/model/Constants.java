@@ -2,8 +2,10 @@
 
 package cn.edu.xmu.javaee.core.model;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 
 /**
  * 常量定义
@@ -19,7 +21,7 @@ public interface Constants {
      */
     public static final LocalDateTime END_TIME = LocalDateTime.now();
 
-    public static final LocalDateTime BEGIN_TIME = END_TIME.minusMonths(1L);
+    public static final LocalDateTime BEGIN_TIME = END_TIME.minus(1, ChronoUnit.DAYS);
 
     /**
      * 查询结果最大返回值
