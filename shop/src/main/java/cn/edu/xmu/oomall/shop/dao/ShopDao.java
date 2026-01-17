@@ -95,7 +95,8 @@ public class ShopDao {
             if (ret.isPresent()){
                 shop = this.build(ret.get(), key);
             }else{
-                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "商铺", id));
+                String[] args = new String[]{"${Shop.name}", id.toString()};
+                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
             }
         }
         return shop;
