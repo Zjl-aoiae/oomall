@@ -37,9 +37,9 @@ public class UnAuthorizedShopControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(4)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '0')].name", hasItem("申请")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '1')].name", hasItem("下线")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '2')].name", hasItem("上线")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '3')].name", hasItem("停用")));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '0')].name", hasItem("Shop.status.NEW")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '1')].name", hasItem("Shop.status.OFFLINE")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '2')].name", hasItem("Shop.status.ONLINE")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.code == '3')].name", hasItem("Shop.status.ABANDON")));
     }
 }
