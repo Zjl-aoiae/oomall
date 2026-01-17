@@ -7,7 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.model.StatusDto;
+import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
@@ -47,15 +47,7 @@ public class ShopController {
      */
     @GetMapping("/states")
     public ReturnObject retrieveShopStates() {
-        List<StatusDto> dtoList = Shop.STATUSNAMES.keySet().stream()
-                .map(key -> new StatusDto(key, Shop.STATUSNAMES.get(key)))
-                .collect(Collectors.toList());
-        dtoList.forEach(dto -> {
-            String nameKey = dto.getName();
-            String name = messageSource.getMessage(nameKey, null, LocaleContextHolder.getLocale());
-            dto.setName(name);
-        });
-        return new ReturnObject(dtoList);
+        return new ReturnObject(Shop.STATUSNAMES.keySet().stream().map(key -> new StatusVo(key, Shop.STATUSNAMES.get(key))).collect(Collectors.toList()));
     }
 
     /**

@@ -2,45 +2,44 @@
 package cn.edu.xmu.oomall.payment.domain.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.domain.ChannelDao;
-import cn.edu.xmu.oomall.payment.domain.AccountDao;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.oomall.payment.domain.ChannelRepository;
+import cn.edu.xmu.oomall.payment.domain.AccountRepository;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
-import cn.edu.xmu.oomall.payment.infrastructure.mapper.generator.po.ChannelPo;
+import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.ChannelPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 
 /**
  * 商户支付渠道
  */
-@ToString(callSuper = true, doNotUseGetters = true)
-@EqualsAndHashCode(callSuper = true)
+@ToString(doNotUseGetters = true)
+@EqualsAndHashCode
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({ChannelPo.class})
-@CopyTo(ChannelPo.class)
-public class Channel extends OOMallObject implements Serializable {
+@CopyNotNullTo(ChannelPo.class)
+public class Channel implements Serializable {
 
     /**
      * 有效
      */
-    @ToString.Exclude
     @JsonIgnore
     public static Byte VALID = 0;
     /**
      * 无效
      */
-    @ToString.Exclude
     @JsonIgnore
     public static Byte INVALID = 1;
 
@@ -49,8 +48,8 @@ public class Channel extends OOMallObject implements Serializable {
      */
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(VALID, "有效");
-            put(INVALID, "无效");
+            put(VALID, "Obj.VALID");
+            put(INVALID, "Obj.INVALID");
         }
     };
 
@@ -92,6 +91,23 @@ public class Channel extends OOMallObject implements Serializable {
         return ret;
     }
 
+    @Setter
+    @Getter
+    private Long id;
+
+    @Setter
+    @Getter
+    private String creator;
+    @Setter
+    @Getter
+    private String modifier;
+    @Setter
+    @Getter
+    private Instant gmtCreate;
+    @Setter
+    @Getter
+    private Instant gmtModified;
+
     /**
      * 平台应用id
      */
@@ -118,14 +134,14 @@ public class Channel extends OOMallObject implements Serializable {
      */
     @Setter
     @Getter
-    private LocalDateTime beginTime;
+    private Instant beginTime;
 
     /**
      * 结束时间
      */
     @Setter
     @Getter
-    private LocalDateTime endTime;
+    private Instant endTime;
 
     /**
      *  状态
@@ -151,12 +167,12 @@ public class Channel extends OOMallObject implements Serializable {
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private AccountDao accountDao;
+    private AccountRepository accountRepository;
 
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private ChannelDao channelDao;
+    private ChannelRepository channelRepository;
 
     @ToString.Exclude
     @JsonIgnore
@@ -169,13 +185,12 @@ public class Channel extends OOMallObject implements Serializable {
     /**
      * 创建一个商铺支付渠道
      * @param account 商铺收款账号
-     * @param user 操作者
      * @return
      */
-    public Account createAccount(Account account, UserToken user){
+    public Account createAccount(Account account){
         account.setStatus(Account.INVALID);
         account.setChannelId(this.getId());
-        Account newOne = this.accountDao.insert(account, user);
+        Account newOne = this.accountRepository.insert(account);
         this.payAdaptor.createChannel(account);
         return newOne;
     }
@@ -205,71 +220,16 @@ public class Channel extends OOMallObject implements Serializable {
      */
     private String changeStatus(Byte status, UserToken user){
         if (!this.allowStatus(status)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "支付渠道", this.id, Channel.STATUSNAMES.get(this.status)));
+            String[] args = new String[]{"${Channel.name}", this.id.toString(), String.format("${%s}",Channel.STATUSNAMES.get(this.status))};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
 
-        if(Objects.isNull(this.channelDao)){
+        if(Objects.isNull(this.channelRepository)){
             throw new IllegalArgumentException("Channel.changeStatus: channelDao is null");
         }
         Channel newChannel = new Channel();
         newChannel.setId(this.id);
         newChannel.setStatus(status);
-        return this.channelDao.save(newChannel, user);
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Long getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(Long creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getCreatorName() {
-        return creatorName;
-    }
-
-    public void setCreatorName(String creatorName) {
-        this.creatorName = creatorName;
-    }
-
-    public Long getModifierId() {
-        return modifierId;
-    }
-
-    public void setModifierId(Long modifierId) {
-        this.modifierId = modifierId;
-    }
-
-    public String getModifierName() {
-        return modifierName;
-    }
-
-    public void setModifierName(String modifierName) {
-        this.modifierName = modifierName;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
+        return this.channelRepository.save(newChannel);
     }
 }
