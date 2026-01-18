@@ -4,7 +4,6 @@ package cn.edu.xmu.oomall.freight.application.vo;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.oomall.freight.domain.bo.Shop;
-import cn.edu.xmu.oomall.shop.service.vo.ConsigneeVo;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 

@@ -4,7 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.StatusDto;
+import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
@@ -152,9 +152,9 @@ public class ShopService {
      *
      * @return 状态列表
      */
-    public List<StatusDto> retrieveShopStates() {
+    public List<StatusVo> retrieveShopStates() {
         return Shop.STATUSNAMES.keySet().stream()
-                .map(key -> new StatusDto(key, Shop.STATUSNAMES.get(key)))
+                .map(key -> new StatusVo(key, Shop.STATUSNAMES.get(key)))
                 .collect(Collectors.toList());
     }
 

@@ -12,25 +12,25 @@ public class ShopModifyDto {
     /**
      * 联系人姓名
      */
-    String consignee;
+    private String consignee;
 
     /**
      * 联系电话
      */
-    String mobile;
+    private String mobile;
 
     /**
      * 联系地址
      */
-    String address;
+    private String address;
 
     /**
      * 地区id
      */
-    Long regionId;
+    private Long regionId;
 
     /**
      * 商铺免邮金额
      */
-    Integer freeThreshold;
+    private Integer freeThreshold;
 }

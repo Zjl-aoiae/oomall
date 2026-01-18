@@ -10,6 +10,7 @@ import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
@@ -18,6 +19,8 @@ import cn.edu.xmu.oomall.shop.service.ShopService;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,8 +40,7 @@ import static cn.edu.xmu.javaee.core.model.Constants.*;
 public class ShopController {
 
     private final ShopService shopService;
-
-    /**
+    private final MessageSource messageSource;    /**
      * 获得店铺的所有状态
      *
      * @author WuTong
@@ -46,7 +48,14 @@ public class ShopController {
      */
     @GetMapping("/states")
     public ReturnObject retrieveShopStates() {
-        return new ReturnObject(Shop.STATUSNAMES.keySet().stream().map(key -> new StatusVo(key, Shop.STATUSNAMES.get(key))).collect(Collectors.toList()));
+        List<StatusVo> statusList = Shop.STATUSNAMES.keySet().stream()
+                .map(key -> {
+                    String nameKey = Shop.STATUSNAMES.get(key);
+                    String name = messageSource.getMessage(nameKey, null, LocaleContextHolder.getLocale());
+                    return new StatusVo(key, name);
+                })
+                .collect(Collectors.toList());
+        return new ReturnObject(statusList);
     }
 
     /**
@@ -54,21 +63,23 @@ public class ShopController {
      *
      * @author WuTong
      * @task 2023-dgn1-007
-     */
-    @PostMapping("")
+     */    @PostMapping("")
     @Audit(departName = "shops")
     public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        if(NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+        UserToken loginUser = UserContext.getLoginUser();
+        if(!NOSHOP.equals(loginUser.getDepartId())) {
+            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), loginUser.getId()));
         }
-        Shop shop = CloneFactory.copy(new Shop(), shopDto);
-        shop.setConsignee(shopDto.getConsignee().getName());
+        
+        Shop shop = new Shop();
+        shop.setName(shopDto.getName());
+        shop.setConsignee(shopDto.getConsignee().getConsignee());
         shop.setAddress(shopDto.getConsignee().getAddress());
         shop.setMobile(shopDto.getConsignee().getMobile());
         shop.setRegionId(shopDto.getConsignee().getRegionId());
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
-        IdNameTypeVo ret = this.shopService.createShop(shop, user);
+        IdNameTypeVo ret = this.shopService.createShop(shop, loginUser);
         return new ReturnObject(ReturnNo.CREATED, ret);
     }
 
@@ -98,12 +109,11 @@ public class ShopController {
     public ReturnObject updateShop(@PathVariable("id") Long id,
                                    @Validated @RequestBody ShopModifyDto vo,
                                    @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        log.debug("updateShop: id ={}", id);
-        Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop.setConsignee(vo.getConsignee().getName());
-        shop.setAddress(vo.getConsignee().getAddress());
-        shop.setMobile(vo.getConsignee().getMobile());
-        shop.setRegionId(vo.getConsignee().getRegionId());
+        log.debug("updateShop: id ={}", id);        Shop shop = CloneFactory.copy(new Shop(), vo);
+        shop.setConsignee(vo.getConsignee());
+        shop.setAddress(vo.getAddress());
+        shop.setMobile(vo.getMobile());
+        shop.setRegionId(vo.getRegionId());
         shop.setId(id);
 
         this.shopService.updateShop(shop, user);
@@ -157,10 +167,9 @@ public class ShopController {
         }
         List<Shop> shops = this.shopService.findAllShops(status, name, page, pageSize);
        return new ReturnObject(new PageDto<>(shops.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
-    }
-
-    /**
+    }    /**
      * 平台管理人员审核商铺信息
+     * token中的shopId只能为0，否则出17错误
      *
      * @author WuTong
      * @task 2023-dgn1-007
@@ -169,7 +178,7 @@ public class ShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
         if (!PLATFORM.equals(userToken.getDepartId())) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, shopId));
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, userToken.getDepartId()));
         }
         this.shopService.updateShopAudit(shopId, userToken, shopAuditDto.getConclusion());
         return new ReturnObject();

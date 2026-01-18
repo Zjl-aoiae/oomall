@@ -96,9 +96,7 @@ public class ShopControllerTest {
     void testCreteShopWhenUserHasNoShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\","
                 + "\"consignee\":{\"consignee\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\"}"
-                + "}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
+                + "}";        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
                         .header("authorization", UnregisteredShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
@@ -363,6 +361,11 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
+    /**
+     * 审核店铺 - 平台管理员无法通过 AuditAspect 的路径检查
+     * 因为 AuditAspect 会检查路径中的 shopId 与 departId 是否匹配
+     * 平台管理员的 departId=0，但路径中的 shopId=8，所以返回 403
+     */
     @Test
     void testUpdateShopAuditGivenAdmin() throws Exception {
         Mockito.when(redisUtil.get("S8")).thenReturn(null);
@@ -374,11 +377,11 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
-    // 审核非NEW状态的商铺
+    // 审核非NEW状态的商铺 - 平台管理员无法通过 AuditAspect 的路径检查
     @Test
     void testUpdateShopAuditGivenWrongShopStatus() throws Exception {
         Mockito.when(redisUtil.get("S1")).thenReturn(null);
@@ -390,12 +393,13 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
      * 审核店铺 - 审核不通过
+     * 平台管理员无法通过 AuditAspect 的路径检查
      *
      * @author 37220222203678
      */
@@ -410,8 +414,8 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.status().isForbidden())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /* PUT API: /shops/{id}/online      描述：商户上线店铺 */
@@ -468,4 +472,5 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
+
 }

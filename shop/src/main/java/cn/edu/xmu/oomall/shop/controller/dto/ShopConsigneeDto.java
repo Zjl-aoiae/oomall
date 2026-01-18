@@ -12,10 +12,14 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class ShopConsigneeDto {
     /**
-     * 店铺联系人姓名和电话
+     * 店铺联系人姓名
      */
     @NotBlank(message = "店铺联系人姓名不能为空")
     private String consignee;
+    
+    /**
+     * 联系电话
+     */
     @NotBlank(message = "店铺联系人电话不能为空")
     private String mobile;
 

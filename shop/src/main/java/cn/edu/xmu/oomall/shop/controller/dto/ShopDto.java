@@ -2,11 +2,11 @@
 package cn.edu.xmu.oomall.shop.controller.dto;
 
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 
 /**
  */
@@ -19,7 +19,7 @@ public class ShopDto {
     /**
      * 联系人信息
      */
-    @JsonProperty("consignee")
-    private ShopConsigneeDto consigneeInfo;
+    @Valid
+    private ShopConsigneeDto consignee;
 
 }
