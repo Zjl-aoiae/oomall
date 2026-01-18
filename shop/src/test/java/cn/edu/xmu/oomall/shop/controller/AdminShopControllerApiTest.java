@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @SpringBootTest(classes = ShopTestApplication.class)
 @AutoConfigureMockMvc
-@Transactional(propagation = Propagation.REQUIRES_NEW)
+@Transactional
 @Slf4j
 public class AdminShopControllerApiTest {
     @Autowired
@@ -30,7 +30,7 @@ public class AdminShopControllerApiTest {
      * 测试平台管理人员查询商铺信息API
      */
     @Test
-    public void testRetrieveAllShops() throws Exception {
+    public void retrieveAllShops_AsAdmin_ReturnsShopList() throws Exception {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/platforms/{did}/shops", PLATFORM_ID)
                 .param("name", "测试")
                 .param("page", "1")

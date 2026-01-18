@@ -32,13 +32,13 @@
 
     <modules>
         <module>core</module>
-<!--        <module>freight</module>-->
-<!--        <module>product</module>-->
-<!--        <module>prodorder</module>-->
-<!--        <module>gateway</module>-->
-<!--        <module>region</module>-->
-<!--        <module>logistics</module>-->
-<!--        <module>payment</module>-->
+        <module>freight</module>
+        <module>product</module>
+        <module>prodorder</module>
+        <module>gateway</module>
+        <module>region</module>
+        <module>logistics</module>
+        <module>payment</module>
         <module>shop</module>
     </modules>
 
@@ -264,7 +264,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-report-plugin</artifactId>
-                <version>3.5mvn clean test -pl shop -am -Dtest=SimpleTest.2</version>
+                <version>3.5.2</version>
                 <configuration>
                     <showSuccess>false</showSuccess>
                 </configuration>

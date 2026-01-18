@@ -29,7 +29,7 @@ class AdminShopControllerUnitTest {
     private AdminShopController adminShopController;
 
     @Test
-    void testRetrieveAllShops() {
+    void retrieveAllShops_AsAdmin_ReturnsShopList() {
         // 模拟UserContext
         try (MockedStatic<UserContext> mockedUserContext = mockStatic(UserContext.class)) {
             UserToken user = new UserToken();

@@ -1,5 +1,7 @@
 package cn.edu.xmu.oomall.shop;
 
+import static org.mockito.Mockito.*;
+
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 import cn.edu.xmu.oomall.shop.mapper.po.RegionPo;
@@ -37,28 +39,33 @@ public class ShopTestApplication {
         SpringApplication.run(ShopTestApplication.class, args);
     }
 
-    // 模拟RegionClient实现，用于测试环境
+    // 使用Mockito模拟RegionClient实现，用于测试环境
     @Bean
     public RegionClient regionClient() {
-        return new RegionClient() {
-            @Override
-            public InternalReturnObject<RegionPo> findRegionById(Long id) {
-                RegionPo regionPo = new RegionPo();
-                regionPo.setId(id);
-                regionPo.setName("测试区域");
-                regionPo.setStatus((byte) 1);
-                return new InternalReturnObject<>(regionPo);
-            }
-
-            @Override
-            public InternalReturnObject<List<RegionPo>> retrieveParentRegionsById(Long id) {
-                RegionPo regionPo = new RegionPo();
-                regionPo.setId(id);
-                regionPo.setName("测试区域");
-                regionPo.setStatus((byte) 1);
-                return new InternalReturnObject<>(Collections.singletonList(regionPo));
-            }
-        };
+        // 创建RegionClient的模拟实例
+        RegionClient mockRegionClient = mock(RegionClient.class);
+        
+        // 设置findRegionById方法的模拟行为
+        when(mockRegionClient.findRegionById(anyLong())).thenAnswer(invocation -> {
+            Long id = invocation.getArgument(0);
+            RegionPo regionPo = new RegionPo();
+            regionPo.setId(id);
+            regionPo.setName("测试区域");
+            regionPo.setStatus((byte) 1);
+            return new InternalReturnObject<>(regionPo);
+        });
+        
+        // 设置retrieveParentRegionsById方法的模拟行为
+        when(mockRegionClient.retrieveParentRegionsById(anyLong())).thenAnswer(invocation -> {
+            Long id = invocation.getArgument(0);
+            RegionPo regionPo = new RegionPo();
+            regionPo.setId(id);
+            regionPo.setName("测试区域");
+            regionPo.setStatus((byte) 1);
+            return new InternalReturnObject<>(Collections.singletonList(regionPo));
+        });
+        
+        return mockRegionClient;
     }
 
     // 添加SnowFlakeIdWorker bean，用于测试环境

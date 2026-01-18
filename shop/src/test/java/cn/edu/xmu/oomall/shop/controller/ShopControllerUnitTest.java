@@ -164,8 +164,13 @@ class ShopControllerUnitTest {
             // 模拟service层方法
             doNothing().when(shopService).updateShop(any(Shop.class));
 
+            // 创建模拟的UserToken
+            UserToken userToken = new UserToken();
+            userToken.setId(1L);
+            userToken.setName("testuser");
+            
             // 测试updateShop方法
-            ReturnObject result = shopController.updateShop(1L, shopModifyDto);
+            ReturnObject result = shopController.updateShop(1L, shopModifyDto, userToken);
             assertNotNull(result);
             assertEquals(0, result.getErrno());
 

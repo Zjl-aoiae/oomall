@@ -13,6 +13,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
+import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.service.ShopService;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
@@ -97,7 +98,8 @@ public class ShopController {
     @PutMapping("/{id}")
     @Audit(departName = "shops")
     public ReturnObject updateShop(@PathVariable("id") Long id,
-                                   @Validated @RequestBody ShopModifyDto vo){
+                                   @Validated @RequestBody ShopModifyDto vo,
+                                   @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
         shop.setConsignee(vo.getConsigneeInfo().getName());
@@ -138,11 +140,46 @@ public class ShopController {
         return new ReturnObject(shop);
     }
 
+
+    /*
+    * 平台管理人员查询商铺信息（会返回所有状态的商铺）
+            *
+            * @author WuTong
+     * @task 2023-dgn1-007
+            */
+    @GetMapping("/{id}/shops")
+    @Audit(departName = "shops")
+    public ReturnObject retrieveAllShops(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken,
+                                         @RequestParam(required = false) Byte status,
+                                         @RequestParam(required = false) String name,
+                                         @RequestParam(required = false,defaultValue = "1") Integer page,
+                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize){
+        if (!PLATFORM.equals(id)) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", id, id));
+        }
+        List<Shop> shops = this.shopService.findAllShops(status, name, page, pageSize);
+        return new ReturnObject(new PageDto<>(shops.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
+    }
+
     /**
-     * 平台管理人员或商户上线商铺
+     * 平台管理人员审核商铺信息
      *
      * @author WuTong
      * @task 2023-dgn1-007
+     */
+    @PutMapping ("/{shopId}/audit")
+    @Audit(departName = "shops")
+    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
+        if (!PLATFORM.equals(userToken.getDepartId())) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, shopId));
+        }
+        this.shopService.updateShopAudit(shopId, shopAuditDto.getConclusion());
+        return new ReturnObject();
+    }
+
+    /**
+     * 平台管理人员或商户上线商铺
+     *
      */
     @PutMapping ("/{id}/online")
     @Audit(departName = "shops")

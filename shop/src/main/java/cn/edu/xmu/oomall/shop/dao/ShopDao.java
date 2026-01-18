@@ -120,7 +120,6 @@ public class ShopDao {
 
     /**
      * 插入商铺
-     *
      * @author WuTong
      * @task 2023-dgn1-007
      */
