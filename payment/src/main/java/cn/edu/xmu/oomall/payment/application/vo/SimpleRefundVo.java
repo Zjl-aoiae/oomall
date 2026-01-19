@@ -32,6 +32,8 @@ public class SimpleRefundVo {
     private LocalDateTime successTime;
 
     public void setSuccessTime(Instant successTime) {
-        this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        if (null != successTime) {
+            this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 }

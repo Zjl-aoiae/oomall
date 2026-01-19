@@ -97,7 +97,13 @@ public class Common {
     public static <T, K> PageInfo<T> transferToPageInfo(Page<K> pagePo, CloneFactoryCopy<T, K> copyFunc) {
         PageInfo<T> ret;
         if (Objects.isNull(pagePo.getContent()) || pagePo.getContent().isEmpty()) {
-            ret = PageInfo.<T>builder().empty(true).build();
+            ret = PageInfo.<T>builder()
+                    .empty(true)
+                    .content(Collections.emptyList())
+                    .totalPages(pagePo.getTotalPages())
+                    .number(pagePo.getNumber()+1)
+                    .size(pagePo.getSize())
+                    .build();
         }else{
             List<T> data = pagePo.getContent().stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
             ret = PageInfo.<T>builder().empty(false).totalPages(pagePo.getTotalPages())
@@ -114,7 +120,13 @@ public class Common {
     public static <T, K> PageInfo<T> transferToPageInfoData(PageInfo<K> pagePo, CloneFactoryCopy<T, K> copyFunc) {
         PageInfo<T> ret;
         if (Objects.isNull(pagePo.getContent()) || pagePo.getContent().isEmpty()) {
-            ret = PageInfo.<T>builder().empty(true).build();
+            ret = PageInfo.<T>builder()
+                    .empty(true)
+                    .content(Collections.emptyList())
+                    .totalPages(pagePo.getTotalPages())
+                    .number(pagePo.getNumber())
+                    .size(pagePo.getSize())
+                    .build();
         }else {
             List<T> data = pagePo.getContent().stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
             ret = PageInfo.<T>builder().empty(false).totalPages(pagePo.getTotalPages())
@@ -126,7 +138,12 @@ public class Common {
     public static <T, K> PageInfo<T> transferToPageInfoList(List<K> pagePo,Integer page, Integer pageSize, CloneFactoryCopy<T, K> copyFunc){
         PageInfo<T> ret;
         if (Objects.isNull(pagePo) || pagePo.isEmpty()){
-            ret = PageInfo.<T>builder().empty(true).build();
+            ret = PageInfo.<T>builder()
+                    .empty(true)
+                    .content(Collections.emptyList())
+                    .number(page)
+                    .size(pageSize)
+                    .build();
         }else {
             List<T> data = pagePo.stream().map(po -> copyFunc.apply(po)).collect(Collectors.toUnmodifiableList());
             ret = PageInfo.<T>builder().empty(false).number(page).size(pageSize).content(data).build();

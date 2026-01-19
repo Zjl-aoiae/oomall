@@ -1,6 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.domain.bo;
-
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.model.PageInfo;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.payment.domain.PayTransRepostory;
 import cn.edu.xmu.oomall.payment.domain.RefundTransRepository;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
@@ -66,11 +67,11 @@ public class PayTrans extends Transaction{
      */
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(NEW, "Obj.NEW");
-            put(SUCCESS, "Obj.SUCCESS");
-            put(WRONG, "Obj.WRONG");
-            put(FAIL, "Obj.FAIL");
-            put(CANCEL, "Obj.CANCEL");
+            put(NEW, "PayTrans.NEW");
+            put(SUCCESS, "PayTrans.SUCCESS");
+            put(WRONG, "PayTrans.WRONG");
+            put(FAIL, "PayTrans.FAIL");
+            put(CANCEL, "PayTrans.CANCEL");
         }
     };
 
@@ -189,11 +190,37 @@ public class PayTrans extends Transaction{
      */
     public void cancel(UserToken user){
         if (!this.allowStatus(CANCEL)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "支付交易",id, this.getStatusName()));
+            String statusName = this.getStatusName();
+            if (statusName == null) {
+                statusName = "";
+            } else {
+                statusName = "${" + statusName + "}";
+            }
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(new Object[]{"支付交易", String.valueOf(id), statusName}));
         }
         this.payAdaptor.cancelOrder(this);
         PayTrans newTrans = new PayTrans();
         newTrans.setStatus(CANCEL);
+        newTrans.setId(this.getId());
+        this.payTransRepostory.update(newTrans);
+    }
+
+    /**
+     * 调账
+     * @param user
+     */
+    public void adjust(UserToken user){
+        if (!this.allowStatus(SUCCESS)){
+            String statusName = this.getStatusName();
+            if (statusName == null) {
+                statusName = "";
+            } else {
+                statusName = "${" + statusName + "}";
+            }
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(new Object[]{"支付交易", String.valueOf(id), statusName}));
+        }
+        PayTrans newTrans = new PayTrans();
+        newTrans.setStatus(SUCCESS);
         newTrans.setId(this.getId());
         this.payTransRepostory.update(newTrans);
     }
@@ -281,7 +308,11 @@ public class PayTrans extends Transaction{
      * task 2023-dgn1-005
      */
     public Long getRefundAmount(){
-        return this.getRefundTransList().getContent().stream()
+        PageInfo<RefundTrans> refundList = this.getRefundTransList();
+        if (Objects.isNull(refundList) || Objects.isNull(refundList.getContent())) {
+            return 0L;
+        }
+        return refundList.getContent().stream()
             .filter(trans -> RefundTrans.FAIL != trans.getStatus())
             .map(RefundTrans::getAmount)
             .reduce((x,y)->x + y)

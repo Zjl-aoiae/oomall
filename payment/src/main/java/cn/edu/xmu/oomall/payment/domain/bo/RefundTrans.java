@@ -1,6 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.domain.bo;
-
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
 import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
@@ -12,6 +12,7 @@ import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
 import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.RefundTransPo;
 import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -52,10 +53,10 @@ public class RefundTrans extends Transaction{
 
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(NEW, "Obj.NEW");
-            put(SUCCESS, "Obj.SUCCESS");
-            put(FAIL, "Obj.FAIL");
-            put(WRONG, "Obj.WRONG");
+            put(NEW, "RefundTrans.NEW");
+            put(SUCCESS, "RefundTrans.SUCCESS");
+            put(FAIL, "RefundTrans.FAIL");
+            put(WRONG, "RefundTrans.WRONG");
         }
     };
 
@@ -167,14 +168,18 @@ public class RefundTrans extends Transaction{
     public RefundTrans(PayTrans payTrans, Long amount) throws BusinessException{
         super();
         if (!PayTrans.SUCCESS.equals(payTrans.getStatus())){
-            String[] args = new String[]{"$Payment.name", payTrans.getId().toString(), String.format("${%s}", payTrans.getStatusName())};
-            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
+            String statusName = payTrans.getStatusName();
+            if (statusName == null) {
+                statusName = "";
+            } else {
+                statusName = "${" + statusName + "}";
+            }
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(new Object[]{"支付交易", String.valueOf(payTrans.getId()), statusName}));
         }
 
         // 判断退款金额总和小于支付金额
         if (amount + payTrans.getRefundAmount() > payTrans.getAmount()){
-            String[] args = new String[]{payTrans.getId().toString()};
-            throw new BusinessException(PaymentReturnNo.REFUND_MORE, JacksonUtil.toJson(args));
+            throw new BusinessException(PaymentReturnNo.REFUND_MORE, JacksonUtil.toJson(new Object[]{String.valueOf(payTrans.getId())}));
         }
 
         this.amount = amount;
@@ -183,6 +188,26 @@ public class RefundTrans extends Transaction{
         this.outNo = payTrans.getOutNo();
         this.status = RefundTrans.NEW;
         this.shopId = payTrans.getShopId();
+    }
+
+    /**
+     * 调账
+     * @param user
+     */
+    public void adjust(UserToken user){
+        if (!this.allowStatus(SUCCESS)){
+            String statusName = this.getStatusName();
+            if (statusName == null) {
+                statusName = "";
+            } else {
+                statusName = "${" + statusName + "}";
+            }
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(new Object[]{"退款交易", String.valueOf(id), statusName}));
+        }
+        RefundTrans newTrans = new RefundTrans();
+        newTrans.setStatus(SUCCESS);
+        newTrans.setId(this.getId());
+        this.refundTransRepository.update(newTrans);
     }
 
 }

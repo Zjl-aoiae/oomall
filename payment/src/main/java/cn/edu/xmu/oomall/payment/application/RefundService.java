@@ -1,18 +1,23 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.application;
 
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.model.PageInfo;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.payment.application.vo.RefundTransVo;
 import cn.edu.xmu.oomall.payment.application.vo.SimpleRefundVo;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import cn.edu.xmu.oomall.payment.domain.*;
 import cn.edu.xmu.oomall.payment.domain.bo.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
+import cn.edu.xmu.javaee.core.model.UserToken;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -66,6 +71,11 @@ public class RefundService {
     public RefundTransVo findRefundById(Long shopId, Long id) {
 
         RefundTrans trans = this.refundTransRepository.findById(shopId, id);
+
+        // 检查数据一致性：如果退款状态为SUCCESS但outNo为null，无法与支付渠道数据比较
+        if (RefundTrans.SUCCESS.equals(trans.getStatus()) && Objects.isNull(trans.getOutNo())) {
+        throw new BusinessException(ReturnNo.INCONSISTENT_DATA);
+    }
         return CloneFactory.copy(new RefundTransVo(), trans);
     }
 
@@ -83,19 +93,38 @@ public class RefundService {
      * modified By Rui Li
      * task 2023-dgn1-005
      */
-    public PageInfo<SimpleRefundVo> retrieveRefunds(Long shopId, Long channelId, String transNo, Instant beginTime, Instant endTime, Integer statusInteger, Integer page, Integer pageSize) {
+    public PageInfo<SimpleRefundVo> retrieveRefunds(Long shopId, Long channelId, String transNo, LocalDateTime beginTime, LocalDateTime endTime, Integer statusInteger, Integer page, Integer pageSize) {
         Byte status = null;
         PageInfo<RefundTrans>  refundTrans = null;
         if (Objects.nonNull(statusInteger)){
             status = statusInteger.byteValue();
         }
+        // Convert LocalDateTime to Instant for repository calls
+        Instant beginInstant = Objects.nonNull(beginTime) ? beginTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant() : null;
+        Instant endInstant = Objects.nonNull(endTime) ? endTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant() : null;
+        
         if (PLATFORM.equals(shopId)){
-            refundTrans = this.refundTransRepository.retrieveByChannelIdAndTransNo(channelId, transNo, beginTime, endTime, status, page, pageSize);
+            refundTrans = this.refundTransRepository.retrieveByChannelIdAndTransNo(channelId, transNo, beginInstant, endInstant, status, page, pageSize);
         }else {
-            List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().map(Account::getId).collect(Collectors.toList());
-            refundTrans = this.refundTransRepository.retrieveByAccountIdAndTransNo(accounts, transNo, beginTime, endTime, status, page, pageSize);
+            List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().filter(account -> account.getShopId().equals(shopId)).map(Account::getId).collect(Collectors.toList());
+            if(accounts.isEmpty()){
+                String[] args = new String[]{channelId.toString()};
+                throw new BusinessException(PaymentReturnNo.CHANNEL_INVALID, JacksonUtil.toJson(args));
+            }
+            refundTrans = this.refundTransRepository.retrieveByAccountIdAndTransNo(accounts, transNo, beginInstant, endInstant, status, page, pageSize);
         }
         return transferToPageInfoData(refundTrans, (o) -> CloneFactory.copy(new SimpleRefundVo(), o));
+    }
+
+    /**
+     * 调账
+     * @param shopId
+     * @param id
+     * @param user
+     */
+    public void adjustRefund(Long shopId, Long id, UserToken user){
+        RefundTrans refundTrans = this.refundTransRepository.findById(shopId, id);
+        refundTrans.adjust(user);
     }
 
 }

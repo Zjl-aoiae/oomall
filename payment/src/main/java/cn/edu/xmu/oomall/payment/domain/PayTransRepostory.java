@@ -79,6 +79,7 @@ public class PayTransRepostory {
     public PayTrans findById(Long shopId, Long id) throws RuntimeException{
 
         PayTransPo po = this.findPo(id);
+        this.validateObj(shopId, po);
         return build(po);
     }
 
@@ -105,10 +106,10 @@ public class PayTransRepostory {
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), endTime));
             }
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);
@@ -128,10 +129,10 @@ public class PayTransRepostory {
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), endTime));
             }
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);
@@ -168,7 +169,9 @@ public class PayTransRepostory {
         PayTransPo po = CloneFactory.copyNotNull(oldPo, obj);
 
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user.getName());
+        if (user != null) {
+            po.setModifier(user.getName());
+        }
         po.setGmtModified(Instant.now());
 
         this.payTransPoMapper.save(po);
@@ -181,8 +184,18 @@ public class PayTransRepostory {
         log.debug("insert: po = {}", po);
         po.setId(null);
         UserToken user = UserContext.getLoginUser();
-        po.setCreator(user.getName());
+        if (user != null) {
+            po.setCreator(user.getName());
+        }
         po.setGmtCreate(Instant.now());
+        // 设置 inRefund 默认值为 0（表示未退款）
+        if (po.getInRefund() == null) {
+            po.setInRefund((byte) 0);
+        }
+        // 设置 divAmount 默认值为 0（表示未分账）
+        if (po.getDivAmount() == null) {
+            po.setDivAmount(0L);
+        }
         this.payTransPoMapper.save(po);
         trans.setId(po.getId());
         return trans;

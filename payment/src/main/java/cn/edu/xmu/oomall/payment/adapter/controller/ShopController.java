@@ -2,29 +2,22 @@
 package cn.edu.xmu.oomall.payment.adapter.controller;
 
 import cn.edu.xmu.javaee.core.aop.Audit;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.*;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.AccountDto;
 import cn.edu.xmu.oomall.payment.domain.bo.Account;
-import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
-import cn.edu.xmu.oomall.payment.domain.bo.RefundTrans;
 import cn.edu.xmu.oomall.payment.application.ChannelService;
 import cn.edu.xmu.oomall.payment.application.PaymentService;
 import cn.edu.xmu.oomall.payment.application.RefundService;
 import cn.edu.xmu.oomall.payment.application.vo.*;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
@@ -35,8 +28,6 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 @RequiredArgsConstructor
 @RequestMapping(value = "/shops/{shopId}", produces = "application/json;charset=UTF-8")
 public class ShopController {
-
-    private final static Logger logger = LoggerFactory.getLogger(ShopController.class);
 
     private final PaymentService paymentService;
     private final RefundService refundService;
@@ -140,8 +131,8 @@ public class ShopController {
     public ReturnObject retrieveRefunds(@PathVariable Long shopId,
                                         @PathVariable Long id,
                                         @RequestParam(required = false) String transNo,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant beginTime,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant endTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime beginTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
                                         @RequestParam(required = false) Integer status,
                                         @RequestParam(required = false,defaultValue = "1") Integer page,
                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize){
@@ -168,6 +159,40 @@ public class ShopController {
         //删去关于时间的判断 上层会赋值
         PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
         return new ReturnObject(payTrans);
+    }
+
+    /**
+     * 调账
+     * @param shopId
+     * @param id
+     * @param user
+     * @return
+     */
+    @Audit(departName = "shops")
+    @PutMapping("/payments/{id}")
+    public ReturnObject adjustPayment(@PathVariable Long shopId, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+        if (!PLATFORM.equals(shopId)) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format("支付交易对象(id=%d)超出商铺（id = %d）的操作范围", id, shopId));
+        }
+        this.paymentService.adjustPayment(shopId, id, user);
+        return new ReturnObject();
+    }
+
+    /**
+     * 调账
+     * @param shopId
+     * @param id
+     * @param user
+     * @return
+     */
+    @Audit(departName = "shops")
+    @PutMapping("/refunds/{id}")
+    public ReturnObject adjustRefund(@PathVariable Long shopId, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+        if (!PLATFORM.equals(shopId)) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format("退款单对象(id=%d)超出商铺（id = %d）的操作范围", id, shopId));
+        }
+        this.refundService.adjustRefund(shopId, id, user);
+        return new ReturnObject();
     }
 
 }

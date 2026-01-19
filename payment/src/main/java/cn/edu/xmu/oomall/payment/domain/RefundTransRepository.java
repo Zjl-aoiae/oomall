@@ -130,10 +130,10 @@ public class RefundTransRepository{
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("successTime"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("successTime"), endTime));
             }
             list.add(criteriaBuilder.in(root.get("accountId")).value(ids));
             Predicate[] predicates = list.toArray(new Predicate[0]);
@@ -166,10 +166,10 @@ public class RefundTransRepository{
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("successTime"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("successTime"), endTime));
             }
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);
@@ -188,7 +188,9 @@ public class RefundTransRepository{
 
         RefundTransPo po = CloneFactory.copyNotNull(oldPo, obj);
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user.getName());
+        if (user != null) {
+            po.setModifier(user.getName());
+        }
         po.setGmtModified(Instant.now());
         this.refundTransPoMapper.save(po);
     }
@@ -197,8 +199,13 @@ public class RefundTransRepository{
         Assert.notNull(trans, "update: RefundTrans obj should not be null");
         RefundTransPo po = CloneFactory.copyNotNull(new RefundTransPo(), trans);
         po.setId(null);
+        if (Objects.isNull(po.getDivAmount())) {
+            po.setDivAmount(0L);
+        }
         UserToken user = UserContext.getLoginUser();
-        po.setCreator(user.getName());
+        if (user != null) {
+            po.setCreator(user.getName());
+        }
         po.setGmtCreate(Instant.now());
         this.refundTransPoMapper.save(po);
         trans.setId(po.getId());

@@ -190,6 +190,7 @@ public class Channel implements Serializable {
     public Account createAccount(Account account){
         account.setStatus(Account.INVALID);
         account.setChannelId(this.getId());
+        account.setChannel(this); // Set channel before calling createChannel
         Account newOne = this.accountRepository.insert(account);
         this.payAdaptor.createChannel(account);
         return newOne;

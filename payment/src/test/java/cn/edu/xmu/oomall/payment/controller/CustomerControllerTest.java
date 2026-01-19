@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -177,7 +178,7 @@ public class CustomerControllerTest {
         wePayResource.setOutTradeNo("1217752501201407033233368018");
         wePayResource.setTransactionId("1217752501201407033233368018");
         wePayResource.setTradeState("SUCCESS");
-        wePayResource.setSuccessTime(localDateTime);
+        wePayResource.setSuccessTime(localDateTime.toInstant(ZoneOffset.of("+8")));
         wePayResource.setAmount(amount);
         wePayResource.setPayer(payer);
 
@@ -224,9 +225,9 @@ public class CustomerControllerTest {
                         param("pageSize","100")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(2)))
-                .andExpect(jsonPath("$.data.list[?(@.id == '501')].channel.name", hasItem("微信支付")))
-                .andExpect(jsonPath("$.data.list[?(@.id == '528')].channel.name", hasItem("支付宝")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content.length()", is(2)))
+                .andExpect(jsonPath("$.data.content[?(@.id == '501')].channel.name", hasItem("微信支付")))
+                .andExpect(jsonPath("$.data.content[?(@.id == '528')].channel.name", hasItem("支付宝")))
                 .andDo(MockMvcResultHandlers.print());
     }
 
@@ -239,8 +240,8 @@ public class CustomerControllerTest {
                         param("pageSize","100")))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
-                .andExpect(jsonPath("$.data.list[?(@.id == '536')].channel.name", hasItem("支付宝")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content.length()", is(1)))
+                .andExpect(jsonPath("$.data.content[?(@.id == '536')].channel.name", hasItem("支付宝")))
                 .andDo(MockMvcResultHandlers.print());
     }
     /**
@@ -251,6 +252,7 @@ public class CustomerControllerTest {
     {
 
         this.mockMvc.perform((MockMvcRequestBuilders.get("/refund/states"))
+                        .header("Accept-Language", "cn")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
@@ -273,52 +275,7 @@ public class CustomerControllerTest {
     {
 
         this.mockMvc.perform((MockMvcRequestBuilders.get("/payments/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(6)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")))
-                .andExpect(jsonPath("$.data[4].code", is(5)))
-                .andExpect(jsonPath("$.data[4].name", is("取消")))
-                .andExpect(jsonPath("$.data[5].code", is(7)))
-                .andExpect(jsonPath("$.data[5].name", is("分账")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivpayState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divpay/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(4)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivrefundState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divrefund/states"))
+                .header("Accept-Language", "cn")
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
@@ -334,6 +291,8 @@ public class CustomerControllerTest {
                 .andExpect(jsonPath("$.data[4].code", is(5)))
                 .andExpect(jsonPath("$.data[4].name", is("取消")));
     }
+
+
 
 
     /**
@@ -359,7 +318,7 @@ public class CustomerControllerTest {
         wePayResource.setOutTradeNo("30");
         wePayResource.setTransactionId("1217752501201407033233368018");
         wePayResource.setTradeState("SUCCESS");
-        wePayResource.setSuccessTime(localDateTime);
+        wePayResource.setSuccessTime(localDateTime.toInstant(ZoneOffset.of("+8")));
         wePayResource.setAmount(amount);
         wePayResource.setPayer(payer);
 

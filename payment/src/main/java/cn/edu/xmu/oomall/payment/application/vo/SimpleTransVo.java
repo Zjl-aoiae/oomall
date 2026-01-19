@@ -28,7 +28,9 @@ public class SimpleTransVo {
     private SimpleChannelVo chanel;
 
     public void setSuccessTime(Instant successTime){
-        this.successTime = successTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (null != successTime) {
+            this.successTime = successTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
     public void setChanel(Channel channel){
