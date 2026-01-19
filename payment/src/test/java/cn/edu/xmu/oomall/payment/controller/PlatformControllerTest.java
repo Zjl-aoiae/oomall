@@ -75,8 +75,8 @@ public class PlatformControllerTest {
     private final String ADMIN_RETRIEVE_PAYMENT = "/shops/{shopId}/channels/{id}/payments";
     private final String ADMIN_GET_PAYMENT = "/shops/{shopId}/payments/{id}";
     private final String ADMIN_ADJUST_PAYMENT = "/shops/{shopId}/payments/{id}";
-    private final String ADMIN_REFUNDS_ID = "/shops/{shopId}/refunds/{id}";
-    private final String ADMIN_CHANNELS_ID_REFUNDS = "/shops/{shopId}/channels/{id}/refunds";
+    private final String ADMIN_REFUND_ID = "/shops/{shopId}/refund/{id}";
+    private final String ADMIN_CHANNELS_ID_REFUND = "/shops/{shopId}/channels/{id}/refund";  // GET 使用单数
 
     @BeforeAll
     static void setUp() {
@@ -315,7 +315,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testRetrieveRefundsGivenManagerTokenWithoutTranNo() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUNDS, 0, 501)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUND, 0, 501)
                         .header("authorization", adminToken)
                         .param("status", "0")
                         .param("beginTime", "2022-11-05T12:30:45")
@@ -338,7 +338,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testRetrieveRefundsGivenManagerTokenWithTranNo() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUNDS, 0, 502)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUND, 0, 502)
                         .header("authorization",  adminToken)
                         .param("transNo","3502")
                         .param("beginTime", "2022-11-05T12:30:45")
@@ -357,7 +357,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testRetrieveRefundsGivenShopTokenWithoutTransNo() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUNDS, 1, 501)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUND, 1, 501)
                         .header("authorization", shopToken)
                         .param("status","0")
                         .param("beginTime", "2022-11-05T12:30:45")
@@ -383,7 +383,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testRetrieveRefundsGivenShopTokenWithTransNo() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUNDS, 2, 502)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUND, 2, 502)
                         .header("authorization", shop2Token)
                         .param("transNo","3533")
                         .param("status","1")
@@ -402,7 +402,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testRetrieveRefundsGivenShopTokenWithWrongChannelId() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUNDS, 1, 86000)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_CHANNELS_ID_REFUND, 1, 86000)
                         .header("authorization", shop1Token)
                         .param("transNo","3533")
                         .param("status","1")
@@ -420,7 +420,7 @@ public class PlatformControllerTest {
     @Test
     void testJustRefund() throws Exception {
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUNDS_ID, 0, 617)
+        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUND_ID, 0, 617)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -434,7 +434,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testJustRefundGivenWrongStatus() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUNDS_ID, 0, 1761)
+        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUND_ID, 0, 1761)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -449,7 +449,7 @@ public class PlatformControllerTest {
      */
     @Test
     void testJustRefundGivenWrongToken() throws Exception {
-         this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUNDS_ID, 1, 1761)
+         this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_REFUND_ID, 1, 1761)
                         .header("authorization", shopToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -469,7 +469,7 @@ public class PlatformControllerTest {
         when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
         when(redisUtil.set(eq("SC502"), any(), eq(3600))).thenReturn(true);
         when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 0, 1761)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -500,7 +500,7 @@ public class PlatformControllerTest {
         refundTransPoMapper.save(refundTransPo);
         
         when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 0, 1761)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -519,7 +519,7 @@ public class PlatformControllerTest {
 
         when(wePayMapper.getRefund(eq("134"), anyString())).thenReturn(responseBody);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 613)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 0, 613)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -540,7 +540,7 @@ public class PlatformControllerTest {
 
         when(wePayMapper.getRefund(eq("134"), anyString())).thenReturn(responseBody);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 613)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 0, 613)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -561,7 +561,7 @@ public class PlatformControllerTest {
 
         when(wePayMapper.getRefund(eq("134"), anyString())).thenReturn(responseBody);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 613)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 0, 613)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
@@ -983,7 +983,7 @@ public class PlatformControllerTest {
 
         when(wePayMapper.getRefund(eq("140"), anyString())).thenReturn(responseBody);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 1, 614)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUND_ID, 1, 614)
                         .header("authorization",  adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))

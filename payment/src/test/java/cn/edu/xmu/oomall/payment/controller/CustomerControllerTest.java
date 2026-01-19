@@ -251,7 +251,7 @@ public class CustomerControllerTest {
     void testGetRefundState() throws Exception
     {
 
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/refund/states"))
+        this.mockMvc.perform((MockMvcRequestBuilders.get("/refunds/states"))
                         .header("Accept-Language", "cn")
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())

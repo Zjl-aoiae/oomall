@@ -186,7 +186,7 @@ public class ShopController {
      * @return
      */
     @Audit(departName = "shops")
-    @PutMapping("/refunds/{id}")
+    @PutMapping("/refund/{id}")
     public ReturnObject adjustRefund(@PathVariable Long shopId, @PathVariable Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
         if (!PLATFORM.equals(shopId)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format("退款单对象(id=%d)超出商铺（id = %d）的操作范围", id, shopId));
