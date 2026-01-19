@@ -52,7 +52,7 @@ public class AdminShopController {
     @Audit(departName = "shops")
     public ReturnObject deleteShop(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
-        this.shopService.deleteShop(id, UserContext.getLoginUser());
+        this.shopService.deleteShop(id);
         return new ReturnObject();
     }
 
@@ -84,7 +84,7 @@ public class AdminShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @Validated @RequestBody ShopAuditDto shopAuditDto){
         validatePlatformPermission(shopId);
-        this.shopService.updateShopAudit(shopId, UserContext.getLoginUser(), shopAuditDto.getConclusion());
+        this.shopService.updateShopAudit(shopId, shopAuditDto.getConclusion());
         return new ReturnObject();
     }
 
@@ -98,7 +98,7 @@ public class AdminShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopOnline(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
-        this.shopService.onlineShop(id, UserContext.getLoginUser());
+        this.shopService.onlineShop(id);
         return new ReturnObject();
     }
 
@@ -112,7 +112,7 @@ public class AdminShopController {
     @Audit(departName = "shops")
     public ReturnObject updateShopOffline(@PathVariable("id") Long id){
         validateShopPlatformPermission(id);
-        this.shopService.offlineShop(id, UserContext.getLoginUser());
+        this.shopService.offlineShop(id);
         return new ReturnObject();
     }
 

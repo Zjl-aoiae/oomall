@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
@@ -124,7 +125,8 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public Shop insert(Shop shop, UserToken userToken) throws RuntimeException{
+    public Shop insert(Shop shop) throws RuntimeException{
+        UserToken userToken= UserContext.getLoginUser();
         shop.setCreator(userToken.getName());
         shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
@@ -142,7 +144,8 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public String update(Shop shop, UserToken userToken) throws RuntimeException{
+    public String update(Shop shop) throws RuntimeException{
+        UserToken userToken= UserContext.getLoginUser();
         Assert.notNull(shop.getId(),"save: shop id is null");
         ShopPo oldPo = this.findPo(shop.getId());
         ShopPo po = CloneFactory.copyNotNull(oldPo,shop);

@@ -63,7 +63,7 @@ public class ShopController {
         shop.setRegionId(shopDto.getConsignee().getRegionId());
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
-        IdNameTypeVo ret = this.shopService.createShop(shop, UserContext.getLoginUser());
+        IdNameTypeVo ret = this.shopService.createShop(shop);
         return new ReturnObject(ReturnNo.CREATED, ret);
     }
 
@@ -87,7 +87,7 @@ public class ShopController {
         shop.setRegionId(vo.getConsignee().getRegionId());
         shop.setId(id);
 
-        this.shopService.updateShop(shop, UserContext.getLoginUser());
+        this.shopService.updateShop(shop);
         return new ReturnObject();
     }
 
