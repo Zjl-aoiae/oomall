@@ -133,7 +133,6 @@
                             <goal>exec</goal>
                         </goals>
                         <configuration>
-                            <skip>true</skip>
                             <executable>sh</executable>
                             <arguments>
                                 <argument>clear_image.sh</argument>
@@ -158,7 +157,6 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <skip>true</skip>
                     <repository>xmu-oomall/${project.name}</repository>
                     <tag>${project.version}</tag>
                     <buildArgs>

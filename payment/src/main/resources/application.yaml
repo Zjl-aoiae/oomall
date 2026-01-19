@@ -8,7 +8,7 @@ spring:
     basename: messages,i18n/payment
     encoding: UTF-8
   web:
-    locale: cn  # 修改这里：将 zh_CN 改为 cn
+    locale: cn
     locale-resolver: fixed
   cloud:
     nacos:
@@ -24,8 +24,8 @@ spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://mysql:3306/payment?serverTimezone=Asia/Shanghai
-    username: root
-    password: OOad123456
+    username: demouser
+    password: 123456
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
       initial-size: 3
