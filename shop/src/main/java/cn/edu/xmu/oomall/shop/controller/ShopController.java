@@ -9,6 +9,7 @@ import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
@@ -55,12 +56,8 @@ public class ShopController {
             String[] args = new String[] {UserContext.getLoginUser().getDepartId().toString()};
             throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
-        Shop shop = new Shop();
+        Shop shop = CloneFactory.copy(new Shop(),shopDto.getConsignee());
         shop.setName(shopDto.getName());
-        shop.setConsignee(shopDto.getConsignee().getName());
-        shop.setAddress(shopDto.getConsignee().getAddress());
-        shop.setMobile(shopDto.getConsignee().getMobile());
-        shop.setRegionId(shopDto.getConsignee().getRegionId());
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
         IdNameTypeVo ret = this.shopService.createShop(shop);
@@ -79,12 +76,8 @@ public class ShopController {
                                    @Validated @RequestBody ShopModifyDto vo){
         validateShopPermission(id);
         log.debug("updateShop: id ={}", id);
-        //Shop shop = CloneFactory.copy(new Shop(), vo);
-        Shop shop=new Shop();
-        shop.setConsignee(vo.getConsignee().getName());
-        shop.setAddress(vo.getConsignee().getAddress());
-        shop.setMobile(vo.getConsignee().getMobile());
-        shop.setRegionId(vo.getConsignee().getRegionId());
+        Shop shop = CloneFactory.copy(new Shop(), vo);
+        shop=CloneFactory.copy(shop,vo.getConsignee());
         shop.setId(id);
 
         this.shopService.updateShop(shop);
