@@ -34,7 +34,7 @@ import java.util.Set;
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
-@CopyFrom({ShopConsigneeDto.class, ShopPo.class})
+@CopyFrom({ShopConsigneeDto.class, ShopPo.class,ShopDto.class,ShopModifyDto.class})
 @CopyNotNullTo(ShopPo.class)
 public class Shop implements Serializable {
 

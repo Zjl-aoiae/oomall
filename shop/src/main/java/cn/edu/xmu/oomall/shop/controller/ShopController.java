@@ -56,8 +56,8 @@ public class ShopController {
             String[] args = new String[] {UserContext.getLoginUser().getDepartId().toString()};
             throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
-        Shop shop = CloneFactory.copy(new Shop(),shopDto.getConsignee());
-        shop.setName(shopDto.getName());
+        Shop shop = CloneFactory.copy(new Shop(),shopDto.getConsigneeDto());
+        shop= CloneFactory.copy(shop,shopDto);
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
         IdNameTypeVo ret = this.shopService.createShop(shop);
@@ -77,7 +77,7 @@ public class ShopController {
         validateShopPermission(id);
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop=CloneFactory.copy(shop,vo.getConsignee());
+        shop=CloneFactory.copy(shop,vo.getConsigneeDto());
         shop.setId(id);
 
         this.shopService.updateShop(shop);
