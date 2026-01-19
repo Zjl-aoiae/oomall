@@ -4,6 +4,7 @@ package cn.edu.xmu.oomall.shop.service;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
  * 商铺服务
@@ -73,10 +75,17 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public List<Shop> findShopByName(String name, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> findShopByName(String name, Integer page, Integer pageSize) {
         List<Byte> validStatus = List.of(Shop.ONLINE, Shop.OFFLINE);
         List<Shop> ret = this.shopDao.findByNameAndStatusIn(name, validStatus, page, pageSize);
-        return ret;
+        List<IdNameTypeVo> content = ret.stream()
+                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
+                .collect(Collectors.toList());
+        return PageInfo.<IdNameTypeVo>builder()
+                .content(content)
+                .number(page)
+                .size(pageSize)
+                .build();
     }
 
     /**
@@ -153,7 +162,7 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public List<Shop> findAllShops(Byte status, String name, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> findAllShops(Byte status, String name, Integer page, Integer pageSize) {
         List<Byte> validStatus;
         if (Objects.isNull(status)) {
             validStatus = List.of(Shop.OFFLINE, Shop.NEW, Shop.ONLINE, Shop.ABANDON);
@@ -161,7 +170,14 @@ public class ShopService {
             validStatus = List.of(status);
         }
         List<Shop> shops = this.shopDao.findByNameAndStatusIn(name, validStatus, page, pageSize);
-        return shops;
+        List<IdNameTypeVo> content = shops.stream()
+                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
+                .collect(Collectors.toList());
+        return PageInfo.<IdNameTypeVo>builder()
+                .content(content)
+                .number(page)
+                .size(pageSize)
+                .build();
     }
 
 }

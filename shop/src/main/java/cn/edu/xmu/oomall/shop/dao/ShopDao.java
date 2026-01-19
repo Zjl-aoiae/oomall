@@ -83,9 +83,7 @@ public class ShopDao {
     * @return Shop
     */
     public Shop findById(Long id){
-        if (null == id) {
-            throw new IllegalArgumentException("findById: id is null");
-        }
+        Assert.notNull(id, "findById: id is null");
         log.debug("findObjById: id = {}",id);
         String key = String.format(KEY, id);
         Shop shop = (Shop) redisUtil.get(key);
@@ -127,9 +125,6 @@ public class ShopDao {
      */
     public Shop insert(Shop shop) throws RuntimeException{
         UserToken userToken = UserContext.getLoginUser();
-        if (Objects.isNull(userToken)){
-             throw new BusinessException(ReturnNo.NEED_LOGIN);
-        }
         shop.setCreator(userToken.getName());
         shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
@@ -149,9 +144,6 @@ public class ShopDao {
      */
     public String update(Shop shop) throws RuntimeException{
         UserToken userToken = UserContext.getLoginUser();
-        if (Objects.isNull(userToken)){
-            throw new BusinessException(ReturnNo.NEED_LOGIN);
-        }
         Assert.notNull(shop.getId(),"save: shop id is null");
         ShopPo oldPo = this.findPo(shop.getId());
         ShopPo po = CloneFactory.copyNotNull(oldPo,shop);

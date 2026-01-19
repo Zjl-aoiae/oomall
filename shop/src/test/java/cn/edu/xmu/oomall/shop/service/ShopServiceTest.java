@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.shop.service;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.UserContext;
@@ -156,12 +157,15 @@ class ShopServiceTest {
         when(shopDao.findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt())).thenReturn(shops);
 
         // 执行测试
-        List<Shop> result = shopService.findShopByName("OOMALL", 1, 10);
+        PageInfo<IdNameTypeVo> result = shopService.findShopByName("OOMALL", 1, 10);
 
         // 验证结果
         assertNotNull(result);
-        assertEquals(1, result.size());
-        assertEquals("OOMALL自营商铺", result.get(0).getName());
+        assertNotNull(result.getContent());
+        assertEquals(1, result.getContent().size());
+        assertEquals("OOMALL自营商铺", result.getContent().get(0).getName());
+        assertEquals(1, result.getNumber());
+        assertEquals(10, result.getSize());
 
         // 验证调用
         verify(shopDao, times(1)).findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt());
@@ -248,11 +252,12 @@ class ShopServiceTest {
         when(shopDao.findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt())).thenReturn(shops);
 
         // 执行测试 - 不传状态参数
-        List<Shop> result = shopService.findAllShops(null, "商铺", 1, 10);
+        PageInfo<IdNameTypeVo> result = shopService.findAllShops(null, "商铺", 1, 10);
 
         // 验证结果
         assertNotNull(result);
-        assertEquals(1, result.size());
+        assertNotNull(result.getContent());
+        assertEquals(1, result.getContent().size());
 
         // 验证调用 - 应该查询所有状态
         verify(shopDao, times(1)).findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt());
@@ -272,11 +277,12 @@ class ShopServiceTest {
         when(shopDao.findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt())).thenReturn(shops);
 
         // 执行测试 - 传状态参数
-        List<Shop> result = shopService.findAllShops(Shop.ONLINE, "商铺", 1, 10);
+        PageInfo<IdNameTypeVo> result = shopService.findAllShops(Shop.ONLINE, "商铺", 1, 10);
 
         // 验证结果
         assertNotNull(result);
-        assertEquals(1, result.size());
+        assertNotNull(result.getContent());
+        assertEquals(1, result.getContent().size());
 
         // 验证调用
         verify(shopDao, times(1)).findByNameAndStatusIn(anyString(), anyList(), anyInt(), anyInt());

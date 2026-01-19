@@ -1,7 +1,8 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.shop.controller.dto;
 
-
+import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -14,6 +15,7 @@ import jakarta.validation.constraints.NotNull;
  */
 @NoArgsConstructor
 @Data
+@CopyTo(Shop.class)
 public class ShopDto {
     /**
      * 店铺名称

@@ -8,8 +8,6 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
-import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
 import cn.edu.xmu.oomall.shop.dao.RegionRepository;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
@@ -31,7 +29,7 @@ import java.util.Set;
  */
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
-@CopyFrom({ShopDto.class, ShopModifyDto.class, ShopPo.class})
+@CopyFrom({ShopPo.class})
 @CopyNotNullTo(ShopPo.class)
 public class Shop implements Serializable {
 

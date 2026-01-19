@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.shop.controller;
 import cn.edu.xmu.javaee.core.aop.AuditAspect;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.shop.JwtHelper;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
@@ -39,7 +40,7 @@ public class ShopControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
-
+        
     @MockBean
     private ShopService shopService;
 
@@ -95,14 +96,20 @@ public class ShopControllerTest {
 
     @Test
     void testRetrieveShops() throws Exception {
-        List<Shop> shops = new ArrayList<>();
-        Shop shop = new Shop();
-        shop.setId(1L);
-        shop.setName("OOMALL自营商铺");
-        shop.setStatus(Shop.ONLINE);
-        shops.add(shop);
+        List<IdNameTypeVo> content = new ArrayList<>();
+        IdNameTypeVo vo = IdNameTypeVo.builder()
+                .id(1L)
+                .name("OOMALL自营商铺")
+                .build();
+        content.add(vo);
 
-        Mockito.when(shopService.findShopByName(anyString(), anyInt(), anyInt())).thenReturn(shops);
+        PageInfo<IdNameTypeVo> pageInfo = PageInfo.<IdNameTypeVo>builder()
+                .content(content)
+                .number(1)
+                .size(5)
+                .build();
+
+        Mockito.when(shopService.findShopByName(anyString(), anyInt(), anyInt())).thenReturn(pageInfo);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/shops")
                         .param("name", "OOMALL")
@@ -110,8 +117,8 @@ public class ShopControllerTest {
                         .param("pageSize", "5"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].name", is("OOMALL自营商铺")));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content.length()", is(1)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[0].name", is("OOMALL自营商铺")));
     }
 
     /* PUT /shops/{id} - 店家修改店铺信息 */

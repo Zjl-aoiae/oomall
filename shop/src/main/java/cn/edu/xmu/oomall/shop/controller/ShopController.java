@@ -6,7 +6,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.PageDto;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
@@ -76,10 +76,8 @@ public class ShopController {
     public ReturnObject retrieveShops(@RequestParam(required = false) String name,
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
-        List<Shop> ret = this.shopService.findShopByName(name, page, pageSize);
-        return new ReturnObject(new PageDto<>(ret.stream()
-                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
-                .collect(Collectors.toList()), page, pageSize));
+        PageInfo<IdNameTypeVo> pageInfo = this.shopService.findShopByName(name, page, pageSize);
+        return new ReturnObject(pageInfo);
     }
 
     /**
@@ -138,10 +136,8 @@ public class ShopController {
             String[] args = new String[] { "${Shop.name}", id.toString(), id.toString() };
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
-        List<Shop> shops = this.shopService.findAllShops(status, name, page, pageSize);
-        return new ReturnObject(new PageDto<>(shops.stream()
-                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
-                .collect(Collectors.toList()), page, pageSize));
+        PageInfo<IdNameTypeVo> pageInfo = this.shopService.findAllShops(status, name, page, pageSize);
+        return new ReturnObject(pageInfo);
     }
 
     /**
