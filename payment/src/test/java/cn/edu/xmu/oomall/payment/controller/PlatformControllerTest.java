@@ -22,8 +22,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -34,7 +33,6 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -50,15 +48,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class PlatformControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
-    @MockBean
+    @MockitoBean
     private AliPayMapper aliPayMapper;
-    @SpyBean
+    @Autowired
     private PayTransPoMapper payTransPoMapper;
-    @SpyBean
+    @Autowired
     private RefundTransPoMapper refundTransPoMapper;
-    @MockBean
+    @MockitoBean
     private WePayMapper wePayMapper;
     private static String adminToken;
     private static String shopToken;
@@ -224,6 +222,10 @@ public class PlatformControllerTest {
         payTransPo.setShopId(1L);
         payTransPo.setAccountId(501L);
         payTransPo.setInRefund((byte) 0);
+        payTransPo.setGmtCreate(Instant.now());
+        payTransPo.setDivAmount(0L);
+        payTransPoMapper.save(payTransPo);
+        
         String returnStr = "{\"sp_appid\": \"wxdace645e0bc2cXXX\","
                 + "\"sp_mchid\": \"1900007XXX\","
                 +"\"sub_mchid\": \"1900008XXX\","
@@ -236,7 +238,6 @@ public class PlatformControllerTest {
                 +"\"transRetPayer\": {\"sp_openid\":\"o4GgauMQHaUO8ujCGIXNKATQlXXX\"},"
                 +"\"transRetAmount\":{\"total\":\"2\",\"payer_total\":\"2\"}" +
                 "}";
-        doReturn(java.util.Optional.of(payTransPo)).when(payTransPoMapper).findById(860L);
         Mockito.when(wePayMapper.getOrderByOutNo(Mockito.any(),Mockito.any(),Mockito.any())).thenReturn(returnStr);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_GET_PAYMENT, 0, 860)
@@ -494,7 +495,10 @@ public class PlatformControllerTest {
         refundTransPo.setShopId(2L);
         refundTransPo.setAccountId(529L);
         refundTransPo.setPayTransId(3381L);
-        doReturn(java.util.Optional.of(refundTransPo)).when(refundTransPoMapper).findById(1761L);
+        refundTransPo.setGmtCreate(Instant.now());
+        refundTransPo.setDivAmount(0L);
+        refundTransPoMapper.save(refundTransPo);
+        
         when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
                         .header("authorization",  adminToken)

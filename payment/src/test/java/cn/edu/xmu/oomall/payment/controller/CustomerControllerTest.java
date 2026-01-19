@@ -12,7 +12,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -43,7 +43,7 @@ public class CustomerControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     private final String ALIPAY_NOTIFY_URL = "/notify/payments/alipay";
     private final String WEPAY_NOTIFY_URL = "/notify/payments/wepay";
