@@ -52,6 +52,6 @@ public class ShopVo {
     public ShopVo(Shop shop){
         super();
         CloneFactory.copy(this, shop);
-        this.consigneeVo = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
+        this.consigneeVo = CloneFactory.copy(this.consigneeVo,shop);
     }
 }
