@@ -12,7 +12,5 @@ import java.util.Optional;
 
 @Repository
 public interface RegionPoMapper extends JpaRepository<RegionPo, Long> {
-    List<RegionPo> findByPidEqualsAndStatusEquals(Long pid, Byte status, Pageable pageable);
-
-    List<RegionPo> findByPid(Long pid, Pageable pageable);
+    List<RegionPo> findByPid(Long pid);
 }

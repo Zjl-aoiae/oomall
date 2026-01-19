@@ -3,11 +3,7 @@ package cn.edu.xmu.oomall.region.controller;
 
 import cn.edu.xmu.javaee.core.aop.Audit;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.model.*;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
@@ -51,8 +47,8 @@ public class AdminRegionController{
                                               @RequestParam(required = false, defaultValue = "1") Integer page,
                                               @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         validatePlatformPermission(did, id);
-        List<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
-        return new ReturnObject(new PageDto<>(regionList, page, pageSize));
+        PageInfo<IdNameTypeVo> regionList = this.regionService.retrieveSubRegionsById(id, page, pageSize);
+        return new ReturnObject(regionList);
     }
 
     /**
