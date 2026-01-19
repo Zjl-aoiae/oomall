@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.region.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
@@ -19,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
+import static cn.edu.xmu.javaee.core.util.Common.transferToPageInfo;
+import static cn.edu.xmu.javaee.core.util.Common.transferToPageInfoList;
 
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
@@ -37,9 +41,10 @@ public class RegionService  {
      * @param pageSize           页大小
      * @return PageDto
      */
-    public List<IdNameTypeVo> retrieveSubRegionsById(Long id, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> retrieveSubRegionsById(Long id, Integer page, Integer pageSize) {
         this.regionDao.findById(id);
-        return this.regionDao.retrieveSubRegionsById(id, page, pageSize).stream().map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
+        List<Region> regions = this.regionDao.retrieveSubRegionsById(id);
+        return transferToPageInfoList(regions, page, pageSize, (Region o) -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build());
     }
 
     /**
@@ -50,10 +55,11 @@ public class RegionService  {
      * @param pageSize           页大小
      * @return PageDto
      */
-    public List<IdNameTypeVo> retrieveValidSubRegionsById(Long id, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> retrieveValidSubRegionsById(Long id, Integer page, Integer pageSize) {
         this.regionDao.findById(id);
-        return this.regionDao.retrieveSubRegionsById(id, page, pageSize).stream().filter(region -> region.getStatus().equals(Region.VALID))
-                .map(o -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build()).collect(Collectors.toList());
+        List<Region> regions = this.regionDao.retrieveSubRegionsById(id).stream().filter(region -> region.getStatus().equals(Region.VALID))
+                .collect(Collectors.toList());
+        return transferToPageInfoList(regions, page, pageSize, (Region o) -> IdNameTypeVo.builder().id(o.getId()).name(o.getName()).build());
     }
 
     /**
@@ -61,7 +67,6 @@ public class RegionService  {
      *
      * @param id region id
      * @param region 下级region对象
-     * @param user 登录用户
      * @return 新region对象，带id
      */
     public IdNameTypeVo createSubRegions(Long id, Region region) {

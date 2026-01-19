@@ -28,6 +28,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
+
 
 @Repository
 @RefreshScope
@@ -90,19 +92,18 @@ public class RegionDao {
      * @return List<Region> 下级地区列表
      * @throws RuntimeException
      */
-    public List<Region> retrieveSubRegionsById(Long pid, Integer page, Integer pageSize) throws RuntimeException {
+    public List<Region> retrieveSubRegionsById(Long pid) {
         log.debug("retrieveSubRegionsByPid: pid = {}", pid);
         assert (!Objects.isNull(pid)):"pid can not be null.";
         String key = String.format(CHILD_KEY, pid);
         List<Long> childIds = (List<Long>) redisUtil.get(key);
         if (Objects.isNull(childIds)) {
-            Pageable pageable = PageRequest.of(page - 1, pageSize);
             List<RegionPo> poPage;
-            poPage = this.regionPoMapper.findByPid(pid, pageable);
+            poPage = this.regionPoMapper.findByPid(pid);
             List<Long> regionIds = poPage.stream().map(RegionPo::getId).collect(Collectors.toList());
             redisUtil.set(key, (Serializable) regionIds, timeout);
             return poPage.stream()
-                    .map(po -> this.build(po, Optional.ofNullable(null)))
+                    .map(po -> this.build(po, Optional.empty()))
                     .collect(Collectors.toList());
         }else{
             return childIds.stream().map(id->this.findById(id)).collect(Collectors.toList());

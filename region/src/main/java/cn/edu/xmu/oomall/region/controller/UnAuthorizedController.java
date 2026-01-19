@@ -1,11 +1,7 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.region.controller;
 
-import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.model.StatusVo;
+import cn.edu.xmu.javaee.core.model.*;
 import cn.edu.xmu.oomall.region.service.RegionService;
 import cn.edu.xmu.oomall.region.service.vo.RegionVo;
 import lombok.RequiredArgsConstructor;
@@ -53,8 +49,8 @@ public class UnAuthorizedController {
     public ReturnObject retrieveSubRegionsById(@PathVariable Long id,
                                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
-        List<IdNameTypeVo> regions = this.regionService.retrieveValidSubRegionsById(id, page, pageSize);
-        return new ReturnObject(new PageDto<>(regions, page, pageSize));
+        PageInfo<IdNameTypeVo> regions = this.regionService.retrieveValidSubRegionsById(id, page, pageSize);
+        return new ReturnObject(regions);
     }
 
     /**

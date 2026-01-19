@@ -254,7 +254,7 @@ public class Region implements Serializable{
         region.setId(this.id);
         String key = this.regionDao.update(region);
 
-        List<Region> subRegions = this.regionDao.retrieveSubRegionsById(this.id, 1, MAX_RETURN);
+        List<Region> subRegions = this.regionDao.retrieveSubRegionsById(this.id);
         log.debug("changeStatus: subRegion = {}", subRegions);
         List<String> keys = subRegions.stream().filter(o -> !o.getStatus().equals(Region.ABANDONED))
                 .flatMap(subRegion -> {

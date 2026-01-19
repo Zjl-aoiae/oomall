@@ -67,18 +67,18 @@ class UnAuthorizedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(11)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '6')].name", hasItem("银闸社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '7')].name", hasItem("东厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '8')].name", hasItem("智德社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '9')].name", hasItem("南池子社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '10')].name", hasItem("黄图岗社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '11')].name", hasItem("灯市口社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '12')].name", hasItem("正义路社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '13')].name", hasItem("甘雨社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '14')].name", hasItem("台基厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '15')].name", hasItem("韶九社区居委会")));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content.length()", is(11)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '6')].name", hasItem("银闸社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '7')].name", hasItem("东厂社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '8')].name", hasItem("智德社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '9')].name", hasItem("南池子社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '10')].name", hasItem("黄图岗社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '11')].name", hasItem("灯市口社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '12')].name", hasItem("正义路社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '13')].name", hasItem("甘雨社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '14')].name", hasItem("台基厂社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '15')].name", hasItem("韶九社区居委会")));
     }
 
     /**
@@ -96,18 +96,18 @@ class UnAuthorizedControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(11)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '6')].name", hasItem("银闸社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '7')].name", hasItem("东厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '8')].name", hasItem("智德社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '9')].name", hasItem("南池子社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '10')].name", hasItem("黄图岗社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '11')].name", hasItem("灯市口社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '12')].name", hasItem("正义路社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '13')].name", hasItem("甘雨社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '14')].name", hasItem("台基厂社区居委会")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '15')].name", hasItem("韶九社区居委会")));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content.length()", is(11)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '5')].name", hasItem("多福巷社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '6')].name", hasItem("银闸社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '7')].name", hasItem("东厂社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '8')].name", hasItem("智德社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '9')].name", hasItem("南池子社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '10')].name", hasItem("黄图岗社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '11')].name", hasItem("灯市口社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '12')].name", hasItem("正义路社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '13')].name", hasItem("甘雨社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '14')].name", hasItem("台基厂社区居委会")))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.content[?(@.id == '15')].name", hasItem("韶九社区居委会")));
     }
 
     @Test
