@@ -13,7 +13,7 @@ import jakarta.validation.Valid;
 @NoArgsConstructor
 @Data
 public class ShopDto {
-    @NotBlank(message = "店铺名称不能为空")
+    @NotBlank(message = "{Shop.name.notblank}")
     private String name;
 
     /**

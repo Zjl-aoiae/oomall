@@ -5,13 +5,14 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.ShopApplication;
 import cn.edu.xmu.oomall.shop.mapper.RegionClient;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -31,13 +32,13 @@ public class UnAuthorizedShopControllerTest {
 
     @MockitoBean
     private RedisUtil redisUtil;
-
+    
     @MockitoBean
     private RegionClient regionClient;
-
+    
     @MockitoBean
     private SnowFlakeIdWorker snowFlakeIdWorker;
-
+    
     private static final String STATES = "/shops/states";
 
     @Test
@@ -55,12 +56,12 @@ public class UnAuthorizedShopControllerTest {
                         is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(4)))
                 .andExpect(MockMvcResultMatchers.jsonPath(
-                        "$.data[?(@.code == '0')].name", hasItem("申请")))
+                        "$.data[?(@.code == '0')].name", hasItem("待处理")))
                 .andExpect(MockMvcResultMatchers.jsonPath(
                         "$.data[?(@.code == '1')].name", hasItem("下线")))
                 .andExpect(MockMvcResultMatchers.jsonPath(
                         "$.data[?(@.code == '2')].name", hasItem("上线")))
                 .andExpect(MockMvcResultMatchers.jsonPath(
-                        "$.data[?(@.code == '3')].name", hasItem("停用")));
+                        "$.data[?(@.code == '3')].name", hasItem("废弃")));
     }
 }
