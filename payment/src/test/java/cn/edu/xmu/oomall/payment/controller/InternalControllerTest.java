@@ -4,7 +4,6 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.PayTransDto;
-import cn.edu.xmu.oomall.payment.infrastructure.mapper.generator.LedgerPoMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.AliPayMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,8 +50,7 @@ public class InternalControllerTest {
     private WePayMapper wePayMapper;
     @MockBean
     private AliPayMapper aliPayMapper;
-    @SpyBean
-    private LedgerPoMapper ledgerPoMapper;
+
     private static String adminToken;
     private final String ADMIN_CREATE_PAYMENT = "/internal/accounts/{id}/payments";
     private final String ADMIN_CANCEL_PAYMENT = "/internal/shops/{shopId}/payments/{id}";
