@@ -6,10 +6,12 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.PageDto;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
@@ -18,6 +20,8 @@ import cn.edu.xmu.oomall.shop.service.ShopService;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +33,6 @@ import static cn.edu.xmu.javaee.core.model.Constants.*;
 /**
  * 商铺有关API
  */
-
 @RestController
 @RequestMapping(value = "/shops", produces = "application/json;charset=UTF-8")
 @RequiredArgsConstructor
@@ -37,12 +40,10 @@ import static cn.edu.xmu.javaee.core.model.Constants.*;
 public class ShopController {
 
     private final ShopService shopService;
+    private final MessageSource messageSource;
 
     /**
      * 获得店铺的所有状态
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
      */
     @GetMapping("/states")
     public ReturnObject retrieveShopStates() {
@@ -51,153 +52,132 @@ public class ShopController {
 
     /**
      * 商户申请商铺
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * 系统不允许一个用户开两家店铺，需检查token中的shopid是否为-1且在已有店铺中该用户未开店
      */
     @PostMapping("")
     @Audit(departName = "shops")
-    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        if(NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto) {
+        UserToken user = UserContext.getLoginUser();
+        if (NOSHOP != user.getDepartId() || PLATFORM.equals(user.getDepartId())) {
+            String[] args = new String[] { user.getId().toString() };
+            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
         Shop shop = CloneFactory.copy(new Shop(), shopDto);
-        shop.setConsignee(shopDto.getConsignee().getName());
-        shop.setAddress(shopDto.getConsignee().getAddress());
-        shop.setMobile(shopDto.getConsignee().getMobile());
-        shop.setRegionId(shopDto.getConsignee().getRegionId());
-        shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
+        shop.setFreeThreshold(0);
 
-        IdNameTypeVo ret = this.shopService.createShop(shop, user);
+        IdNameTypeVo ret = this.shopService.createShop(shop);
         return new ReturnObject(ReturnNo.CREATED, ret);
     }
 
     /**
      * 顾客查询商铺信息(只返回上线和下线状态的商铺)
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
      */
     @GetMapping("")
     public ReturnObject retrieveShops(@RequestParam(required = false) String name,
-                                      @RequestParam(required = false,defaultValue = "1") Integer page,
-                                      @RequestParam(required = false,defaultValue = "10") Integer pageSize){
-        List<Shop> ret = this.shopService.findShopByName(name, page, pageSize);
-
-        return new ReturnObject(new PageDto<>(ret.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+        PageInfo<IdNameTypeVo> pageInfo = this.shopService.findShopByName(name, page, pageSize);
+        return new ReturnObject(pageInfo);
     }
 
     /**
      * 商户修改商铺信息
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * 用户在关闭态以外的状态均可以修改
      */
     @PutMapping("/{id}")
     @Audit(departName = "shops")
     public ReturnObject updateShop(@PathVariable("id") Long id,
-                                   @Validated @RequestBody ShopModifyDto vo,
-                                   @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
+            @Validated @RequestBody ShopModifyDto vo) {
+        UserToken user = UserContext.getLoginUser();
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop.setConsignee(vo.getConsignee().getName());
-        shop.setAddress(vo.getConsignee().getAddress());
-        shop.setMobile(vo.getConsignee().getMobile());
-        shop.setRegionId(vo.getConsignee().getRegionId());
         shop.setId(id);
 
-        this.shopService.updateShop(shop, user);
+        this.shopService.updateShop(shop);
         return new ReturnObject();
     }
 
     /**
      * 平台管理员或商户关闭店铺(只有下线的商铺才能关闭)
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
      */
     @DeleteMapping("/{id}")
     @Audit(departName = "shops")
-    public ReturnObject deleteShop(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.deleteShop(id, userToken);
+    public ReturnObject deleteShop(@PathVariable("id") Long id) {
+        UserToken user = UserContext.getLoginUser();
+        this.shopService.deleteShop(id);
         return new ReturnObject();
     }
 
     /**
      * 商户获得商铺信息
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * 需检查shopId是否与访问者的一致
      */
     @GetMapping("/{id}")
     @Audit(departName = "shops")
-    public ReturnObject findShopById(@PathVariable("id") Long id){
+    public ReturnObject findShopById(@PathVariable("id") Long id) {
         log.debug("findShopById: id = {}", id);
         ShopVo shop = shopService.findShopById(id);
         log.debug("findShopById: shop = {}", shop);
         return new ReturnObject(shop);
     }
 
-
     /**
      * 平台管理人员查询商铺信息（会返回所有状态的商铺）
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * id只能为0，否则OUT_SCOPE错误
      */
     @GetMapping("/{id}/shops")
     @Audit(departName = "shops")
-    public ReturnObject retrieveAllShops(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken,
-                                         @RequestParam(required = false) Byte status,
-                                         @RequestParam(required = false) String name,
-                                         @RequestParam(required = false,defaultValue = "1") Integer page,
-                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize){
+    public ReturnObject retrieveAllShops(@PathVariable("id") Long id,
+            @RequestParam(required = false) Byte status,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         if (!PLATFORM.equals(id)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", id, id));
+            String[] args = new String[] { "${Shop.name}", id.toString(), id.toString() };
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
-        List<Shop> shops = this.shopService.findAllShops(status, name, page, pageSize);
-       return new ReturnObject(new PageDto<>(shops.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
+        PageInfo<IdNameTypeVo> pageInfo = this.shopService.findAllShops(status, name, page, pageSize);
+        return new ReturnObject(pageInfo);
     }
 
     /**
      * 平台管理人员审核商铺信息
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * token中的shopId只能为0，否则出17错误
      */
-    @PutMapping ("/{shopId}/audit")
+    @PutMapping("/{shopId}/audit")
     @Audit(departName = "shops")
-    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
-        if (!PLATFORM.equals(userToken.getDepartId())) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, shopId));
+    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId,
+            @Validated @RequestBody ShopAuditDto shopAuditDto) {
+        UserToken user = UserContext.getLoginUser();
+        if (!PLATFORM.equals(user.getDepartId())) {
+            String[] args = new String[] { "${Shop.name}", shopId.toString(), shopId.toString() };
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
-        this.shopService.updateShopAudit(shopId, userToken, shopAuditDto.getConclusion());
+        this.shopService.updateShopAudit(shopId, shopAuditDto.getConclusion());
         return new ReturnObject();
     }
 
     /**
-     * 平台管理人员或商户上线商铺
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * 商户上线店铺
+     * 需在下线态
      */
-    @PutMapping ("/{id}/online")
+    @PutMapping("/{id}/online")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOnline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.onlineShop(id, userToken);
+    public ReturnObject updateShopOnline(@PathVariable("id") Long id) {
+        UserToken user = UserContext.getLoginUser();
+        this.shopService.onlineShop(id);
         return new ReturnObject();
     }
 
     /**
-     * 平台管理人员或商户下线商铺
-     *
-     * @author WuTong
-     * @task 2023-dgn1-007
+     * 商户下线店铺
+     * 需在上线态
      */
     @PutMapping("/{id}/offline")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOffline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.offlineShop(id, userToken);
+    public ReturnObject updateShopOffline(@PathVariable("id") Long id) {
+        UserToken user = UserContext.getLoginUser();
+        this.shopService.offlineShop(id);
         return new ReturnObject();
     }
 }

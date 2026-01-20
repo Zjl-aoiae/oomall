@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.ShopPoMapper;
 import cn.edu.xmu.oomall.shop.mapper.po.ShopPo;
@@ -82,9 +83,7 @@ public class ShopDao {
     * @return Shop
     */
     public Shop findById(Long id){
-        if (id.equals(null)) {
-            throw new IllegalArgumentException("findById: id is null");
-        }
+        Assert.notNull(id, "findById: id is null");
         log.debug("findObjById: id = {}",id);
         String key = String.format(KEY, id);
         Shop shop = (Shop) redisUtil.get(key);
@@ -95,7 +94,8 @@ public class ShopDao {
             if (ret.isPresent()){
                 shop = this.build(ret.get(), key);
             }else{
-                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "商铺", id));
+                String[] args = new String[]{"${Shop.name}", id.toString()};
+                throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
             }
         }
         return shop;
@@ -123,7 +123,8 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public Shop insert(Shop shop, UserToken userToken) throws RuntimeException{
+    public Shop insert(Shop shop) throws RuntimeException{
+        UserToken userToken = UserContext.getLoginUser();
         shop.setCreator(userToken.getName());
         shop.setGmtCreate(Instant.now());
         shop.setStatus(Shop.NEW);
@@ -141,7 +142,8 @@ public class ShopDao {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public String update(Shop shop, UserToken userToken) throws RuntimeException{
+    public String update(Shop shop) throws RuntimeException{
+        UserToken userToken = UserContext.getLoginUser();
         Assert.notNull(shop.getId(),"save: shop id is null");
         ShopPo oldPo = this.findPo(shop.getId());
         ShopPo po = CloneFactory.copyNotNull(oldPo,shop);

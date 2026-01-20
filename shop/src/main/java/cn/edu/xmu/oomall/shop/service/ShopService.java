@@ -1,12 +1,17 @@
+//School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.shop.service;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,8 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /**
+ * 商铺服务
  */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
@@ -34,12 +41,20 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public IdNameTypeVo createShop(Shop shop, UserToken user){
+    /**
+     * 商铺申请商铺
+     *
+     * @author WuTong
+     * @task 2023-dgn1-007
+     */
+    public IdNameTypeVo createShop(Shop shop) {
+        UserToken user = UserContext.getLoginUser();
         List<Shop> shops = this.shopDao.retrieveByCreator(user.getName(), 1, 10);
-        if(shops.size()!=0) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+        if (shops.size() != 0) {
+            String[] args = new String[]{user.getId().toString()};
+            throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
-        Shop obj = this.shopDao.insert(shop, user);
+        Shop obj = this.shopDao.insert(shop);
         return IdNameTypeVo.builder().id(obj.getId()).name(obj.getName()).build();
     }
 
@@ -49,7 +64,7 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public ShopVo findShopById(Long id){
+    public ShopVo findShopById(Long id) {
         Shop ret = this.shopDao.findById(id);
         return new ShopVo(ret);
     }
@@ -60,10 +75,17 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public List<Shop> findShopByName(String name, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> findShopByName(String name, Integer page, Integer pageSize) {
         List<Byte> validStatus = List.of(Shop.ONLINE, Shop.OFFLINE);
         List<Shop> ret = this.shopDao.findByNameAndStatusIn(name, validStatus, page, pageSize);
-        return ret;
+        List<IdNameTypeVo> content = ret.stream()
+                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
+                .collect(Collectors.toList());
+        return PageInfo.<IdNameTypeVo>builder()
+                .content(content)
+                .number(page)
+                .size(pageSize)
+                .build();
     }
 
     /**
@@ -72,13 +94,13 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void updateShop(Shop shop, UserToken user){
+    public void updateShop(Shop shop) {
         Shop oldShop = this.shopDao.findById(shop.getId());
-        // 这里应该改成oldShop，因为oldShop中才保存着status
-        if(oldShop.getStatus().equals(Shop.ABANDON)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", shop.getId(), shop.getStatusName()));
+        if (oldShop.getStatus().equals(Shop.ABANDON)) {
+            String[] args = new String[]{"${Shop.name}", shop.getId().toString(), oldShop.getStatusName()};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        String key = this.shopDao.update(shop, user);
+        String key = this.shopDao.update(shop);
         this.redisUtil.del(key);
     }
 
@@ -88,9 +110,15 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void onlineShop(Long shopId, UserToken userToken){
+    /**
+     * 平台管理人员或商户上线商铺
+     *
+     * @author WuTong
+     * @task 2023-dgn1-007
+     */
+    public void onlineShop(Long shopId) {
         Shop shop = this.shopDao.findById(shopId);
-        shop.online(userToken);
+        shop.online();
     }
 
     /**
@@ -99,9 +127,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void offlineShop(Long shopId, UserToken userToken){
+    public void offlineShop(Long shopId) {
         Shop shop = this.shopDao.findById(shopId);
-        shop.offline(userToken);
+        shop.offline();
     }
 
     /**
@@ -110,10 +138,10 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void updateShopAudit(Long shopId, UserToken userToken, Boolean conclusion){
+    public void updateShopAudit(Long shopId, Boolean conclusion) {
         if (conclusion) {
             Shop shop = this.shopDao.findById(shopId);
-            shop.approved(userToken);
+            shop.approved();
         }
     }
 
@@ -123,9 +151,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void deleteShop(Long id, UserToken userToken){
+    public void deleteShop(Long id) {
         Shop shop = this.shopDao.findById(id);
-        shop.abandon(userToken);
+        shop.abandon();
     }
 
     /**
@@ -134,7 +162,7 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public List<Shop> findAllShops(Byte status, String name, Integer page, Integer pageSize) {
+    public PageInfo<IdNameTypeVo> findAllShops(Byte status, String name, Integer page, Integer pageSize) {
         List<Byte> validStatus;
         if (Objects.isNull(status)) {
             validStatus = List.of(Shop.OFFLINE, Shop.NEW, Shop.ONLINE, Shop.ABANDON);
@@ -142,7 +170,14 @@ public class ShopService {
             validStatus = List.of(status);
         }
         List<Shop> shops = this.shopDao.findByNameAndStatusIn(name, validStatus, page, pageSize);
-        return shops;
+        List<IdNameTypeVo> content = shops.stream()
+                .map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build())
+                .collect(Collectors.toList());
+        return PageInfo.<IdNameTypeVo>builder()
+                .content(content)
+                .number(page)
+                .size(pageSize)
+                .build();
     }
 
 }
