@@ -18,6 +18,6 @@ public class ShopDto {
     /**
      * 联系人信息
      */
-    private ShopConsigneeDto consignee;
+    private ShopConsigneeDto consigneeInfo;
 
 }

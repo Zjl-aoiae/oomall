@@ -45,6 +45,10 @@ spring:
       validation-query: select 1
   jackson:
     time-zone: GMT+8
+  messages:
+    basename: i18n
+    encoding: UTF-8
+    fallback-to-system-locale: false
   jpa:
     show-sql: true
     properties:
