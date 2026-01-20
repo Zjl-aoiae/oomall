@@ -10,10 +10,13 @@ import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
 import cn.edu.xmu.oomall.shop.service.ShopService;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
@@ -57,18 +60,16 @@ public class ShopController {
      */
     @PostMapping("")
     @Audit(departName = "shops")
-    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        if(NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+    public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto) {
+        if(NOSHOP != UserContext.getLoginUser().getDepartId() || PLATFORM == UserContext.getLoginUser().getDepartId()) {
+            String[] args = new String[] {UserContext.getLoginUser().getDepartId().toString()};
+            throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
-        Shop shop = CloneFactory.copy(new Shop(), shopDto);
-        shop.setConsignee(shopDto.getConsignee().getName());
-        shop.setAddress(shopDto.getConsignee().getAddress());
-        shop.setMobile(shopDto.getConsignee().getMobile());
-        shop.setRegionId(shopDto.getConsignee().getRegionId());
+        Shop shop = CloneFactory.copy(new Shop(),shopDto.getConsigneeDto());
+        shop= CloneFactory.copy(shop,shopDto);
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
-        IdNameTypeVo ret = this.shopService.createShop(shop, user);
+        IdNameTypeVo ret = this.shopService.createShop(shop);
         return new ReturnObject(ReturnNo.CREATED, ret);
     }
 
@@ -96,17 +97,14 @@ public class ShopController {
     @PutMapping("/{id}")
     @Audit(departName = "shops")
     public ReturnObject updateShop(@PathVariable("id") Long id,
-                                   @Validated @RequestBody ShopModifyDto vo,
-                                   @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
+                                   @Validated @RequestBody ShopModifyDto vo){
+        validateShopPermission(id);
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop.setConsignee(vo.getConsignee().getName());
-        shop.setAddress(vo.getConsignee().getAddress());
-        shop.setMobile(vo.getConsignee().getMobile());
-        shop.setRegionId(vo.getConsignee().getRegionId());
+        shop=CloneFactory.copy(shop,vo.getConsigneeDto());
         shop.setId(id);
 
-        this.shopService.updateShop(shop, user);
+        this.shopService.updateShop(shop);
         return new ReturnObject();
     }
 
@@ -118,8 +116,9 @@ public class ShopController {
      */
     @DeleteMapping("/{id}")
     @Audit(departName = "shops")
-    public ReturnObject deleteShop(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.deleteShop(id, userToken);
+    public ReturnObject deleteShop(@PathVariable("id") Long id){
+        validateShopPlatformPermission(id);
+        this.shopService.deleteShop(id);
         return new ReturnObject();
     }
 
@@ -132,12 +131,12 @@ public class ShopController {
     @GetMapping("/{id}")
     @Audit(departName = "shops")
     public ReturnObject findShopById(@PathVariable("id") Long id){
+        validateShopPermission(id);
         log.debug("findShopById: id = {}", id);
         ShopVo shop = shopService.findShopById(id);
         log.debug("findShopById: shop = {}", shop);
         return new ReturnObject(shop);
     }
-
 
     /**
      * 平台管理人员查询商铺信息（会返回所有状态的商铺）
@@ -147,16 +146,14 @@ public class ShopController {
      */
     @GetMapping("/{id}/shops")
     @Audit(departName = "shops")
-    public ReturnObject retrieveAllShops(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken,
+    public ReturnObject retrieveAllShops(@PathVariable("id") Long id,
                                          @RequestParam(required = false) Byte status,
                                          @RequestParam(required = false) String name,
                                          @RequestParam(required = false,defaultValue = "1") Integer page,
                                          @RequestParam(required = false,defaultValue = "10") Integer pageSize){
-        if (!PLATFORM.equals(id)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", id, id));
-        }
+        validatePlatformPermission(id);
         List<Shop> shops = this.shopService.findAllShops(status, name, page, pageSize);
-       return new ReturnObject(new PageDto<>(shops.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
+        return new ReturnObject(new PageDto<>(shops.stream().map(bo -> IdNameTypeVo.builder().id(bo.getId()).name(bo.getName()).build()).collect(Collectors.toList()), page, pageSize));
     }
 
     /**
@@ -167,11 +164,9 @@ public class ShopController {
      */
     @PutMapping ("/{shopId}/audit")
     @Audit(departName = "shops")
-    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
-        if (!PLATFORM.equals(userToken.getDepartId())) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, shopId));
-        }
-        this.shopService.updateShopAudit(shopId, userToken, shopAuditDto.getConclusion());
+    public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @Validated @RequestBody ShopAuditDto shopAuditDto){
+        validatePlatformPermission(shopId);
+        this.shopService.updateShopAudit(shopId, shopAuditDto.getConclusion());
         return new ReturnObject();
     }
 
@@ -183,8 +178,9 @@ public class ShopController {
      */
     @PutMapping ("/{id}/online")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOnline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.onlineShop(id, userToken);
+    public ReturnObject updateShopOnline(@PathVariable("id") Long id){
+        validateShopPlatformPermission(id);
+        this.shopService.onlineShop(id);
         return new ReturnObject();
     }
 
@@ -196,8 +192,48 @@ public class ShopController {
      */
     @PutMapping("/{id}/offline")
     @Audit(departName = "shops")
-    public ReturnObject updateShopOffline(@PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken){
-        this.shopService.offlineShop(id, userToken);
+    public ReturnObject updateShopOffline(@PathVariable("id") Long id){
+        validateShopPlatformPermission(id);
+        this.shopService.offlineShop(id);
         return new ReturnObject();
+    }
+
+    /**
+     * 验证平台权限
+     * @param shopId 被操作的商铺对象id
+     */
+    private void validatePlatformPermission(Long shopId) {
+        UserToken user= UserContext.getLoginUser();
+        Long did=user.getDepartId();
+        if (!PLATFORM.equals(did)) {
+            String[] args = new String[] {"${Shop.name}", shopId.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
+        }
+    }
+
+    /**
+     * 校验操作权限
+     * @param shopId 被操作的商铺对象id
+     */
+    private void validateShopPlatformPermission(Long shopId){
+        UserToken user=UserContext.getLoginUser();
+        Long did=user.getDepartId();
+        if (!did.equals(shopId)&&!PLATFORM.equals(did)) {
+            String[] args = new String[] {"${Shop.name}", shopId.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
+        }
+    }
+
+    /**
+     * 验证商户权限
+     * @param shopId 被操作的商铺对象id
+     */
+    private void validateShopPermission(Long shopId){
+        UserToken user=UserContext.getLoginUser();
+        Long did=user.getDepartId();
+        if (!did.equals(shopId)) {
+            String[] args = new String[] {"${Shop.name}", shopId.toString(), did.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
+        }
     }
 }

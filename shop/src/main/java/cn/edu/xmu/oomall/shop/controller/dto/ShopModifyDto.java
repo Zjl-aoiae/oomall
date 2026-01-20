@@ -11,7 +11,7 @@ public class ShopModifyDto {
     /**
      * 联系人信息
      */
-    ShopConsigneeDto consignee;
+    ShopConsigneeDto consigneeDto;
 
     /**
      * 商铺免邮金额

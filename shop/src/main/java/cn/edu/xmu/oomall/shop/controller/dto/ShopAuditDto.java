@@ -12,7 +12,7 @@ import jakarta.validation.constraints.NotNull;
 @Data
 @NoArgsConstructor
 public class ShopAuditDto {
-    @NotNull(message = "审核结果不能为空")
+    @NotNull(message = "Shop.conclusion_not_null")
     private Boolean conclusion;
 
     public Boolean getConclusion() {

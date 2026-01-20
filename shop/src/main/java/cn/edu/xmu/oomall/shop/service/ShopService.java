@@ -5,9 +5,13 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.shop.dao.ShopDao;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
+import com.alibaba.druid.support.logging.JakartaCommonsLoggingImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,12 +38,14 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public IdNameTypeVo createShop(Shop shop, UserToken user){
+    public IdNameTypeVo createShop(Shop shop){
+        UserToken user= UserContext.getLoginUser();
         List<Shop> shops = this.shopDao.retrieveByCreator(user.getName(), 1, 10);
         if(shops.size()!=0) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+            String[] args = new String[] {user.getId().toString()};
+            throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
-        Shop obj = this.shopDao.insert(shop, user);
+        Shop obj = this.shopDao.insert(shop);
         return IdNameTypeVo.builder().id(obj.getId()).name(obj.getName()).build();
     }
 
@@ -72,13 +78,14 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void updateShop(Shop shop, UserToken user){
+    public void updateShop(Shop shop){
         Shop oldShop = this.shopDao.findById(shop.getId());
         // 这里应该改成oldShop，因为oldShop中才保存着status
         if(oldShop.getStatus().equals(Shop.ABANDON)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", shop.getId(), shop.getStatusName()));
+            String[] args = new String[] {"${Shop.name}",oldShop.getId().toString(),String.format("${%s}",oldShop.getStatusName())};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
-        String key = this.shopDao.update(shop, user);
+        String key = this.shopDao.update(shop);
         this.redisUtil.del(key);
     }
 
@@ -88,9 +95,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void onlineShop(Long shopId, UserToken userToken){
+    public void onlineShop(Long shopId){
         Shop shop = this.shopDao.findById(shopId);
-        shop.online(userToken);
+        shop.online();
     }
 
     /**
@@ -99,9 +106,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void offlineShop(Long shopId, UserToken userToken){
+    public void offlineShop(Long shopId){
         Shop shop = this.shopDao.findById(shopId);
-        shop.offline(userToken);
+        shop.offline();
     }
 
     /**
@@ -110,10 +117,10 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void updateShopAudit(Long shopId, UserToken userToken, Boolean conclusion){
+    public void updateShopAudit(Long shopId, Boolean conclusion){
         if (conclusion) {
             Shop shop = this.shopDao.findById(shopId);
-            shop.approved(userToken);
+            shop.approved();
         }
     }
 
@@ -123,9 +130,9 @@ public class ShopService {
      * @author WuTong
      * @task 2023-dgn1-007
      */
-    public void deleteShop(Long id, UserToken userToken){
+    public void deleteShop(Long id){
         Shop shop = this.shopDao.findById(id);
-        shop.abandon(userToken);
+        shop.abandon();
     }
 
     /**

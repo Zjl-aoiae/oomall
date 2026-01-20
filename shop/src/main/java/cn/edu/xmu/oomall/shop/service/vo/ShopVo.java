@@ -2,17 +2,16 @@
 package cn.edu.xmu.oomall.shop.service.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  */
@@ -31,7 +30,7 @@ public class ShopVo {
     @Setter
     private Byte status;
     @Setter
-    private ConsigneeVo consignee;
+    private ConsigneeVo consigneeVo;
     @Setter
     private Integer freeThreshold;
     @Setter
@@ -46,12 +45,13 @@ public class ShopVo {
     }
 
     public void setGmtModified(Instant gmtModified){
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+         this.gmtModified = gmtModified != null ?
+             LocalDateTime.ofInstant(gmtModified, ZoneId.systemDefault()) : null;
     }
 
     public ShopVo(Shop shop){
         super();
         CloneFactory.copy(this, shop);
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
+        this.consigneeVo = CloneFactory.copy(this.consigneeVo,shop);
     }
 }

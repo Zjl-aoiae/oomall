@@ -12,12 +12,12 @@ import jakarta.validation.constraints.NotBlank;
 @NoArgsConstructor
 @Data
 public class ShopDto {
-    @NotBlank(message = "店铺名称不能为空")
+    @NotBlank(message = "Shop.name_not_null")
     private String name;
 
     /**
      * 联系人信息
      */
-    private ShopConsigneeDto consignee;
+    private ShopConsigneeDto consigneeDto;
 
 }
