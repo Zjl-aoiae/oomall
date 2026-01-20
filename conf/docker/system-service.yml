@@ -84,6 +84,57 @@ services:
         constraints:
           - node.labels.redis==yes
 
+  mongo1:
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest
+    networks:
+      - javaee-proxy
+    volumes:
+      - /root/mongo/conf:/mongo:ro
+      - /root/mongo/data:/data/db
+    ports:
+      - 27017:27017
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.mongo1==yes
+    command: mongod --replSet rs0 --oplogSize 128
+
+  mongo2:
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest
+    networks:
+      - javaee-proxy
+    volumes:
+      - /root/mongo/conf:/mongo:ro
+      - /root/mongo/data:/data/db
+    ports:
+      - 27018:27017
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.mongo1==yes
+    command: mongod --replSet rs0 --oplogSize 128
+
+  mongo3:
+    image: swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest
+    networks:
+      - javaee-proxy
+    volumes:
+      - /root/mongo/conf:/mongo:ro
+      - /root/mongo/data:/data/db
+    ports:
+      - 27019:27017
+    deploy:
+      mode: replicated
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.mongo1==yes
+    command: mongod --replSet rs0 --oplogSize 128
+
 networks:
   javaee-proxy:
     driver: overlay
