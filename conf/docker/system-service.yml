@@ -115,7 +115,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.labels.mongo1==yes
+          - node.labels.mongo2==yes
     command: mongod --replSet rs0 --oplogSize 128
 
   mongo3:
@@ -132,7 +132,7 @@ services:
       replicas: 1
       placement:
         constraints:
-          - node.labels.mongo1==yes
+          - node.labels.mongo3==yes
     command: mongod --replSet rs0 --oplogSize 128
 
 networks:
