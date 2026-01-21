@@ -2,12 +2,10 @@
 package cn.edu.xmu.oomall.shop.service.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import lombok.Data;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.context.i18n.LocaleContextHolder;
 
@@ -18,6 +16,7 @@ import java.time.LocalDateTime;
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({Shop.class})
+@NoArgsConstructor
 @Getter
 public class ShopVo {
     @Setter
@@ -30,7 +29,6 @@ public class ShopVo {
     private Long depositThreshold;
     @Setter
     private Byte status;
-    @Setter
     private ConsigneeVo consignee;
     @Setter
     private Integer freeThreshold;
@@ -42,16 +40,40 @@ public class ShopVo {
     private LocalDateTime gmtModified;
 
     public void setGmtCreate(Instant gmtCreate){
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtCreate != null) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
     public void setGmtModified(Instant gmtModified){
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
-    public ShopVo(Shop shop){
-        super();
-        CloneFactory.copy(this, shop);
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
+    /**
+     * 设置联系人信息（CloneFactory调用，接收String参数）
+     */
+    public void setConsignee(String consignee) {
+        // CloneFactory会调用此方法，但我们需要在Service中手动设置ConsigneeVo
+    }
+
+    /**
+     * 设置联系人信息（Service调用，接收ConsigneeVo参数）
+     */
+    public void setConsignee(ConsigneeVo consignee) {
+        this.consignee = consignee;
+    }
+
+    public void setAddress(String address) {
+        // 为CloneFactory预留
+    }
+
+    public void setMobile(String mobile) {
+        // 为CloneFactory预留
+    }
+
+    public void setRegionId(Long regionId) {
+        // 为CloneFactory预留
     }
 }

@@ -6,18 +6,20 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 
 /**
  */
 @NoArgsConstructor
 @Data
 public class ShopDto {
-    @NotBlank(message = "店铺名称不能为空")
+    @NotBlank(message = "{Shop.name.notblank}")
     private String name;
 
     /**
      * 联系人信息
      */
+    @Valid
     private ShopConsigneeDto consignee;
 
 }
