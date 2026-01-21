@@ -19,6 +19,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.util.Objects;
 
@@ -45,6 +46,14 @@ public class AuditAspect {
 
         MethodSignature ms = (MethodSignature) joinPoint.getSignature();
         Method method = ms.getMethod();
+        // 对于 CGLIB/JDK 代理，signature 上的 method 可能拿不到参数注解；需要定位到目标类的最具体方法
+        Method targetMethod = null;
+        try {
+            targetMethod = joinPoint.getTarget().getClass().getMethod(method.getName(), method.getParameterTypes());
+        } catch (NoSuchMethodException ignored) {
+            // fallback：使用签名方法
+            targetMethod = method;
+        }
 
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
 
@@ -55,7 +64,22 @@ public class AuditAspect {
             UserToken user = JacksonUtil.toObj(authorization, UserToken.class);
             if (Objects.nonNull(user)){
                 UserContext.setLoginUser(user);
-                checkDepartId(request, method, user);
+                checkDepartId(request, targetMethod, user);
+
+                // 将解析出的用户信息注入到标注了 @LoginUser 的方法参数中
+                Annotation[][] parameterAnnotations = targetMethod.getParameterAnnotations();
+                Class<?>[] parameterTypes = targetMethod.getParameterTypes();
+                for (int i = 0; i < parameterAnnotations.length; i++) {
+                    if (!UserToken.class.isAssignableFrom(parameterTypes[i])) {
+                        continue;
+                    }
+                    for (Annotation annotation : parameterAnnotations[i]) {
+                        if (annotation instanceof LoginUser) {
+                            args[i] = user;
+                            break;
+                        }
+                    }
+                }
             }
         }else{
             throw new BusinessException(ReturnNo.NEED_LOGIN);

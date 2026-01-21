@@ -10,10 +10,12 @@ import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.StatusVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopAuditDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopDto;
 import cn.edu.xmu.oomall.shop.controller.dto.ShopModifyDto;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.model.ShopReturnNo;
 import cn.edu.xmu.oomall.shop.service.ShopService;
 import cn.edu.xmu.oomall.shop.service.vo.ShopVo;
 import lombok.RequiredArgsConstructor;
@@ -58,14 +60,16 @@ public class ShopController {
     @PostMapping("")
     @Audit(departName = "shops")
     public ReturnObject createShops(@Validated @RequestBody ShopDto shopDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        if(NOSHOP != user.getDepartId() || PLATFORM == user.getDepartId()) {
-            throw new BusinessException(ReturnNo.SHOP_USER_HASSHOP, String.format(ReturnNo.SHOP_USER_HASSHOP.getMessage(), user.getId()));
+        log.info("createShops: user={}, id={}, departId={}, NOSHOP={}, PLATFORM={}", user, user != null ? user.getId() : "null", user != null ? user.getDepartId() : "null", NOSHOP, PLATFORM);
+        if (user == null || user.getDepartId() == null) {
+            throw new BusinessException(ReturnNo.NEED_LOGIN);
+        }
+        // 只有无商铺后台用户（departId = NOSHOP）允许申请商铺
+        if (!NOSHOP.equals(user.getDepartId())) {
+            String[] args = new String[]{user.getId().toString()};
+            throw new BusinessException(ShopReturnNo.SHOP_USER_HASSHOP, JacksonUtil.toJson(args));
         }
         Shop shop = CloneFactory.copy(new Shop(), shopDto);
-        shop.setConsignee(shopDto.getConsignee().getName());
-        shop.setAddress(shopDto.getConsignee().getAddress());
-        shop.setMobile(shopDto.getConsignee().getMobile());
-        shop.setRegionId(shopDto.getConsignee().getRegionId());
         shop.setFreeThreshold(0); // 由于该字段非空，而创建商户时并不可选（数据库中暂时没实现取一个默认值，因此在这里手动赋值）
 
         IdNameTypeVo ret = this.shopService.createShop(shop, user);
@@ -100,10 +104,6 @@ public class ShopController {
                                    @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         log.debug("updateShop: id ={}", id);
         Shop shop = CloneFactory.copy(new Shop(), vo);
-        shop.setConsignee(vo.getConsignee().getName());
-        shop.setAddress(vo.getConsignee().getAddress());
-        shop.setMobile(vo.getConsignee().getMobile());
-        shop.setRegionId(vo.getConsignee().getRegionId());
         shop.setId(id);
 
         this.shopService.updateShop(shop, user);
@@ -168,6 +168,7 @@ public class ShopController {
     @PutMapping ("/{shopId}/audit")
     @Audit(departName = "shops")
     public ReturnObject updateShopAudit(@PathVariable("shopId") Long shopId, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken userToken, @Validated @RequestBody ShopAuditDto shopAuditDto){
+        log.info("updateShopAudit: user={}, departId={}, PLATFORM={}", userToken, userToken != null ? userToken.getDepartId() : "null", PLATFORM);
         if (!PLATFORM.equals(userToken.getDepartId())) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺", shopId, shopId));
         }
