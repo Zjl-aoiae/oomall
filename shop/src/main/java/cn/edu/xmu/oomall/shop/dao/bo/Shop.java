@@ -21,8 +21,6 @@ import lombok.ToString;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -65,40 +63,23 @@ public class Shop implements Serializable {
      */
     @JsonIgnore
     @ToString.Exclude
-    public static final Map<Byte, String> STATUSNAMES = new HashMap() {
-        {
-            put(NEW, "申请");
-            put(OFFLINE, "下线");
-            put(ONLINE, "上线");
-            put(ABANDON, "停用");
-        }
-    };
+    public static final Map<Byte, String> STATUSNAMES = Map.of(
+            NEW, "申请",
+            OFFLINE, "下线",
+            ONLINE, "上线",
+            ABANDON, "停用"
+    );
 
     /**
      * 允许的状态迁移
      */
     @JsonIgnore
     @ToString.Exclude
-    private static final Map<Byte, Set<Byte>> toStatus = new HashMap<>() {
-        {
-            put(NEW, new HashSet<>() {
-                {
-                    add(OFFLINE);
-                }
-            });
-            put(OFFLINE, new HashSet<>() {
-                {
-                    add(ONLINE);
-                    add(ABANDON);
-                }
-            });
-            put(ONLINE, new HashSet<>() {
-                {
-                    add(OFFLINE);
-                }
-            });
-        }
-    };
+    private static final Map<Byte, Set<Byte>> toStatus = Map.of(
+            NEW, Set.of(OFFLINE),
+            OFFLINE, Set.of(ONLINE, ABANDON),
+            ONLINE, Set.of(OFFLINE)
+    );
 
     /**
      * 是否允许状态迁移
@@ -131,6 +112,9 @@ public class Shop implements Serializable {
      */
     @JsonIgnore
     public String getStatusName() {
+        if (this.status == null) {
+            return null;
+        }
         return STATUSNAMES.get(this.status);
     }
 

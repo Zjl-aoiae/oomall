@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 /**
  */
@@ -15,9 +16,16 @@ public class ShopDto {
     @NotBlank(message = "店铺名称不能为空")
     private String name;
 
-    /**
-     * 联系人信息
-     */
-    private ShopConsigneeDto consignee;
+    @NotBlank(message = "店铺联系人姓名不能为空")
+    private String consignee;
+
+    @NotBlank(message = "店铺联系人电话不能为空")
+    private String mobile;
+
+    @NotBlank(message = "店铺联系人详细地址不能为空")
+    private String address;
+
+    @NotNull(message = "地区必填")
+    private Long regionId;
 
 }

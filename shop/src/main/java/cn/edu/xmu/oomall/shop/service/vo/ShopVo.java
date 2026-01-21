@@ -31,7 +31,13 @@ public class ShopVo {
     @Setter
     private Byte status;
     @Setter
-    private ConsigneeVo consignee;
+    private String consignee;
+    @Setter
+    private String mobile;
+    @Setter
+    private Long regionId;
+    @Setter
+    private String address;
     @Setter
     private Integer freeThreshold;
     @Setter
@@ -52,6 +58,5 @@ public class ShopVo {
     public ShopVo(Shop shop){
         super();
         CloneFactory.copy(this, shop);
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
     }
 }

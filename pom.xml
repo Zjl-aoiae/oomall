@@ -32,13 +32,13 @@
 
     <modules>
         <module>core</module>
-        <module>freight</module>
+        <!-- <module>freight</module>
         <module>product</module>
         <module>prodorder</module>
         <module>gateway</module>
         <module>region</module>
         <module>logistics</module>
-        <module>payment</module>
+        <module>payment</module> -->
         <module>shop</module>
     </modules>
 
