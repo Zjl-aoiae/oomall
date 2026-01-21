@@ -2,7 +2,6 @@ package cn.edu.xmu.oomall.shop.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.ShopApplication;
 import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 
@@ -35,9 +34,6 @@ public class UnAuthorizedShopControllerTest {
     
     @MockitoBean
     private RegionClient regionClient;
-    
-    @MockitoBean
-    private SnowFlakeIdWorker snowFlakeIdWorker;
     
     private static final String STATES = "/shops/states";
 

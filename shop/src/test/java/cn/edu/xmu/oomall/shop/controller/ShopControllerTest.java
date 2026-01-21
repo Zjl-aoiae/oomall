@@ -4,7 +4,6 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.javaee.core.util.SnowFlakeIdWorker;
 import cn.edu.xmu.oomall.shop.ShopApplication;
 import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import cn.edu.xmu.oomall.shop.mapper.RegionClient;
@@ -45,14 +44,11 @@ public class ShopControllerTest {
     private RedisUtil redisUtil;
     @MockitoBean
     private RegionClient regionClient;
-    @MockitoBean
-    private SnowFlakeIdWorker snowFlakeIdWorker;
 
     @BeforeEach
     void init() {
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-        Mockito.when(snowFlakeIdWorker.nextId()).thenReturn(12345L);
     }
 
     @BeforeAll
