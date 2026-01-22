@@ -2,15 +2,19 @@ package cn.edu.xmu.oomall.shop.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.oomall.freight.ShopTestApplication;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.oomall.shop.ShopApplication;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
+import cn.edu.xmu.oomall.shop.mapper.RegionClient;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -19,6 +23,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import static org.hamcrest.CoreMatchers.hasItem;
@@ -28,38 +33,50 @@ import static org.hamcrest.CoreMatchers.is;
  * @author WuTong
  * @Task 2023-dgn1-007
  */
-@SpringBootTest(classes = ShopTestApplication.class)
+@SpringBootTest(classes = ShopApplication.class)
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.REQUIRES_NEW)
 public class ShopControllerTest {
     private static String shopToken, UnregisteredShopToken, adminToken, WrongShopToken, inAuditShopToken, impossibleToken;
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
+    @MockitoBean
+    private RegionClient regionClient;
+
+    @BeforeEach
+    void init() {
+        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
+        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    }
 
     @BeforeAll
     static void setUp() {
-        JwtHelper jwtHelper = new JwtHelper();
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
         // 未创建过商铺的商户(shopId = -1)
-        UnregisteredShopToken = jwtHelper.createToken(3L, "wt", -1L, 1, 3600);
+        UserToken unregisteredUser = UserToken.builder().id(3L).name("wt").departId(-1L).userLevel(1).expireTime(expire).build();
+        UnregisteredShopToken = JacksonUtil.toJson(unregisteredUser);
         // 创建过商铺的商户(shopId != -1)
-        shopToken = jwtHelper.createToken(2L, "wt", 1L, 1, 3600);
+        UserToken shopUser = UserToken.builder().id(2L).name("wt").departId(1L).userLevel(1).expireTime(expire).build();
+        shopToken = JacksonUtil.toJson(shopUser);
         // 平台管理人员(shopId = 0)
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
-        WrongShopToken = jwtHelper.createToken(4L, "wt", 100L, 1, 3600);
-        inAuditShopToken = jwtHelper.createToken(5L, "wt", 8L, 1, 3600);
-        impossibleToken = jwtHelper.createToken(1L, "wt", -1L, 1, 3600);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        UserToken wrongShopUser = UserToken.builder().id(4L).name("wt").departId(100L).userLevel(1).expireTime(expire).build();
+        WrongShopToken = JacksonUtil.toJson(wrongShopUser);
+        UserToken inAuditShopUser = UserToken.builder().id(5L).name("wt").departId(8L).userLevel(1).expireTime(expire).build();
+        inAuditShopToken = JacksonUtil.toJson(inAuditShopUser);
+        UserToken impossibleUser = UserToken.builder().id(1L).name("wt").departId(-1L).userLevel(1).expireTime(expire).build();
+        impossibleToken = JacksonUtil.toJson(impossibleUser);
     }
 
     /* post API /shops      描述：店家申请店铺 */
-
-
     // 平台管理人员创建商铺（不允许）
     @Test
     void testCreateShopsWhenUserIsAdmin() throws Exception {
         String body = "{\"name\":\"测试商铺001\", "
-                + "\"consignee\":{\"name\":\"admin\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"}"
+                + "\"consignee\":{\"consignee\":\"admin\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
@@ -74,27 +91,23 @@ public class ShopControllerTest {
     @Test
     void testCreteShopWhenUserHasNoShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\","
-                + "\"consignee\":{\"name\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\"}"
-                + "}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
+                + "\"consignee\":{\"consignee\":\"user\",\"mobile\":\"18888888800\",\"regionId\":1,\"address\":\"厦大\"}"
+                + "}";        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
                         .header("authorization", UnregisteredShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试商铺001")));
-    }
-
-    // 已经创建商铺的商户再次创建
+    }    // 已经创建商铺的商户再次创建
     @Test
     void testCreteShopWhenUserHasShop() throws Exception {
         String body = "{\"name\":\"测试商铺001\", "
-                + "\"consignee\":{\"name\":\"user\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"}"
+                + "\"consignee\":{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\"}"
                 + "}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops")
-                        .header("authorization", impossibleToken)
+                        .header("authorization", shopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -149,18 +162,15 @@ public class ShopControllerTest {
         shop.setName("OOMALL自营商铺");
         shop.setDeposit(5000000L);
         shop.setDepositThreshold(1000000L);
-        shop.setStatus((byte) 2);
-        shop.setCreator("admin");
-        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49"));
+        shop.setStatus((byte) 2);        shop.setCreator("admin");
+        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49Z"));
         shop.setAddress("黄图岗南街112");
         shop.setConsignee("张三");
         shop.setMobile("111111");
         shop.setFreeThreshold(10000);
 
         Mockito.when(redisUtil.get("S1")).thenReturn(shop);
-        Mockito.when(redisUtil.set("S1", shop, 3600)).thenReturn(true);
-
-        String body = "{\"consignee\":{\"name\":\"user\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"},"
+        Mockito.when(redisUtil.set("S1", shop, 3600)).thenReturn(true);        String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
                 + "}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}", 1)
@@ -177,7 +187,7 @@ public class ShopControllerTest {
         Mockito.when(redisUtil.get("S1")).thenReturn(null);
         Mockito.when(redisUtil.set("S1", new Shop(), 3600)).thenReturn(true);
 
-        String body = "{\"consignee\":{\"name\":\"user\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"},"
+        String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
                 + "}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}", 1)
@@ -186,14 +196,12 @@ public class ShopControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
-    }
-
-    // 修改失败（数据库中没有相应的shop）
+    }    // 修改失败（数据库中没有相应的shop）
     @Test
     void testUpdateShopGivenWrongShop() throws Exception {
         Mockito.when(redisUtil.get("S100")).thenReturn(null);
 
-        String body = "{\"consignee\":{\"name\":\"user\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"},"
+        String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
                 + "}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}", 100)
@@ -202,9 +210,7 @@ public class ShopControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
-    }
-
-    // 修改失败，商铺状态为abandon
+    }    // 修改失败，商铺状态为abandon
     @Test
     void testUpdateShopGivenAbandonShop() throws Exception {
         Shop shop = new Shop();
@@ -213,17 +219,14 @@ public class ShopControllerTest {
         shop.setDeposit(5000000L);
         shop.setDepositThreshold(1000000L);
         shop.setStatus(Shop.ABANDON);
-        shop.setCreatorId(1L);
-        shop.setCreatorName("admin");
-        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49"));
+        shop.setCreator("admin");
+        shop.setGmtCreate(Instant.parse("2021-11-11T13:24:49Z"));
         shop.setAddress("黄图岗南街112");
         shop.setConsignee("张三");
         shop.setMobile("111111");
-        shop.setFreeThreshold(10000);
+        shop.setFreeThreshold(10000);        Mockito.when(redisUtil.get("S100")).thenReturn(shop);
 
-        Mockito.when(redisUtil.get("S100")).thenReturn(shop);
-
-        String body = "{\"consignee\":{\"name\":\"user\", \"mobile\":\"18888888800\", \"regionId\":\"1\", \"address\":\"厦大\"},"
+        String body = "{\"consignee\":\"user\", \"mobile\":\"18888888800\", \"regionId\":1, \"address\":\"厦大\","
                 + "\"freeThreshold\":1000"
                 + "}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{id}", 100)
@@ -352,8 +355,10 @@ public class ShopControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
-    }
-
+    }    /**
+     * 审核店铺 - 平台管理员成功审核
+     * 平台管理员（departId=0）可以操作所有的 depart，AuditAspect 会直接放行
+     */
     @Test
     void testUpdateShopAuditGivenAdmin() throws Exception {
         Mockito.when(redisUtil.get("S8")).thenReturn(null);
@@ -367,9 +372,7 @@ public class ShopControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
-    }
-
-    // 审核非NEW状态的商铺
+    }    // 审核非NEW状态的商铺 - 商铺状态不正确返回 STATENOTALLOW
     @Test
     void testUpdateShopAuditGivenWrongShopStatus() throws Exception {
         Mockito.when(redisUtil.get("S1")).thenReturn(null);
@@ -383,10 +386,9 @@ public class ShopControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
-    }
-
-    /**
-     * 审核店铺 - 审核不通过
+    }    /**
+     * 审核店铺 - 审核不通过，返回成功
+     * 平台管理员（departId=0）可以操作所有的 depart
      *
      * @author 37220222203678
      */
@@ -459,4 +461,5 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
+
 }
