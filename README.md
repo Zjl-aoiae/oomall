@@ -77,7 +77,7 @@ service-compose.yml描述的OOMALL定义的服务。分别用以下两个命令�
 
 #### 在运行mysql服务的节点上运行sql脚本
 看一下mysql的服务运行在哪台节点<br>
-`docker service ps mysql`<br>
+`docker service ps system_mysql`<br>
 切换到运行mysql服务的机器，看一下mysql容器在这台机器的container id，将容器的CONTAINER ID拷贝替换下述命令中[CONTAINER ID],用这个容器运行mysql的命令<br>
 `docker exec -it [CONTAINER ID] mysql -uroot -p`<br>
 用root账号登录mysql服务器，在运行起来的mysql命令行中用`source /sql/database.sql`建立oomall各模块数据库<br>
@@ -102,7 +102,7 @@ service-compose.yml描述的OOMALL定义的服务。分别用以下两个命令�
 
 #### 在运行redis服务的节点上查看redis的服务是否正常运行
 看一下redis的服务运行在哪台服务器
-<br>`docker service ps redis`
+<br>`docker service ps system_redis`
 <br>切换到运行redis服务的机器，看一下redis容器在这台机器的container id，将容器的CONTAINER ID拷贝替换下述命令中[CONTAINER ID],用这个容器运行redis的命令行工具redis-cli
 <br>`docker exec -it [CONTAINER ID] redis-cli`
 <br>进入redis-cli后，先运行下面的命令输入密码
@@ -115,23 +115,16 @@ service-compose.yml描述的OOMALL定义的服务。分别用以下两个命令�
 
 
 ### 安装Mongo镜像
-### 安装Mongo副本集
+
 如果需要mongo支持事务，则需要安装至少3台mongo服务器，形成mongo的副本集。具体可以参考[https://www.mongodb.com/docs/manual/administration/replica-set-deployment/](https://www.mongodb.com/docs/manual/administration/replica-set-deployment/)
-#### 安装mongo的primary
-<br>`docker service create --name mongo1 --with-registry-auth --constraint node.labels.server==mongo1 --mount type=bind,source=/root/oomall-2023/conf/mongo,destination=/mongo --mount type=bind,source=/root/mongo-data,destination=/data/db --publish 27017:27017 --network my-net -d swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest mongod --replSet rs0 --oplogSize 128`
 <br>其中`--replSet rs0`定义了副本集的名称 `--oplogSize 128`定义了副本日志的大小
-<br>如果需要将mongo的端口暴露出来 加上--publish 27017:27017
+<br>如果需要将mongo的端口暴露出来 加上- 27017:27017
 <br>redis/redis-stack-server:latest为官方docker镜像，swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest为课程用私服镜像，如果用私有镜像需要加--with-registry-auth，官方镜像去掉此选项
-
-
-#### 安装mongo的secondary
-secondary需要安装两台，如果在同一台物理机上无需将端口映射出来
-<br>`docker service create --name mongo2 --with-registry-auth --constraint node.labels.server==mongo2 --mount type=bind,source=/root/oomall-2023/conf/mongo,destination=/mongo --mount type=bind,source=/root/mongo-data,destination=/data/db --publish published=27018,target=27017 --network my-net -d swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest  mongod --replSet rs0 --oplogSize 128`
-<br>`docker service create --name mongo3 --with-registry-auth --constraint node.labels.server==mongo3 --mount type=bind,source=/root/oomall-2023/conf/mongo,destination=/mongo  --mount type=bind,source=/root/mongo-data,destination=/data/db --publish published=27019,target=27017 --network my-net -d swr.cn-north-4.myhuaweicloud.com/oomall-javaee/mongo:latest mongod --replSet rs0 --oplogSize 128`
+<br>mongo2和mongo3做为副本
 
 #### 在primary上创建副本
 <br>看一下mongo1的服务运行在哪台服务器
-<br>`docker service ps mongo1`
+<br>`docker service ps system_mongo1`
 <br>切换到运行mongo1服务的机器，看一下mongo1容器在这台机器的container id，将容器的CONTAINER ID拷贝替换下述命令中[CONTAINER ID],用这个容器运行mongo的命令行工具mongosh
 <br>`docker exec -it [CONTAINER ID] mongosh`
 <br>进入mongosh后，先运行以下命令初始化副本集，其中`priority: 2`表示该节点优先成为主节点
