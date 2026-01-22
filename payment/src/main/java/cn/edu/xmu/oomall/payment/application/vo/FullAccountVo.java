@@ -53,7 +53,11 @@ public class FullAccountVo {
     }
 
     public void setGmtModified(Instant gmtModified){
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }else{
+            this.gmtModified = null;
+        }
     }
 
 

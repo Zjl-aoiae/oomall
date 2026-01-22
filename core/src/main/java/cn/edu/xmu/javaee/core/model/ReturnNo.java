@@ -104,7 +104,22 @@ public enum ReturnNo implements ErrorNo {
      ************************************/
     FREIGHT_WAREHOUSEREGION_EXIST(997, "重复设置地区"),
     FREIGHT_WAREHOUSELOGISTIC_EXIST(998, "重复设置物流"),
-    FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)");
+    FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)"),
+
+
+    /**************************************
+     * 支付模块
+     ************************************/
+    // 支付渠道非法 / 不支持
+    PAY_CHANNEL_INVALID(102, "ReturnNo.CHANNEL_INVALID"),
+    // 支付渠道已存在 (例如该店铺已经绑定了微信支付)
+    PAY_CHANNEL_EXIST(1002, "ReturnNo.CHANNEL_EXIST"),
+    // 退款金额超过了原订单支付金额
+    REFUND_MORE(1003, "ReturnNo.REFUND_MORE"),
+    // 分账退款金额超过了原分账金额
+    DIVREFUND_MORE(1004, "ReturnNo.DIVREFUND_MORE"),
+    // 调用第三方(微信/支付宝)接口失败
+    PAY_INVOKEAPI_ERROR(106, "ReturnNo.INVOKEAPI_ERROR");
 
 
     private int errNo;

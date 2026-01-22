@@ -118,9 +118,12 @@ public class RefundTransRepository{
      */
     public PageInfo<RefundTrans> retrieveByAccountIdAndTransNo(List<Long> accountIds, String transNo, Instant beginTime, Instant endTime, Byte status, Integer page, Integer pageSize) {
         //根据支付完成时间来筛选交易
-        Assert.notEmpty(accountIds,"retrieveByAccountIdAndTransNo: accountIds should not be empty");
 
-        List<String> ids = accountIds.stream().map(Object::toString).toList();
+        // 处理空列表情况
+        if (accountIds == null || accountIds.isEmpty()) {
+            throw new BusinessException(cn.edu.xmu.oomall.payment.model.PaymentReturnNo.CHANNEL_INVALID, "Channel invalid or no accounts found");
+        }
+
         Specification<RefundTransPo> spec = ((root, query, criteriaBuilder) -> {
             List<Predicate> list = new ArrayList<>();
             if (Objects.nonNull(transNo)) {
@@ -130,18 +133,34 @@ public class RefundTransRepository{
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("gmtCreate"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("gmtCreate"), endTime));
             }
-            list.add(criteriaBuilder.in(root.get("accountId")).value(ids));
+            list.add(root.get("accountId").in(accountIds));
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);
         });
         Pageable pageable = PageRequest.of(page -1 , pageSize);
         Page<RefundTransPo> ret = this.refundTransPoMapper.findAll(spec, pageable);
-        return transferToPageInfo(ret, (RefundTransPo po)-> this.build(po));
+
+
+        PageInfo<RefundTrans> rawInfo = transferToPageInfo(ret, (RefundTransPo po)-> this.build(po));
+        List<RefundTrans> contentList = rawInfo.getContent();
+
+        if (contentList == null) {
+            contentList = new ArrayList<>();
+        }
+
+        // 使用 Builder 重新构建，确保字段完整
+        return PageInfo.<RefundTrans>builder()
+                .totalPages(rawInfo.getTotalPages())
+                .number(rawInfo.getNumber())
+                .size(rawInfo.getSize())
+                .empty(contentList.isEmpty()) // 重新计算 empty 状态
+                .content(contentList)         // 保证传入的一定不是 null
+                .build();
     }
 
     /**
@@ -155,29 +174,20 @@ public class RefundTransRepository{
      * modified By Rui Li
      * task 2023-dgn1-005
      */
+    /**
+     * 查询退款交易
+     * modified By Rui Li
+     * task 2023-dgn1-005
+     */
     public PageInfo<RefundTrans> retrieveByChannelIdAndTransNo(Long channelId, String transNo, Instant beginTime, Instant endTime, Byte status, Integer page, Integer pageSize) {
-        //根据支付完成时间来筛选交易
-        Specification<RefundTransPo> spec = ((root, query, criteriaBuilder) -> {
-            List<Predicate> list = new ArrayList<>();
-            if (Objects.nonNull(transNo)) {
-                list.add(criteriaBuilder.equal(root.get("transNo"), transNo));
-            }
-            if (Objects.nonNull(status)) {
-                list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
-            }
-            if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
-            }
-            if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
-            }
-            Predicate[] predicates = list.toArray(new Predicate[0]);
-            return  criteriaBuilder.and(predicates);
-        });
-        Pageable pageable = PageRequest.of(page -1 , pageSize);
-        Page<RefundTransPo> ret = this.refundTransPoMapper.findAll(spec, pageable);
-        return transferToPageInfo(ret, (RefundTransPo po)-> this.build(po));
+        List<cn.edu.xmu.oomall.payment.domain.bo.Account> accounts = this.accountRepository.findByChannelId(channelId);
+        if (accounts == null || accounts.isEmpty()) {
+            throw new BusinessException(cn.edu.xmu.oomall.payment.model.PaymentReturnNo.CHANNEL_INVALID,
+                    String.format("Channel with id %d not found or has no accounts", channelId));
+        }
 
+        List<Long> accountIds = accounts.stream().map(cn.edu.xmu.oomall.payment.domain.bo.Account::getId).toList();
+        return this.retrieveByAccountIdAndTransNo(accountIds, transNo, beginTime, endTime, status, page, pageSize);
     }
 
 
