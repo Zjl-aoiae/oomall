@@ -10,11 +10,11 @@ public enum PaymentReturnNo implements ErrorNo {
     /**************************************
      *  支付模块
      ************************************/
-    CHANNEL_INVALID(102,"%s支付渠道无效"),
-    CHANNEL_EXIST(103,"商铺(id=%d)的支付渠道(id=%d)已经存在"),
-    REFUND_MORE(104,"退款金额超过支付对象(id=%d)的金额"),
-    DIVREFUND_MORE(105,"分账退回金额超过支付对象(id=%d)的支付分账金额"),
-    INVOKEAPI_ERROR(106, "调用%s接口失败");
+    CHANNEL_INVALID(102,"ReturnNo.CHANNEL_INVALID"),
+    CHANNEL_EXIST(103,"ReturnNo.CHANNEL_EXIST"),
+    REFUND_MORE(104,"ReturnNo.REFUND_MORE"),
+    DIVREFUND_MORE(105,"ReturnNo.DIVREFUND_MORE"),
+    INVOKEAPI_ERROR(106, "ReturnNo.INVOKEAPI_ERROR");
 
     private int errNo;
     private String message;

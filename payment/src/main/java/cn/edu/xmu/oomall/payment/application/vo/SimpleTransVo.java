@@ -1,8 +1,8 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.application.vo;
 
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.domain.bo.*;
 import lombok.*;
 import org.springframework.context.i18n.LocaleContextHolder;

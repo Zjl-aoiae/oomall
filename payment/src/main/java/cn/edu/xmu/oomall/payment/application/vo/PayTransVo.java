@@ -2,8 +2,8 @@
 package cn.edu.xmu.oomall.payment.application.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullFrom;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.oomall.payment.domain.bo.Channel;
 import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({PayTrans.class})
+@CopyNotNullFrom(PayTrans.class)
 @Getter
 public class PayTransVo {
 

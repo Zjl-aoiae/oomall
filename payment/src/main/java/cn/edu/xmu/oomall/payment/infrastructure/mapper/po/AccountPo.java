@@ -27,6 +27,10 @@ public class AccountPo {
     @Column(name = "sub_mchid", nullable = false, length = 128)
     private String subMchid;
 
+    @NotNull
+    @Column(name = "channel_id", nullable = false, columnDefinition = "int UNSIGNED not null")
+    private Long channelId;
+
     @Size(max = 128)
     @Column(name = "creator", length = 128)
     private String creator;

@@ -11,7 +11,6 @@ import cn.edu.xmu.oomall.payment.domain.bo.*;
 import cn.edu.xmu.oomall.payment.domain.channel.WePayAdaptor;
 import cn.edu.xmu.oomall.payment.application.ChannelService;
 import cn.edu.xmu.oomall.payment.application.PaymentService;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.MessageSource;
@@ -33,7 +32,7 @@ public class CustomerController {
     private final PaymentService paymentService;
     private final MessageSource messageSource;
 
-    @GetMapping("/refund/states")
+    @GetMapping("/refunds/states")
     public ReturnObject getRefundState() {
         return new ReturnObject(RefundTrans.STATUSNAMES.keySet().stream()
                 .map(key -> StatusVo.builder().code(key)
@@ -49,7 +48,7 @@ public class CustomerController {
                 .collect(Collectors.toList()));
     }
 
-    @GetMapping("/channel/states")
+    @GetMapping("/channels/states")
     public  ReturnObject getChannelState(){
         return new ReturnObject(Channel.STATUSNAMES.keySet().stream()
                 .map(key -> StatusVo.builder().code(key)

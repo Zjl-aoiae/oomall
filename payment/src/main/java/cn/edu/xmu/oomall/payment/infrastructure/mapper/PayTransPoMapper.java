@@ -11,5 +11,5 @@ import java.util.Optional;
 
 public interface PayTransPoMapper extends JpaRepository<PayTransPo, Long>, JpaSpecificationExecutor<PayTransPo> {
     Optional<PayTransPo> findByOutNo(String outNo);
-    Page<PayTransPo> findByAccountIdAndStatusAndSuccessTimeBefore(Long accoutId, Byte status, Instant successTime, Pageable pageable);
+    Page<PayTransPo> findByAccountIdAndStatusAndSuccessTimeBefore(Long accountId, Byte status, Instant successTime, Pageable pageable);
 }

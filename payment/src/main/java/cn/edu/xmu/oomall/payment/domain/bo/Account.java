@@ -224,6 +224,7 @@ public class Account implements Serializable {
         newAccount.setStatus(status);
         newAccount.setId(id);
         newAccount.setChannelId(this.channelId);
+        newAccount.setChannelRepository(this.channelRepository);
         return this.accountRepository.update(newAccount);
     }
     @ToString.Exclude

@@ -1,8 +1,9 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.application.vo;
 
-import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullFrom;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.domain.bo.Channel;
 import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
 import cn.edu.xmu.oomall.payment.domain.bo.RefundTrans;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({RefundTrans.class})
+@CopyNotNullFrom(RefundTrans.class)
 @Getter
 public class RefundTransVo {
     @Setter

@@ -108,7 +108,7 @@ public class ShopController {
     /**
      * 查询退款单
      */
-    @GetMapping("/refunds/{id}")
+    @GetMapping("/refund/{id}")
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findRefundById(@PathVariable Long shopId, @PathVariable Long id) {
@@ -128,7 +128,7 @@ public class ShopController {
      * modified By Rui Li
      * task 2023-dgn1-005
      */
-    @GetMapping("/channels/{id}/refunds")
+    @GetMapping("/channels/{id}/refund")
     @Audit(departName = "shops")
     public ReturnObject retrieveRefunds(@PathVariable Long shopId,
                                         @PathVariable Long id,

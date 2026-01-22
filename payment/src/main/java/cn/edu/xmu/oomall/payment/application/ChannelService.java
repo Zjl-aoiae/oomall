@@ -1,9 +1,9 @@
 package cn.edu.xmu.oomall.payment.application;
 
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.application.vo.FullAccountVo;
 import cn.edu.xmu.oomall.payment.application.vo.SimpleAccountVo;
 import cn.edu.xmu.oomall.payment.domain.ChannelRepository;
@@ -67,7 +67,7 @@ public class ChannelService {
                     .filter(account -> account.getStatus().equals(Account.VALID) && account.getChannel().getStatus().equals(Channel.VALID))
                     .skip(pageSize * (page - 1)).limit(page*pageSize).collect(Collectors.toList());
 
-        PageInfo<FullAccountVo> pageVo = transferToPageInfoList(accounts, page, pageSize, ( a) -> CloneFactory.copy(new FullAccountVo(), a));
+        PageInfo<FullAccountVo> pageVo = transferToPageInfoList(accounts, page, pageSize, ( a) -> CloneFactory.copyNotNull(new FullAccountVo(), a));
         return pageVo;
     }
 
@@ -83,7 +83,7 @@ public class ChannelService {
     public PageInfo<FullAccountVo> retrieveAccount(Long shopId, Integer page, Integer pageSize) {
         List<Account> accountList = this.accountRepository.retrieveByShopId(shopId);
         return transferToPageInfoList(
-                accountList.subList((page -1)*pageSize, min(page*pageSize,accountList.size())),page, pageSize,(o) -> CloneFactory.copy(new FullAccountVo(), o));
+                accountList.subList((page -1)*pageSize, min(page*pageSize,accountList.size())),page, pageSize,(o) -> CloneFactory.copyNotNull(new FullAccountVo(), o));
     }
 
     /**
@@ -106,7 +106,7 @@ public class ChannelService {
      */
     public FullAccountVo findAccountById(Long shopId, Long id){
         Account account = this.accountRepository.findById(shopId, id);
-        return CloneFactory.copy(new FullAccountVo(), account);
+        return CloneFactory.copyNotNull(new FullAccountVo(), account);
     }
 
     /**

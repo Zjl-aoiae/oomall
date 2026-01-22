@@ -1,11 +1,11 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.payment.application;
 
-import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.PageInfo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.payment.application.vo.PayTransVo;
 import cn.edu.xmu.oomall.payment.application.vo.SimpleTransVo;
@@ -86,7 +86,7 @@ public class PaymentService {
         } else {
             List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().filter(account -> account.getShopId().equals(shopId)).map(Account::getId).collect(Collectors.toList());
             if(accounts.isEmpty()){
-                String[] args = new String[]{"${channel.name}", channelId.toString()};
+                String[] args = new String[]{"${Channel.name}", channelId.toString()};
                 throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
             }
             payTrans = this.payTransRepostory.retrieveByAccountId(accounts, transNo, status, beginTime, endTime, page, pageSize);
@@ -120,7 +120,7 @@ public class PaymentService {
      */
     public PayTransVo findPayment(Long shopId, Long id){
         PayTrans trans = this.payTransRepostory.findById(shopId, id);
-        return CloneFactory.copy(new PayTransVo(), trans);
+        return CloneFactory.copyNotNull(new PayTransVo(), trans);
     }
 
 
