@@ -48,18 +48,22 @@ public class RefundTransVo {
 
 
     public void setGmtCreate(Instant gmtCreate) {
-
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (null != gmtCreate) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
 
     public void setGmtModified(Instant gmtModified) {
-
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (null != gmtModified) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
     public void setSuccessTime(Instant successTime){
-        this.successTime=LocalDateTime.ofInstant(successTime,LocaleContextHolder.getTimeZone().toZoneId());
+        if (null != successTime) {
+            this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
     public void setChannel(Channel channel){

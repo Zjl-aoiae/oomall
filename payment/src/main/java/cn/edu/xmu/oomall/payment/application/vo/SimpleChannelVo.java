@@ -9,6 +9,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -28,13 +29,15 @@ public class SimpleChannelVo {
     private Byte status;
 
     public void setBeginTime(Instant beginTime) {
-
-        this.beginTime = beginTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (null != beginTime) {
+            this.beginTime = beginTime.atZone(ZoneId.of("Asia/Shanghai")).toLocalDateTime();
+        }
     }
 
     public void setEndTime(Instant endTime) {
-
-        this.endTime = endTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (null != endTime) {
+            this.endTime = endTime.atZone(ZoneId.of("Asia/Shanghai")).toLocalDateTime();
+        }
     }
 
 }

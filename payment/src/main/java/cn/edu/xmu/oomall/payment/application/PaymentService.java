@@ -4,7 +4,6 @@ package cn.edu.xmu.oomall.payment.application;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.PageInfo;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.payment.application.vo.PayTransVo;
@@ -15,6 +14,8 @@ import cn.edu.xmu.oomall.payment.domain.AccountRepository;
 import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
 import cn.edu.xmu.oomall.payment.domain.bo.Account;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.PostPayTransAdaptorVo;
+import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -49,6 +51,7 @@ public class PaymentService {
     private final AccountRepository accountRepository;
     private final PayTransRepostory payTransRepostory;
     private final ChannelRepository channelRepository;
+    private final PayAdaptorFactory payAdaptorFactory;
 
     /**
      * 创建一个支付交易
@@ -86,7 +89,7 @@ public class PaymentService {
         } else {
             List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().filter(account -> account.getShopId().equals(shopId)).map(Account::getId).collect(Collectors.toList());
             if(accounts.isEmpty()){
-                String[] args = new String[]{"${channel.name}", channelId.toString()};
+                String[] args = new String[]{"${Channel.name}", channelId.toString()};
                 throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
             }
             payTrans = this.payTransRepostory.retrieveByAccountId(accounts, transNo, status, beginTime, endTime, page, pageSize);
@@ -120,6 +123,27 @@ public class PaymentService {
      */
     public PayTransVo findPayment(Long shopId, Long id){
         PayTrans trans = this.payTransRepostory.findById(shopId, id);
+        // 查询支付渠道比较金额
+        if (PayTrans.SUCCESS.equals(trans.getStatus()) && Objects.nonNull(trans.getOutNo())) {
+            try {
+                Account account = this.accountRepository.findById(PLATFORM, trans.getAccountId());
+                var payAdaptor = this.payAdaptorFactory.createPayAdaptor(account.getChannel());
+                PayTrans channelTrans = payAdaptor.returnOrderByOutNo(account, trans.getOutNo());
+                // 检查金额一致
+                if (Objects.nonNull(channelTrans) && Objects.nonNull(channelTrans.getAmount()) 
+                    && !channelTrans.getAmount().equals(trans.getAmount())) {
+                    // 不一致，设置为错账
+                    trans.setStatus(PayTrans.WRONG);
+                    PayTrans updateTrans = new PayTrans();
+                    updateTrans.setId(trans.getId());
+                    updateTrans.setStatus(PayTrans.WRONG);
+                    this.payTransRepostory.update(updateTrans);
+                }
+            } catch (Exception e) {
+                // If channel query fails, just return the database record
+                log.warn("Failed to query payment channel for payment id={}: {}", id, e.getMessage());
+            }
+        }
         return CloneFactory.copy(new PayTransVo(), trans);
     }
 
@@ -133,5 +157,16 @@ public class PaymentService {
     public void cancelPayment(Long shopId, Long id, UserToken user){
         PayTrans payTrans = this.payTransRepostory.findById(shopId, id);
         payTrans.cancel(user);
+    }
+
+    /**
+     * 调账
+     * @param shopId
+     * @param id
+     * @param user
+     */
+    public void adjustPayment(Long shopId, Long id, UserToken user){
+        PayTrans payTrans = this.payTransRepostory.findById(shopId, id);
+        payTrans.adjust(user);
     }
 }

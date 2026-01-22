@@ -5,8 +5,11 @@ management:
         include: "*"
 spring:
   messages:
-    basename: messages,payment
+    basename: messages,i18n/payment
     encoding: UTF-8
+  web:
+    locale: cn
+    locale-resolver: fixed
   cloud:
     nacos:
       discovery:

@@ -176,6 +176,10 @@ public class Account implements Serializable {
         return this.channel;
     }
 
+    public void setChannel(Channel channel){
+        this.channel = channel;
+    }
+
     /**
      * 解约账户
      */
@@ -188,7 +192,7 @@ public class Account implements Serializable {
     @JsonIgnore
     public Byte getStatus() {
         Channel channel = this.getChannel();
-        if (Channel.VALID.equals(channel.getStatus())) {
+        if (channel != null && Channel.VALID.equals(channel.getStatus())) {
             return this.status;
         }else{
             //支付渠道无效
@@ -245,7 +249,12 @@ public class Account implements Serializable {
         }
         payTrans.setShopId(this.shopId);
         payTrans.setStatus(NEW);
+        payTrans.setAccountRepository(this.accountRepository);
+        payTrans.account = this;  // 直接设置 account 字段，避免在 createPayment 中再次查询
         PayTrans newObj = this.payTransRepostory.insert(payTrans);
+        // 确保插入后返回的对象也有 accountRepository 和 account
+        newObj.setAccountRepository(this.accountRepository);
+        newObj.account = this;
         log.debug("createPayment: payAdaptor = {}, newObj = {}", payAdaptor, newObj);
 
         PostPayTransAdaptorVo adaptorVo = this.payAdaptor.createPayment(newObj);

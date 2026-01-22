@@ -66,4 +66,10 @@ public class RefundTransPo {
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED")
     private Long shopId;
 
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED not null")
+    private Long accountId;
+
+    @Column(name = "pay_trans_id", columnDefinition = "int UNSIGNED not null")
+    private Long payTransId;
+
 }

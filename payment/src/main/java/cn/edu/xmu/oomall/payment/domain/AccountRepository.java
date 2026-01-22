@@ -142,7 +142,9 @@ public class AccountRepository {
     public Account insert(Account bo) {
         UserToken user = UserContext.getLoginUser();
         AccountPo accountPo = CloneFactory.copyNotNull(new AccountPo(), bo);
-        accountPo.setCreator(user.getName());
+        if (user != null) {
+            accountPo.setCreator(user.getName());
+        }
         accountPo.setGmtCreate(Instant.now());
         accountPo.setId(null);
 
@@ -178,7 +180,9 @@ public class AccountRepository {
         AccountPo oldPo = this.findPo(account.getId());
         AccountPo po = CloneFactory.copyNotNull(oldPo, account);
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user.getName());
+        if (user != null) {
+            po.setModifier(user.getName());
+        }
         po.setGmtModified(Instant.now());
         this.accountPoMapper.save(po);
 

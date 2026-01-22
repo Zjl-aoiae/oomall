@@ -85,4 +85,7 @@ public class PayTransPo {
     @Column(name = "description", length = 128)
     private String description;
 
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED not null")
+    private Long accountId;
+
 }

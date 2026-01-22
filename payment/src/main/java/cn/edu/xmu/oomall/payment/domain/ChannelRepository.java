@@ -93,7 +93,9 @@ public class ChannelRepository {
         UserToken user = UserContext.getLoginUser();
         ChannelPo oldPo = this.findPo(channel.getId());
         ChannelPo po = CloneFactory.copyNotNull(oldPo, channel);
-        po.setModifier(user.getName());
+        if (user != null) {
+            po.setModifier(user.getName());
+        }
         po.setGmtModified(Instant.now());
         this.channelPoMapper.save(po);
         return String.format(ChannelRepository.KEY, po.getId());

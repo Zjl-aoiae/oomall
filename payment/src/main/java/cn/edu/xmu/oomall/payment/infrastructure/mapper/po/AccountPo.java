@@ -22,6 +22,9 @@ public class AccountPo {
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
 
+    @Column(name = "channel_id", columnDefinition = "int UNSIGNED not null")
+    private Long channelId;
+
     @Size(max = 128)
     @NotNull
     @Column(name = "sub_mchid", nullable = false, length = 128)

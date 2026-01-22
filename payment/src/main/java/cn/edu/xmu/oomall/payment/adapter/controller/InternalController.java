@@ -7,6 +7,8 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
+import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 import cn.edu.xmu.oomall.payment.application.vo.RefundTransVo;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.PayTransDto;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.RefundTransDto;
@@ -70,7 +72,10 @@ public class InternalController {
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject createRefund(@PathVariable Long shopId, @PathVariable Long id, @Validated @RequestBody(required = true) RefundTransDto vo, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        log.debug("createRefund: shopId = {}, id = {}, vo = {}",shopId, id, vo);
+        UserToken currentUser = (user != null) ? user : UserContext.getLoginUser();
+        if (currentUser != null && currentUser.getDepartId() != null && !PLATFORM.equals(currentUser.getDepartId()) && !shopId.equals(currentUser.getDepartId())){
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE);
+        }
         RefundTransVo refundTransVo = this.refundService.createRefund(shopId, id, vo.getAmount());
         return new ReturnObject(ReturnNo.CREATED, refundTransVo);
     }
