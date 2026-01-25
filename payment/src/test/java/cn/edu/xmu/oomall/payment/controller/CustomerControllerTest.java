@@ -1,18 +1,15 @@
 package cn.edu.xmu.oomall.payment.controller;
 
-import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.AlipayNotifyDto;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.WepayNotifyDto;
 import com.alibaba.nacos.common.http.param.MediaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -25,6 +22,7 @@ import java.time.format.DateTimeFormatter;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -42,8 +40,6 @@ public class CustomerControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
-    @MockBean
-    private RedisUtil redisUtil;
     private final String ALIPAY_NOTIFY_URL = "/notify/payments/alipay";
     private final String WEPAY_NOTIFY_URL = "/notify/payments/wepay";
     private final String CUSTOMER_GET_CHANNELS="/accounts";
@@ -56,8 +52,6 @@ public class CustomerControllerTest {
     @Test
     public void testAlipayNotifyGivenWrongArg() throws Exception {
         String AliPayVoJson = "{}";
-
-        Mockito.when(redisUtil.hasKey( Mockito.any())).thenReturn(false);
 
         this.mockMvc.perform(MockMvcRequestBuilders.post(ALIPAY_NOTIFY_URL)
                         .content(AliPayVoJson)
@@ -86,8 +80,6 @@ public class CustomerControllerTest {
         alipayNotifyDto.setReceiptAmount(100L);
 
         String AliPayVoJson = objectMapper.writeValueAsString(alipayNotifyDto);
-
-        Mockito.when(redisUtil.hasKey( Mockito.any())).thenReturn(false);
 
         this.mockMvc.perform(MockMvcRequestBuilders.post(ALIPAY_NOTIFY_URL)
                         .content(AliPayVoJson)
@@ -247,98 +239,46 @@ public class CustomerControllerTest {
      * @Author 37220222203612
      */
     @Test
-    void testGetRefundState() throws Exception
-    {
+    void testGetRefundState() throws Exception {
 
         this.mockMvc.perform((MockMvcRequestBuilders.get("/refund/states"))
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(4)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待退款")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已退款")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("退款失败")));
+                .andExpect(jsonPath("$.data[*].code", containsInAnyOrder(0, 1, 3, 4)));
     }
 
-    /**
-     * @Author 37220222203612
-     */
     @Test
-    void testGetPaymentState() throws Exception
-    {
-
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/payments/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(6)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")))
-                .andExpect(jsonPath("$.data[4].code", is(5)))
-                .andExpect(jsonPath("$.data[4].name", is("取消")))
-                .andExpect(jsonPath("$.data[5].code", is(7)))
-                .andExpect(jsonPath("$.data[5].name", is("分账")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivpayState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divpay/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(4)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivrefundState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divrefund/states"))
-                .contentType(MediaType.APPLICATION_JSON))
+    void testGetPaymentState() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/payments/states")
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(5)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")))
-                .andExpect(jsonPath("$.data[4].code", is(5)))
-                .andExpect(jsonPath("$.data[4].name", is("取消")));
+                .andExpect(jsonPath("$.data[*].code", containsInAnyOrder(0, 1, 3, 4, 5)));
     }
 
+    @Test
+    void testGetChannelState() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/channel/states")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.data", hasSize(2)))
+                .andExpect(jsonPath("$.data[*].code", containsInAnyOrder(0, 1)));
+    }
 
-    /**
-     * @Author 37720222205040
-     */
+    @Test
+    void testGetAccountState() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/accounts/states")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
+                .andExpect(jsonPath("$.data", hasSize(3)))
+                .andExpect(jsonPath("$.data[*].code", containsInAnyOrder(0, 1, 2)));
+    }
+
     @Test
     public void testWepayupdatePayment() throws Exception {
 

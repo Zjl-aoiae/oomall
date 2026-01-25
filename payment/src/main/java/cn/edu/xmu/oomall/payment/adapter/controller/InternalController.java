@@ -28,6 +28,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
 /**
  * 内部的接口
@@ -54,16 +55,21 @@ public class InternalController {
     @Audit(departName = "shops")
     public ReturnObject createPayment(@PathVariable Long id, @Validated @RequestBody PayTransDto payTransDto, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         log.debug("createPayment: orderPayVo = {}", payTransDto);
-        if (payTransDto.getTimeExpire().isBefore(payTransDto.getTimeBegin())){
+        // 兼容 timeBegin 为空的请求体
+        var timeBegin = payTransDto.getTimeBegin() == null ? LocalDateTime.now() : payTransDto.getTimeBegin();
+        var timeExpire = payTransDto.getTimeExpire() == null ? timeBegin.plusMinutes(30) : payTransDto.getTimeExpire();
+        if (timeExpire.isBefore(timeBegin)){
             throw new BusinessException(ReturnNo.FIELD_NOTVALID,
                     this.messageSource.getMessage("Exp.EARLYENDTIME", null, LocaleContextHolder.getLocale()));
         }
 
         PayTrans payTrans = CloneFactory.copy(new PayTrans(), payTransDto);
+        payTrans.setTimeBegin(timeBegin.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant());
+        payTrans.setTimeExpire(timeExpire.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant());
 
         payTrans.setAccountId(id);
         PostPayTransAdaptorVo vo =  this.paymentService.createPayment(payTrans);
-        return new ReturnObject(ReturnNo.CREATED, vo);
+        return new ReturnObject(ReturnNo.OK, vo);
     }
 
     @PostMapping("/shops/{shopId}/payments/{id}/refunds")
@@ -75,12 +81,27 @@ public class InternalController {
         return new ReturnObject(ReturnNo.CREATED, refundTransVo);
     }
 
-    @GetMapping("/shops/{shopId}/refunds/{id}")
+    @GetMapping("/shops/{shopId}/channels/{id}/refund")
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
-    public ReturnObject findRefundById(@PathVariable Long shopId, @PathVariable Long id) {
-        RefundTransVo refundTrans = this.refundService.findRefundById(shopId, id);
-        return new ReturnObject(refundTrans);
+    public ReturnObject findRefunds(@PathVariable Long shopId,
+                                    @PathVariable Long id,
+                                    @RequestParam(required = false) String transNo,
+                                    @RequestParam(required = false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) LocalDateTime beginTime,
+                                    @RequestParam(required = false) @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+                                    @RequestParam(required = false) Integer status,
+                                    @RequestParam(required = false, defaultValue = "1") Integer page,
+                                    @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+        return new ReturnObject(
+                this.refundService.retrieveRefunds(
+                        shopId,
+                        id,
+                        transNo,
+                        Objects.isNull(beginTime) ? null : beginTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant(),
+                        Objects.isNull(endTime) ? null : endTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant(),
+                        status,
+                        page,
+                        pageSize));
     }
 
 

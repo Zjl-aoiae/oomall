@@ -22,10 +22,6 @@ public class StartupRunner implements ApplicationRunner {
      */
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        JwtHelper jwtHelper = new JwtHelper();
-        String adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
-        logger.info("admin token = {}", adminToken);
-        String shopToken = jwtHelper.createToken(2L, "shop1", 1L, 1, 3600);
-        logger.info("shop 1 token = {}", shopToken);
+        logger.info("freight StartupRunner initialized.");
     }
 }

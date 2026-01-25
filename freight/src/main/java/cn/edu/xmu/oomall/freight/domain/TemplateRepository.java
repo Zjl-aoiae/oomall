@@ -63,8 +63,6 @@ public class TemplateRepository {
     }
 
     public Template build(Template template){
-        template.setRegionTemplateRepository(this.regionTemplateRepository);
-        template.setRegionRepository(this.regionRepository);
         DivideStrategy divideStrategy;
         PackAlgorithm packAlgorithm;
 
@@ -118,8 +116,8 @@ public class TemplateRepository {
      * @throws RuntimeException
      */
     public Template insert(Template template, UserToken user) throws RuntimeException {
-        template.setCreator(user);
-        template.setGmtCreate(LocalDateTime.now());
+        template.setCreator(user.getName());
+        template.setGmtCreate(java.time.Instant.now());
         TemplatePo po = CloneFactory.copy(new TemplatePo(), template);
         log.debug("insertTemplate: po = {}", po);
         TemplatePo newPo = templatePoMapper.save(po);
@@ -154,8 +152,8 @@ public class TemplateRepository {
         if (bo.getId().equals(null)) {
             throw new IllegalArgumentException("save: template id is null");
         }
-        bo.setModifier(user);
-        bo.setGmtModified(LocalDateTime.now());
+        bo.setModifier(user.getName());
+        bo.setGmtModified(java.time.Instant.now());
         TemplatePo po = CloneFactory.copy(new TemplatePo(), bo);
         TemplatePo retPo = this.templatePoMapper.save(po);
         if (retPo.getId().equals(IDNOTEXIST)) {

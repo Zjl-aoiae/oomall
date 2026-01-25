@@ -3,6 +3,7 @@
 package cn.edu.xmu.oomall.freight.domain.bo;
 
 
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
@@ -54,4 +55,15 @@ public class Shop implements Serializable {
      * 状态
      */
     private Byte status;
+
+    private Long deposit;
+    private Long depositThreshold;
+    private Integer freeThreshold;
+    private String address;
+    private Long regionId;
+    private String mobile;
+    private String consignee;
+    private IdNameTypeVo creator;
+    private Long modifierId;
+    private String modifierName;
 }

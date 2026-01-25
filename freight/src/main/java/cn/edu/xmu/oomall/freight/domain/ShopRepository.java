@@ -1,6 +1,7 @@
 package cn.edu.xmu.oomall.freight.domain;
 
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.domain.bo.Shop;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.ShopClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
@@ -18,6 +19,14 @@ public class ShopRepository {
 
     public Shop findById(Long id) {
         InternalReturnObject<ShopPo> obj = this.shopClient.findById(id);
-        return obj.getData();
+        ShopPo po = obj.getData();
+        if (po == null) {
+            return null;
+        }
+        Shop shop = new Shop();
+        shop.setId(po.getId());
+        shop.setName(po.getName());
+        shop.setStatus(po.getStatus());
+        return shop;
     }
 }

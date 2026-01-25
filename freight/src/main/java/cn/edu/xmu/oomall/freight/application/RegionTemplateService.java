@@ -6,6 +6,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
 import cn.edu.xmu.oomall.freight.application.vo.ProductItemVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
@@ -82,7 +83,10 @@ public class RegionTemplateService {
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
                         String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板",rid)));
         log.debug("deleteRegionTemplate-regionTemplate:{}",regionTemplate);
-        this.regionTemplateRepository.delete(rid);
+        Template template = this.templateReuseService.findTemplateById(shopId, regionTemplate.getTemplateId());
+        Long regionId = regionTemplate.getRegionIds().stream().findFirst()
+                .orElseThrow(() -> new BusinessException(ReturnNo.INCONSISTENT_DATA));
+        this.regionTemplateRepository.delete(template, regionId);
     }
 
     /**
