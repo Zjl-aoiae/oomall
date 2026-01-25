@@ -279,9 +279,14 @@ public class PayTrans extends Transaction{
      * @return
      * modified By Rui Li
      * task 2023-dgn1-005
+     * @author shitijian
      */
     public Long getRefundAmount(){
-        return this.getRefundTransList().getContent().stream()
+        PageInfo<RefundTrans> refundTransList = this.getRefundTransList();
+        if (refundTransList == null || refundTransList.getContent() == null) {
+            return 0L;
+        }
+        return refundTransList.getContent().stream()
             .filter(trans -> RefundTrans.FAIL != trans.getStatus())
             .map(RefundTrans::getAmount)
             .reduce((x,y)->x + y)

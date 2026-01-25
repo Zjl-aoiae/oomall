@@ -181,6 +181,9 @@ public class RefundTransRepository{
     }
 
 
+    /**
+     * @author shitijian
+     */
     public void update(RefundTrans obj) {
         Assert.notNull(obj, "update: RefundTrans obj should not be null");
         Assert.notNull(obj.getId(),"update: RefundTrans obj id should not be null");
@@ -188,17 +191,20 @@ public class RefundTransRepository{
 
         RefundTransPo po = CloneFactory.copyNotNull(oldPo, obj);
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user.getName());
+        po.setModifier(user != null ? user.getName() : "system");
         po.setGmtModified(Instant.now());
         this.refundTransPoMapper.save(po);
     }
 
+    /**
+     * @author shitijian
+     */
     public RefundTrans insert(RefundTrans trans) {
         Assert.notNull(trans, "update: RefundTrans obj should not be null");
         RefundTransPo po = CloneFactory.copyNotNull(new RefundTransPo(), trans);
         po.setId(null);
         UserToken user = UserContext.getLoginUser();
-        po.setCreator(user.getName());
+        po.setCreator(user != null ? user.getName() : "system");
         po.setGmtCreate(Instant.now());
         this.refundTransPoMapper.save(po);
         trans.setId(po.getId());

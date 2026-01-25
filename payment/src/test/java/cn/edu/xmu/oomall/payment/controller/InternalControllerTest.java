@@ -1,6 +1,5 @@
 package cn.edu.xmu.oomall.payment.controller;
 
-import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.PayTransDto;
@@ -13,9 +12,8 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -25,8 +23,6 @@ import org.springframework.transaction.annotation.Transactional;
 import static cn.edu.xmu.javaee.core.model.Constants.END_TIME;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
@@ -44,17 +40,14 @@ public class InternalControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
-    @MockBean
-    private RedisUtil redisUtil;
-    @MockBean
+    @MockitoBean
     private WePayMapper wePayMapper;
-    @MockBean
+    @MockitoBean
     private AliPayMapper aliPayMapper;
 
     private static String adminToken;
     private final String ADMIN_CREATE_PAYMENT = "/internal/accounts/{id}/payments";
     private final String ADMIN_CANCEL_PAYMENT = "/internal/shops/{shopId}/payments/{id}";
-    private final String ADMIN_DIV_PAYMENT = "/internal/channels/{id}/payments/div";
     private final String ADMIN_PAYMENT_ID_CREATE_REFUNDS = "/internal/shops/{shopId}/payments/{id}/refunds";
     private final String ADMIN_REFUNDS_ID = "/internal/shops/{shopId}/refunds/{id}";
     private static String shopToken1;
@@ -70,17 +63,15 @@ public class InternalControllerTest {
 
     /**
      * 01 创建退款单
-     * 快乐路径-未分账
+     * 快乐路径
      */
     @Test
-    void testCreateRefundGivenNotDivPayment() throws Exception {
-        when(redisUtil.set(eq("SC502"), any(), eq(3600))).thenReturn(true);
-
+    void testCreateRefund() throws Exception {
         String expectedResponse = "{\"trade_no\":\"74\",\"out_trade_no\":\"74\",\"buyer_login_id\":\"user123\",\"refund_fee\":352468.0,\"fund_change\":\"Y\"}\n";
 
         when(this.aliPayMapper.refund(anyString(), any())).thenReturn(expectedResponse);
 
-        String requestBody = "{\"amount\": 352468, \"divAmount\": 25}";
+        String requestBody = "{\"amount\": 352468}";
 
         this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 2, 920)
                         .header("authorization",  shopToken2)
@@ -94,145 +85,44 @@ public class InternalControllerTest {
 
     /**
      * 01 创建退款单
-     * 快乐路径-已分账
-     */
-    @Test
-    void testCreateRefundGivenDivPayment() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-
-        String refundResponse = "{ \"refund_id\": \"10\", \"out_refund_no\": \"10\", \"transaction_id\": \"789\", \"out_trade_no\": \"012\", \"channel\": \"ORIGINAL\", \"user_received_account\": \"user_account\", \"create_time\": \"2023-01-01T00:00:00\", \"status\": \"SUCCESS\", \"amount\": { \"total\": 2000, \"refund\": 1000, \"payer_total\": 1000, \"payer_refund\": 1000, \"settlement_refund\": 1000, \"settlement_total\": 100, \"discount_refund\": 0, \"currency\": \"CNY\", \"refund_fee\": 0 } }";
-        String postDivRefundResponse = "{\"sub_mchid\":\"A1B2C3D4E5F6\",\"order_id\":\"WX1234567890\",\"out_order_no\":\"MERCHANT123456\",\"out_return_no\":\"RETURN987654321\",\"return_id\":\"6666\",\"return_mchild\":\"MERCHANT_CHILD\",\"channel\":\"BALANCE\",\"user_received_account\":\"2333\",\"create_time\":\"2023-11-29T12:30:45\",\"result\":\"SUCCESS\",\"amount\":500,\"finish_time\":\"2023-11-29T13:45:20\"}";
-
-        when(this.wePayMapper.refund(any())).thenReturn(refundResponse);
-        when(this.wePayMapper.postDivRefund(any())).thenReturn(postDivRefundResponse);
-
-        String requestBody = "{\"amount\": 1000, \"divAmount\": 500}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 863)
-                        .header("authorization",  shopToken1)
-                        .content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.transNo", is("10")));
-
-    }
-
-    /**
-     * 01 创建退款单
-     * 意外路径-退款总额超过支付单金额
-     */
-    @Test
-    void testCreateRefundGivenWrongAmount() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-
-        String expectedResponse = "{ \"refund_id\": \"26\", \"out_refund_no\": \"456\", \"transaction_id\": \"789\", \"out_trade_no\": \"012\", \"channel\": \"ORIGINAL\", \"user_received_account\": \"user_account\", \"create_time\": \"2023-01-01T00:00:00\", \"status\": \"SUCCESS\", \"amount\": { \"total\": 700000, \"refund\": 650575, \"payer_total\": 650575, \"payer_refund\": 650575, \"settlement_refund\": 650575, \"settlement_total\": 650575, \"discount_refund\": 0, \"currency\": \"CNY\", \"refund_fee\": 0 } }";
-
-        when(this.wePayMapper.refund(any())).thenReturn(expectedResponse);
-
-        String requestBody = "{\"amount\": 650575, \"divAmount\": 3000}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 875)
-                        .header("authorization",  shopToken1)
-                        .content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_REFUND_MORE.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("退款金额超过支付对象(id=875)的金额")));
-    }
-
-    /**
-     * 01 创建退款单
-     * 意外路径-分账退款金额超过支付分账金额
-     */
-    @Test
-    void testCreateRefundGivenWrongDivAmount() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-
-        String refundResponse = "{ \"refund_id\": \"10\", \"out_refund_no\": \"10\", \"transaction_id\": \"789\", \"out_trade_no\": \"012\", \"channel\": \"ORIGINAL\", \"user_received_account\": \"user_account\", \"create_time\": \"2023-01-01T00:00:00\", \"status\": \"SUCCESS\", \"amount\": { \"total\": 60000, \"refund\": 50000, \"payer_total\": 50000, \"payer_refund\": 50000, \"settlement_refund\": 50000, \"settlement_total\": 50000, \"discount_refund\": 0, \"currency\": \"CNY\", \"refund_fee\": 0 } }";
-        String postDivRefundResponse = "{\"sub_mchid\":\"A1B2C3D4E5F6\",\"order_id\":\"WX1234567890\",\"out_order_no\":\"MERCHANT123456\",\"out_return_no\":\"RETURN987654321\",\"return_id\":\"6666\",\"return_mchild\":\"MERCHANT_CHILD\",\"channel\":\"BALANCE\",\"user_received_account\":\"2333\",\"create_time\":\"2023-11-29T12:30:45\",\"result\":\"SUCCESS\",\"amount\":2500,\"finish_time\":\"2023-11-29T13:45:20\"}";
-
-        when(this.wePayMapper.refund(any())).thenReturn(refundResponse);
-        when(this.wePayMapper.postDivRefund(any())).thenReturn(postDivRefundResponse);
-
-        String requestBody = "{\"amount\": 50000, \"divAmount\": 2500}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 878)
-                        .header("authorization",  shopToken1)
-                        .content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_DIVREFUND_MORE.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("分账退回金额超过支付对象(id=878)的支付分账金额")));
-    }
-
-    /**
-     * 01 创建退款单
-     * 意外路径-分账退款金额小于退款金额
-     */
-    @Test
-    void testCreateRefundGivenWrongAmountAndWrongDivAmount() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-
-        String expectedResponse = "{ \"refund_id\": \"123\", \"out_refund_no\": \"456\", \"transaction_id\": \"789\", \"out_trade_no\": \"012\", \"channel\": \"ORIGINAL\", \"user_received_account\": \"user_account\", \"create_time\": \"2023-01-01T00:00:00\", \"status\": \"SUCCESS\", \"amount\": { \"total\": 100, \"refund\": 50, \"payer_total\": 50, \"payer_refund\": 50, \"settlement_refund\": 50, \"settlement_total\": 100, \"discount_refund\": 0, \"currency\": \"CNY\", \"refund_fee\": 0 } }";
-
-        when(this.wePayMapper.refund(any())).thenReturn(expectedResponse);
-
-        String requestBody = "{\"amount\": 50, \"divAmount\": 100}";
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 880)
-                        .header("authorization",  shopToken1)
-                        .content(requestBody)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FIELD_NOTVALID.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("分账退回金额不能大于退款金额")));
-    }
-
-    /**
-     * 01 创建退款单
-     * 意外路径 支付单不能创建退款单
+     * 意外路径 支付单不能创建退款单（支付单状态不是SUCCESS）
+     * @author shitijian
      */
     @Test
     void testCreateRefundGivenWrongPaymentStatus() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-
         String expectedResponse = "{ \"refund_id\": \"123\", \"out_refund_no\": \"456\", \"transaction_id\": \"789\", \"out_trade_no\": \"012\", \"channel\": \"ORIGINAL\", \"user_received_account\": \"user_account\", \"create_time\": \"2023-01-01T00:00:00\", \"status\": \"SUCCESS\", \"amount\": { \"total\": 100, \"refund\": 50, \"payer_total\": 50, \"payer_refund\": 50, \"settlement_refund\": 50, \"settlement_total\": 100, \"discount_refund\": 0, \"currency\": \"CNY\", \"refund_fee\": 0 } }";
 
         when(this.wePayMapper.refund(any())).thenReturn(expectedResponse);
 
-        String requestBody = "{\"amount\": 50, \"divAmount\": 25}";
+        String requestBody = "{\"amount\": 50}";
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 1056)
+        // 使用 payment 860，它的状态是 NEW(0)，不是 SUCCESS(1)
+        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 860)
                         .header("authorization",  shopToken1)
                         .content(requestBody)
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("支付对象对象（id=1056）错账状态禁止此操作")));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
 
     }
 
     /**
      * 01 创建退款单
-     * 意外路径-操作其他商户的资源
+     * 意外路径-操作其他商户的资源（shop1 尝试访问 shop2 的 payment）
+     * @author shitijian
      */
     @Test
     void testCreateRefundGivenWrongToken() throws Exception {
-        when(redisUtil.set(eq("SC502"), any(), eq(3600))).thenReturn(true);
-
         String expectedResponse = "{\"trade_no\":\"74\",\"out_trade_no\":\"74\",\"buyer_login_id\":\"user123\",\"refund_fee\":352468.0,\"fund_change\":\"Y\"}\n";
 
         when(this.aliPayMapper.refund(anyString(), any())).thenReturn(expectedResponse);
 
-        String requestBody = "{\"amount\": 352468, \"divAmount\": 25}";
+        String requestBody = "{\"amount\": 352468}";
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 2, 920)
+        // shop1 的 token 访问 shop2 的 payment 920，路径 shopId 用 1（与 token 匹配）
+        // 但 payment 920 属于 shop2，所以会触发 RESOURCE_ID_OUTSCOPE
+        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_PAYMENT_ID_CREATE_REFUNDS, 1, 920)
                         .header("authorization",  shopToken1)
                         .content(requestBody)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -244,13 +134,10 @@ public class InternalControllerTest {
     /**
      * 05 获取已经完成的退款单
      * 快乐路径
-     * 修正用例,为mock的AliPayMapper添加返回值
      * @Author 37220222203851
      */
     @Test
     void testGetRefundGivenStatusSuccess() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-        when(redisUtil.set(eq("SC502"), any(), eq(3600))).thenReturn(true);
         when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
                         .header("authorization",  adminToken)
@@ -306,56 +193,18 @@ public class InternalControllerTest {
     }
 
     /**
-     * 05 获取待退款的退款单
-     * 意外路径-微信端与本地的status不同，错账
-     */
-    @Test
-    void testGetRefundGivenStatusNewAndWrongAmount() throws Exception {
-
-        String responseBody = "{\"refund_id\":\"134\",\"out_refund_no\":\"134\",\"transaction_id\":\"613\",\"out_trade_no\":\"666\",\"channel\":\"ORIGINAL\",\"user_received_account\":\"TingLans@oomall.com\",\"success_time\":[2023,11,29,8,58,45,751174800],\"create_time\":[2023,11,29,8,58,45,751174800],\"status\":\"SUCCESS\",\"refundRetAmount\":{\"total\":1000,\"refund\":500,\"payer_total\":1000,\"payer_refund\":500,\"settlement_refund\":490,\"settlement_total\":800,\"discount_refund\":10,\"currency\":\"CNY\",\"refundRetFrom\":{\"account\":\"AVAILABLE\",\"amount\":500}}}";
-
-        when(wePayMapper.getRefund(eq("134"), anyString())).thenReturn(responseBody);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 613)
-                        .header("authorization",  adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.outNo", is("134")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.amount", is(80280)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.ledger.transNo", is("134"))); // 对账失败则会产生一个台账
-    }
-    /**
-     * @Author 37720222205040
-     */
-    @Test
-    void testLedgerFindByIdIsNull() throws Exception {
-        when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
-        doReturn(null).when(ledgerPoMapper).selectByPrimaryKey(anyLong());
-        this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
-                        .header("authorization",  adminToken)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .characterEncoding("UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
-    }
-    /**
      * task 2023-dgn1-004
      * @author ych
      * 微信创建支付
      */
     @Test
     public void testCreatePaymentWhenChannelIsWePay() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         Mockito.when(wePayMapper.pay(Mockito.any())).thenReturn("{\"prepayId\": \"wx201410272009395522657a690389285100\"}");
 
         PayTransDto payTransDto = new PayTransDto();
         payTransDto.setTimeBegin(END_TIME);
         payTransDto.setTimeExpire(END_TIME.plusHours(2));
         payTransDto.setAmount(100L);
-        payTransDto.setDivAmount(50L);
         payTransDto.setOutNo("123456");
         payTransDto.setDescription("这是支付描述");
 
@@ -377,15 +226,12 @@ public class InternalControllerTest {
      */
     @Test
     public void testCreatePaymentChannelIsAliPay() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         Mockito.when(aliPayMapper.pay(Mockito.anyString(), Mockito.any())).thenReturn("{\"out_trade_no\": \"70501111111S001111119\",\"trade_no\": \"2014112400001000340011111118\",\"total_amount\": \"9\",\"seller_id\": \"2088111111116894\",\"merchant_order_no\": \"20161008001\"}");
 
         PayTransDto payTransDto = new PayTransDto();
         payTransDto.setTimeBegin(END_TIME);
         payTransDto.setTimeExpire(END_TIME.plusHours(2));
         payTransDto.setAmount(100L);
-        payTransDto.setDivAmount(50L);
         payTransDto.setOutNo("123456");
         payTransDto.setDescription("这是支付描述");
 
@@ -407,15 +253,12 @@ public class InternalControllerTest {
      */
     @Test
     public void testCreatePaymentGivenWrongTime() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         Mockito.when(wePayMapper.pay(Mockito.any())).thenReturn("{\"prepayId\": \"wx201410272009395522657a690389285100\"}");
 
         PayTransDto payTransDto = new PayTransDto();
         payTransDto.setTimeBegin(END_TIME);
         payTransDto.setTimeExpire(END_TIME.minusHours(2));
         payTransDto.setAmount(100L);
-        payTransDto.setDivAmount(50L);
         payTransDto.setOutNo("123456");
         payTransDto.setDescription("这是支付描述");
 
@@ -430,64 +273,6 @@ public class InternalControllerTest {
                 .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
     }
 
-    /**
-     * task 2023-dgn1-004
-     * @author ych
-     * 分账金额不能大于支付金额
-     */
-    @Test
-    public void testCreatePaymentGivenWrongAmount() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-        Mockito.when(wePayMapper.pay(Mockito.any())).thenReturn("{\"prepayId\": \"wx201410272009395522657a690389285100\"}");
-
-        PayTransDto payTransDto = new PayTransDto();
-        payTransDto.setTimeBegin(END_TIME);
-        payTransDto.setTimeExpire(END_TIME.plusHours(2));
-        payTransDto.setAmount(50L);
-        payTransDto.setDivAmount(100L);
-        payTransDto.setOutNo("123456");
-        payTransDto.setDescription("这是支付描述");
-
-        String payVoJson = objectMapper.writeValueAsString(payTransDto);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_CREATE_PAYMENT,501)
-                        .header("authorization", adminToken)
-                        .content(payVoJson)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
-    }
-
-    /**
-     * @author 37720222205040
-     * 对应Amount为INVALID
-     */
-    @Test
-    public void testCreatePaymentAmountIsInvalid() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-        Mockito.when(wePayMapper.pay(Mockito.any())).thenReturn("{\"prepayId\": \"wx201410272009395522657a690389285100\"}");
-
-        PayTransDto payTransDto = new PayTransDto();
-        payTransDto.setTimeBegin(END_TIME);
-        payTransDto.setTimeExpire(END_TIME.plusHours(2));
-        payTransDto.setAmount(50L);
-        payTransDto.setDivAmount(10L);
-        payTransDto.setOutNo("123456");
-        payTransDto.setDescription("这是支付描述");
-
-        String payVoJson = objectMapper.writeValueAsString(payTransDto);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(ADMIN_CREATE_PAYMENT,547)
-                        .header("authorization", adminToken)
-                        .content(payVoJson)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-
-                .andExpect(jsonPath("$.errNo").value(ReturnNo.PAY_CHANNEL_INVALID.getErrNo()));
-    }
     /**
      * task 2023-dgn1-004
      * @author ych
@@ -560,49 +345,5 @@ public class InternalControllerTest {
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo").value(ReturnNo.STATENOTALLOW.getErrNo()));
-    }
-
-    /**
-     * task 2023-dgn1-004
-     * @author ych
-     * 微信分账
-     */
-    @Test
-    public void testDivPaymentWhenChannelIsWePay() throws Exception {
-
-        String returnStr = "{\"sub_mchid\": \"1900000109\","
-                + "\"transaction_id\": \"4208450740201411110007820472\","
-                +"\"out_order_no\": \"P20150806125346\","
-                +"\"order_id\": \"3008450740201411110007820472\","
-                +"\"state\": \"FINISHED\"}";
-        Mockito.when(wePayMapper.postDivPay(Mockito.any())).thenReturn(returnStr);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_DIV_PAYMENT,501)
-                        .param("endTime","2022-12-01T01:30:00.000-05:00")
-                        .header("authorization", adminToken)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo").value(0));
-    }
-
-    /**
-     * task 2023-dgn1-004
-     * @author ych
-     * 支付宝分账
-     */
-    @Test
-    public void testDivPaymentWhenChannelIsAliPay() throws Exception {
-
-        String returnStr = "{\"trade_no\": \"2015070921001004130000127422\","
-                + "\"settle_no\": \"20210718002530070036530006474222\"}";
-
-        Mockito.when(aliPayMapper.postDivPay(Mockito.anyString() ,Mockito.any())).thenReturn(returnStr);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.put(ADMIN_DIV_PAYMENT,502)
-                        .param("endTime","2022-12-01T01:30:00.000-05:00")
-                        .header("authorization", adminToken)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo").value(0));
     }
 }

@@ -58,28 +58,50 @@ public class PayTransVo {
     @Setter
     private String modifier;
 
+    /**
+     * @author shitijian
+     */
     public void setSuccessTime(Instant successTime)
     {
-        this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        if (successTime != null) {
+            this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
+    /**
+     * @author shitijian
+     */
     public void setTimeBegin(Instant timeBegin) {
-        this.timeBegin = LocalDateTime.ofInstant(timeBegin, LocaleContextHolder.getTimeZone().toZoneId());
+        if (timeBegin != null) {
+            this.timeBegin = LocalDateTime.ofInstant(timeBegin, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
+    /**
+     * @author shitijian
+     */
     public void setTimeExpire(Instant timeExpire) {
-
-        this.timeExpire = LocalDateTime.ofInstant(timeExpire, LocaleContextHolder.getTimeZone().toZoneId());
+        if (timeExpire != null) {
+            this.timeExpire = LocalDateTime.ofInstant(timeExpire, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
+    /**
+     * @author shitijian
+     */
     public void setGmtCreate(Instant gmtCreate) {
-
-        this.gmtCreate = LocalDateTime.ofInstant(gmtCreate, LocaleContextHolder.getTimeZone().toZoneId());
+        if (gmtCreate != null) {
+            this.gmtCreate = LocalDateTime.ofInstant(gmtCreate, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
+    /**
+     * @author shitijian
+     */
     public void setGmtModified(Instant gmtModified) {
-
-        this.gmtModified = LocalDateTime.ofInstant(gmtModified, LocaleContextHolder.getTimeZone().toZoneId());
+        if (gmtModified != null) {
+            this.gmtModified = LocalDateTime.ofInstant(gmtModified, LocaleContextHolder.getTimeZone().toZoneId());
+        }
     }
 
     public void setChannel(Channel channel) {
