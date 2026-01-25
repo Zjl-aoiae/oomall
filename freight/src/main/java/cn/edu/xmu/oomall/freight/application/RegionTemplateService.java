@@ -1,11 +1,11 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.application;
 
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
 import cn.edu.xmu.oomall.freight.application.vo.ProductItemVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
@@ -82,7 +82,7 @@ public class RegionTemplateService {
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
                         String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板",rid)));
         log.debug("deleteRegionTemplate-regionTemplate:{}",regionTemplate);
-        this.regionTemplateRepository.delete(rid);
+        this.regionTemplateRepository.delete(regionTemplate.getTemplate(), rid);
     }
 
     /**
@@ -103,14 +103,14 @@ public class RegionTemplateService {
      * @param shopId
      * @param user
      */
-    public IdNameTypeVo cloneTemplate(Long id, Long shopId, UserToken user) {
+    public IdNameTypeVo cloneTemplate(Long id, Long shopId) {
 
         Template template = this.templateReuseService.findTemplateById(shopId,id);
 
         //克隆template
         template.setId(null);
         template.setDefaultModel((byte) 0);
-        Template template1 = this.templateRepository.insert(template,user);
+        Template template1 = this.templateRepository.insert(template);
 
         //按template将所有关联的regionTemplate取出，将其id和objectId设为0重新插入数据库
         this.regionTemplateRepository.retrieveByTemplate(template).stream().forEach(regionTemplate -> {

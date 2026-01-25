@@ -3,6 +3,8 @@
 package cn.edu.xmu.oomall.freight.domain.bo;
 
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 
@@ -15,6 +17,7 @@ import java.util.*;
 @ToString(callSuper = true, doNotUseGetters = true)
 @NoArgsConstructor
 @Data
+@CopyFrom(ShopPo.class)
 public class Shop implements Serializable {
 
     /**

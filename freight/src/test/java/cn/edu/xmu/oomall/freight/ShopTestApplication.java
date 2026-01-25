@@ -2,7 +2,6 @@
 
 package cn.edu.xmu.oomall.freight;
 
-import cn.edu.xmu.javaee.core.jpa.SelectiveUpdateJpaRepositoryImpl;
 import org.apache.rocketmq.spring.annotation.RocketMQTransactionListener;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 import org.springframework.boot.SpringApplication;
@@ -24,8 +23,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         })
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@EnableJpaRepositories(value = "cn.edu.xmu.javaee.core.jpa", repositoryBaseClass = SelectiveUpdateJpaRepositoryImpl.class, basePackages = "cn.edu.xmu.oomall.freight.mapper")
-@EnableMongoRepositories(basePackages = "cn.edu.xmu.oomall.freight.mapper")
+@EnableMongoRepositories(basePackages = "cn.edu.xmu.oomall.freight.infrastructure.mapper")
 @EnableFeignClients
 @EnableDiscoveryClient
 public class ShopTestApplication {
