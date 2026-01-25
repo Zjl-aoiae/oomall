@@ -7,7 +7,7 @@ import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.ProductItemDto;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -45,7 +45,7 @@ public class InternalFreightControllerTest {
     private RedisUtil redisUtil;
     
     @MockBean
-    private RegionMapper regionMapper;
+    private RegionClient regionMapper;
     private static final String PATHS = "/internal/templates/{id}/regions/{rid}/freightprice";
 
     /**

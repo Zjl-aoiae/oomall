@@ -1,11 +1,8 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.application;
 
-import cn.edu.xmu.javaee.core.clonefactory.CloneFactory;
-import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
@@ -22,8 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 
 @Service
@@ -65,12 +60,11 @@ public class TemplateService {
      * 管理员定义运费模板
      * @param shopId
      * @param template
-     * @param user
      */
-    public IdNameTypeVo createTemplate(Long shopId, Template template, UserToken user){
+    public IdNameTypeVo createTemplate(Long shopId, Template template){
         this.shopRepository.findById(shopId);
         template.setShopId(shopId);
-        Template newTemplate =  templateRepository.insert(template,user);
+        Template newTemplate =  templateRepository.insert(template);
         return  IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
     }
 
@@ -79,12 +73,11 @@ public class TemplateService {
      * 管理员修改运费模板
      * @param shopId
      * @param template
-     * @param user
      */
 
-    public void updateTemplateById(Long shopId, Template template, UserToken user){
+    public void updateTemplateById(Long shopId, Template template){
         this.templateReuseService.findTemplateById(shopId,template.getId());
-        templateRepository.save(template,user);
+        templateRepository.update(template);
     }
 
     /**

@@ -7,6 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.DivideStrategy;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.PackAlgorithm;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
@@ -21,14 +22,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
-import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 @Repository
 @Slf4j
@@ -44,15 +44,11 @@ public class TemplateRepository {
 
     private final TemplatePoMapper templatePoMapper;
 
-    private final RegionTemplateRepository regionTemplateRepository;
-    private final RegionRepository regionRepository;
     private final RedisUtil redisUtil;
 
     @Lazy
     public TemplateRepository(TemplatePoMapper templatePoMapper, RegionTemplateRepository regionTemplateRepository, RegionRepository regionRepository, RedisUtil redisUtil) {
         this.templatePoMapper = templatePoMapper;
-        this.regionTemplateRepository = regionTemplateRepository;
-        this.regionRepository = regionRepository;
         this.redisUtil = redisUtil;
     }
 
@@ -63,8 +59,6 @@ public class TemplateRepository {
     }
 
     public Template build(Template template){
-        template.setRegionTemplateRepository(this.regionTemplateRepository);
-        template.setRegionRepository(this.regionRepository);
         DivideStrategy divideStrategy;
         PackAlgorithm packAlgorithm;
 
@@ -114,13 +108,13 @@ public class TemplateRepository {
      * 新增模板
      *
      * @param template
-     * @param user
      * @throws RuntimeException
      */
-    public Template insert(Template template, UserToken user) throws RuntimeException {
-        template.setCreator(user);
-        template.setGmtCreate(LocalDateTime.now());
-        TemplatePo po = CloneFactory.copy(new TemplatePo(), template);
+    public Template insert(Template template) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
+        template.setCreator(user.getName());
+        template.setGmtCreate(Instant.now());
+        TemplatePo po = CloneFactory.copyNotNull(new TemplatePo(), template);
         log.debug("insertTemplate: po = {}", po);
         TemplatePo newPo = templatePoMapper.save(po);
         log.debug("insertTemplate: newPo = {}", newPo);
@@ -146,17 +140,17 @@ public class TemplateRepository {
      * 修改运费模板
      *
      * @param bo
-     * @param user
      * @throws RuntimeException
      */
-    public void save(Template bo, UserToken user) throws RuntimeException {
-        log.debug("saveTemplateById: bo ={}, user = {}", bo, user);
+    public void update(Template bo) {
+        log.debug("saveTemplateById: bo ={}, user = {}", bo);
         if (bo.getId().equals(null)) {
             throw new IllegalArgumentException("save: template id is null");
         }
-        bo.setModifier(user);
-        bo.setGmtModified(LocalDateTime.now());
-        TemplatePo po = CloneFactory.copy(new TemplatePo(), bo);
+        UserToken user = UserContext.getLoginUser();
+        bo.setModifier(user.getName());
+        bo.setGmtModified(Instant.now());
+        TemplatePo po = CloneFactory.copyNotNull(new TemplatePo(), bo);
         TemplatePo retPo = this.templatePoMapper.save(po);
         if (retPo.getId().equals(IDNOTEXIST)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));

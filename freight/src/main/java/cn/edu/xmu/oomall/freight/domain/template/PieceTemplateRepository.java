@@ -42,7 +42,7 @@ public class PieceTemplateRepository implements TemplateRepositoryInf {
         savedPo = CloneFactory.copyNotNull(savedPo, (PieceTemplate) bo);
         log.debug("savedPo:{}",savedPo);
 
-        PieceTemplatePo retp = this.mapper.save(po);
+        PieceTemplatePo retp = this.mapper.save(savedPo);
         log.debug("PieceTemplatePo:{}",retp);
     }
 
