@@ -9,7 +9,7 @@ import lombok.Getter;
 @Builder
 @Getter // 没有get方法没办法序列化
 public class ConsigneeVo {
-    private String name;
+    private String consignee;
     private String mobile;
     private Long regionId;
     private String address;

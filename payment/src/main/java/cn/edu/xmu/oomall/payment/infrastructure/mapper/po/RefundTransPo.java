@@ -12,7 +12,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @Entity
-@Table(name = "payment_refund_trans", schema = "payment")
+@Table(name = "payment_refund_trans")
 public class RefundTransPo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,16 +42,6 @@ public class RefundTransPo {
     @Size(max = 128)
     @Column(name = "user_received_account", length = 128)
     private String userReceivedAccount;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "pay_trans_id", nullable = false)
-    private PayTransPo payTrans;
-
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "account_id", nullable = false)
-    private AccountPo account;
 
     @Size(max = 128)
     @Column(name = "creator", length = 128)

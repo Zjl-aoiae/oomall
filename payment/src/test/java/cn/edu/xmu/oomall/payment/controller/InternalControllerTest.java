@@ -2,10 +2,8 @@ package cn.edu.xmu.oomall.payment.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.PayTransDto;
-import cn.edu.xmu.oomall.payment.infrastructure.mapper.generator.LedgerPoMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.AliPayMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -52,8 +50,7 @@ public class InternalControllerTest {
     private WePayMapper wePayMapper;
     @MockBean
     private AliPayMapper aliPayMapper;
-    @SpyBean
-    private LedgerPoMapper ledgerPoMapper;
+
     private static String adminToken;
     private final String ADMIN_CREATE_PAYMENT = "/internal/accounts/{id}/payments";
     private final String ADMIN_CANCEL_PAYMENT = "/internal/shops/{shopId}/payments/{id}";
@@ -91,7 +88,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.transNo", is("74")));
     }
 
@@ -117,7 +114,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.transNo", is("10")));
 
     }
@@ -142,7 +139,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.PAY_REFUND_MORE.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_REFUND_MORE.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("退款金额超过支付对象(id=875)的金额")));
     }
 
@@ -168,7 +165,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.PAY_DIVREFUND_MORE.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_DIVREFUND_MORE.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("分账退回金额超过支付对象(id=878)的支付分账金额")));
     }
 
@@ -192,7 +189,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FIELD_NOTVALID.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FIELD_NOTVALID.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("分账退回金额不能大于退款金额")));
     }
 
@@ -216,7 +213,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.STATENOTALLOW.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errmsg", is("支付对象对象（id=1056）错账状态禁止此操作")));
 
     }
@@ -241,7 +238,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -260,7 +257,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.outNo", is("3518")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.amount", is(216312)));
 
@@ -282,7 +279,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.outNo", is("134")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.amount", is(80280)));
     }
@@ -303,7 +300,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.outNo", is("134")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.amount", is(80280)));
     }
@@ -324,7 +321,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.outNo", is("134")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.amount", is(80280)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.ledger.transNo", is("134"))); // 对账失败则会产生一个台账
@@ -341,7 +338,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
     /**
      * task 2023-dgn1-004
@@ -370,7 +367,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(jsonPath("$.errno").value(1));
+                .andExpect(jsonPath("$.errNo").value(1));
     }
 
     /**
@@ -400,7 +397,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(jsonPath("$.errno").value(1));
+                .andExpect(jsonPath("$.errNo").value(1));
     }
 
     /**
@@ -430,7 +427,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
     }
 
     /**
@@ -460,7 +457,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isBadRequest())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.FIELD_NOTVALID.getErrNo()));
     }
 
     /**
@@ -489,7 +486,7 @@ public class InternalControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON))
 
-                .andExpect(jsonPath("$.errno").value(ReturnNo.PAY_CHANNEL_INVALID.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.PAY_CHANNEL_INVALID.getErrNo()));
     }
     /**
      * task 2023-dgn1-004
@@ -505,7 +502,7 @@ public class InternalControllerTest {
                         .header("authorization", shopToken1)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -522,7 +519,7 @@ public class InternalControllerTest {
                         .header("authorization", shopToken1)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.STATENOTALLOW.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.STATENOTALLOW.getErrNo()));
     }
 
     /**
@@ -542,7 +539,7 @@ public class InternalControllerTest {
                         .header("authorization", shopToken1)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -562,7 +559,7 @@ public class InternalControllerTest {
                         .header("authorization", shopToken2)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(ReturnNo.STATENOTALLOW.getErrNo()));
+                .andExpect(jsonPath("$.errNo").value(ReturnNo.STATENOTALLOW.getErrNo()));
     }
 
     /**
@@ -585,7 +582,7 @@ public class InternalControllerTest {
                         .header("authorization", adminToken)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 
     /**
@@ -606,6 +603,6 @@ public class InternalControllerTest {
                         .header("authorization", adminToken)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errno").value(0));
+                .andExpect(jsonPath("$.errNo").value(0));
     }
 }

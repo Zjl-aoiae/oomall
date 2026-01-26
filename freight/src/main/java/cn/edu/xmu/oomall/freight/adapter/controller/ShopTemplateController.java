@@ -42,8 +42,7 @@ public class ShopTemplateController {
     @PostMapping("/templates")
     public ReturnObject createTemplate(
             @PathVariable("shopId") Long shopId,
-            @Validated @RequestBody TemplateDto dto,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @Validated @RequestBody TemplateDto dto
     ) {
         Template template = CloneFactory.copy(new Template(), dto);
         if (dto.getType().equals(TemplateDto.WEIGHT)) {
@@ -52,7 +51,7 @@ public class ShopTemplateController {
             template.setTemplateBean(Template.PIECE);
         }
 
-        IdNameTypeVo ret = this.templateService.createTemplate(shopId, template, user);
+        IdNameTypeVo ret = this.templateService.createTemplate(shopId, template);
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), ret);
     }
 
@@ -78,10 +77,9 @@ public class ShopTemplateController {
     @PostMapping("/templates/{id}/clone")
     public ReturnObject cloneTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @PathVariable("id") Long id
     ) {
-        IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId, user);
+        IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId);
 
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), vo);
 
@@ -109,12 +107,11 @@ public class ShopTemplateController {
     public ReturnObject updateTemplateById(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody TemplateDto vo,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @Validated @RequestBody TemplateDto dto
     ) {
-        Template template = CloneFactory.copy(new Template(), vo);
+        Template template = CloneFactory.copy(new Template(), dto);
         template.setId(id);
-        templateService.updateTemplateById(shopId, template, user);
+        this.templateService.updateTemplateById(shopId, template);
         return new ReturnObject(ReturnNo.OK);
     }
 

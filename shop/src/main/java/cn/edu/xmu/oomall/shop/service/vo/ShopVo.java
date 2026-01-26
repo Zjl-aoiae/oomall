@@ -2,124 +2,78 @@
 package cn.edu.xmu.oomall.shop.service.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
+import cn.edu.xmu.oomall.shop.dao.bo.Shop;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.context.i18n.LocaleContextHolder;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({Shop.class})
+@NoArgsConstructor
+@Getter
 public class ShopVo {
+    @Setter
     private Long id;
+    @Setter
     private String name;
+    @Setter
     private Long deposit;
+    @Setter
     private Long depositThreshold;
+    @Setter
     private Byte status;
     private ConsigneeVo consignee;
+    @Setter
     private Integer freeThreshold;
-    private IdNameTypeVo creator;
-    private IdNameTypeVo modifier;
+    @Setter
+    private String creator;
+    @Setter
+    private String modifier;
     private LocalDateTime gmtCreate;
     private LocalDateTime gmtModified;
 
-    public ShopVo(Shop shop){
-        super();
-        CloneFactory.copy(this, shop);
-        this.creator = IdNameTypeVo.builder().id(shop.getCreatorId()).name(shop.getCreatorName()).build();
-        this.modifier = IdNameTypeVo.builder().id(shop.getModifierId()).name(shop.getModifierName()).build();
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
+    public void setGmtCreate(Instant gmtCreate){
+        if (gmtCreate != null) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
-    public Long getId() {
-        return id;
+    public void setGmtModified(Instant gmtModified){
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    /**
+     * 设置联系人信息（CloneFactory调用，接收String参数）
+     */
+    public void setConsignee(String consignee) {
+        // CloneFactory会调用此方法，但我们需要在Service中手动设置ConsigneeVo
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Long getDeposit() {
-        return deposit;
-    }
-
-    public void setDeposit(Long deposit) {
-        this.deposit = deposit;
-    }
-
-    public Long getDepositThreshold() {
-        return depositThreshold;
-    }
-
-    public void setDepositThreshold(Long depositThreshold) {
-        this.depositThreshold = depositThreshold;
-    }
-
-    public Byte getStatus() {
-        return status;
-    }
-
-    public void setStatus(Byte status) {
-        this.status = status;
-    }
-
-    public ConsigneeVo getConsignee() {
-        return consignee;
-    }
-
-    public void setConsignee1(ConsigneeVo consignee) {
+    /**
+     * 设置联系人信息（Service调用，接收ConsigneeVo参数）
+     */
+    public void setConsignee(ConsigneeVo consignee) {
         this.consignee = consignee;
     }
 
-
-    public Integer getFreeThreshold() {
-        return freeThreshold;
+    public void setAddress(String address) {
+        // 为CloneFactory预留
     }
 
-    public void setFreeThreshold(Integer freeThreshold) {
-        this.freeThreshold = freeThreshold;
+    public void setMobile(String mobile) {
+        // 为CloneFactory预留
     }
 
-    public IdNameTypeVo getCreator() {
-        return creator;
-    }
-
-    public void setCreator(IdNameTypeVo creator) {
-        this.creator = creator;
-    }
-
-    public IdNameTypeVo getModifier() {
-        return modifier;
-    }
-
-    public void setModifier(IdNameTypeVo modifier) {
-        this.modifier = modifier;
-    }
-
-    public LocalDateTime getGmtCreate() {
-        return gmtCreate;
-    }
-
-    public void setGmtCreate(LocalDateTime gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-
-    public LocalDateTime getGmtModified() {
-        return gmtModified;
-    }
-
-    public void setGmtModified(LocalDateTime gmtModified) {
-        this.gmtModified = gmtModified;
+    public void setRegionId(Long regionId) {
+        // 为CloneFactory预留
     }
 }

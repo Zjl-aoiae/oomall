@@ -2,19 +2,13 @@
 package cn.edu.xmu.oomall.payment.adapter.controller;
 
 import cn.edu.xmu.javaee.core.aop.Audit;
-import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.ReturnObject;
-import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.model.*;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.AccountDto;
 import cn.edu.xmu.oomall.payment.domain.bo.Account;
-import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
-import cn.edu.xmu.oomall.payment.domain.bo.RefundTrans;
-import cn.edu.xmu.oomall.payment.service.ChannelService;
-import cn.edu.xmu.oomall.payment.service.PaymentService;
-import cn.edu.xmu.oomall.payment.service.RefundService;
-import cn.edu.xmu.oomall.payment.service.vo.*;
+import cn.edu.xmu.oomall.payment.application.ChannelService;
+import cn.edu.xmu.oomall.payment.application.PaymentService;
+import cn.edu.xmu.oomall.payment.application.RefundService;
+import cn.edu.xmu.oomall.payment.application.vo.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,11 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 /**
  * 管理人员的接口
@@ -49,42 +40,36 @@ public class ShopController {
      */
     @Audit(departName = "shops")
     @GetMapping("/accounts")
-    @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject retrieveAccount(@PathVariable Long shopId,
                                         @RequestParam(required = false, defaultValue = "1") Integer page,
                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize) {
-        List<Account> accountList = this.channelService.retrieveAccount(shopId, page, pageSize);
-        PageDto<FullAccountVo> pageDto = new PageDto<>(accountList.stream().map(o -> CloneFactory.copy(new FullAccountVo(o), o)).collect(Collectors.toList()), page, pageSize);
-        return new ReturnObject(pageDto);
+        PageInfo<FullAccountVo> accountList = this.channelService.retrieveAccount(shopId, page, pageSize);
+        return new ReturnObject(accountList);
     }
 
     /**
      *签约支付渠道
      */
     @Audit(departName = "shops")
-    @Transactional(propagation = Propagation.REQUIRED)
     @PostMapping("/channels/{id}/accounts")
     public ReturnObject createAccounts(@PathVariable("shopId") Long shopId,
                                        @PathVariable("id") Long id,
-                                       @Validated @RequestBody AccountDto vo,
-                                       @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
+                                       @Validated @RequestBody AccountDto vo){
         Account newAccount = new Account();
         newAccount.setSubMchid(vo.getSubMchid());
         newAccount.setShopId(shopId);
-        Account account = this.channelService.createAccount(id, newAccount, user);
-        SimpleAccountVo dto = CloneFactory.copy(new SimpleAccountVo(), account);
-        return new ReturnObject(ReturnNo.CREATED, dto);
+        SimpleAccountVo account = this.channelService.createAccount(id, newAccount);
+        return new ReturnObject(ReturnNo.CREATED, account);
     }
 
     /**
      * 获得商铺支付渠道
      */
     @GetMapping("/accounts/{id}")
-    @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findAccoutById(@PathVariable("shopId") Long shopId,
                                          @PathVariable("id") Long id){
-         Account account = this.channelService.findAccountById(shopId, id);
-        return new ReturnObject(new FullAccountVo(account));
+        FullAccountVo account = this.channelService.findAccountById(shopId, id);
+        return new ReturnObject(account);
     }
 
     /**
@@ -93,8 +78,8 @@ public class ShopController {
     @DeleteMapping("/accounts/{id}")
     @Audit(departName = "shops")
     public ReturnObject cancelAccount(@PathVariable("shopId") Long shopId,
-                                       @PathVariable("id") Long id, @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        this.channelService.cancelAccount(shopId, id, user);
+                                       @PathVariable("id") Long id){
+        this.channelService.cancelAccount(shopId, id);
         return new ReturnObject();
     }
 
@@ -104,9 +89,8 @@ public class ShopController {
     @Audit(departName = "shops")
     @PutMapping("/accounts/{id}/valid")
     public ReturnObject validAccount(@PathVariable("shopId") Long shopId,
-                                               @PathVariable("id") Long id,
-                                               @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        this.channelService.validAccount(shopId, id, user);
+                                               @PathVariable("id") Long id) {
+        this.channelService.validAccount(shopId, id);
         return new ReturnObject();
     }
 
@@ -116,9 +100,8 @@ public class ShopController {
     @Audit(departName = "shops")
     @PutMapping("/accounts/{id}/invalid")
     public ReturnObject invalidAccount(@PathVariable("shopId") Long shopId,
-                                                 @PathVariable("id") Long id,
-                                                 @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        this.channelService.invalidAccount(shopId, id, user);
+                                                 @PathVariable("id") Long id) {
+        this.channelService.invalidAccount(shopId, id);
         return new ReturnObject();
     }
 
@@ -129,35 +112,15 @@ public class ShopController {
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findRefundById(@PathVariable Long shopId, @PathVariable Long id) {
-        RefundTrans trans= this.refundService.findRefundById(shopId, id);
-        return new ReturnObject(new RefundTransVo(trans));
-    }
-
-    /**
-     * 调账
-     * @author Rui Li
-     * task 2023-dgn1-005
-     */
-    @PutMapping("/refunds/{id}")
-    @Audit(departName = "shops")
-    @Transactional(propagation = Propagation.REQUIRED)
-    public ReturnObject adjustRefund(@PathVariable Long shopId,
-                                     @PathVariable Long id,
-                                     @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        // 只有管理员可以调账
-        if(!shopId.equals(PLATFORM)){
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "退款单", id, shopId));
-        }
-        this.refundService.adjustRefund(shopId, id, user);
-        return new ReturnObject();
+        RefundTransVo trans= this.refundService.findRefundById(shopId, id);
+        return new ReturnObject(trans);
     }
 
     @GetMapping("/payments/{id}")
     @Audit(departName = "shops")
     public ReturnObject getPayment(@PathVariable Long shopId, @PathVariable Long id) {
-        PayTrans payTrans = this.paymentService.findPayment(shopId, id);
-        PayTransVo fullPaymentDto = new PayTransVo(payTrans);
-        return new ReturnObject(fullPaymentDto);
+        PayTransVo payTrans = this.paymentService.findPayment(shopId, id);
+        return new ReturnObject(payTrans);
     }
 
     /**
@@ -170,16 +133,14 @@ public class ShopController {
     public ReturnObject retrieveRefunds(@PathVariable Long shopId,
                                         @PathVariable Long id,
                                         @RequestParam(required = false) String transNo,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime beginTime,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant beginTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant endTime,
                                         @RequestParam(required = false) Integer status,
                                         @RequestParam(required = false,defaultValue = "1") Integer page,
                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize){
 
-        List<RefundTrans> trans = this.refundService.retrieveRefunds(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
-        PageDto<SimpleRefundVo> dto =new PageDto<>(trans.stream().map(o -> CloneFactory.copy(new SimpleRefundVo(), o)).collect(Collectors.toList()), page, pageSize);
-
-        return new ReturnObject(dto);
+        PageInfo<SimpleRefundVo> trans = this.refundService.retrieveRefunds(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
+        return new ReturnObject(trans);
     }
 
     /**
@@ -198,27 +159,8 @@ public class ShopController {
                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         //删去关于时间的判断 上层会赋值
-        List<PayTrans> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
-        PageDto<SimpleTransVo> dto = new PageDto<>(payTrans.stream().map(o ->new SimpleTransVo(o)).collect(Collectors.toList()), page, pageSize);
-        return new ReturnObject(dto);
+        PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
+        return new ReturnObject(payTrans);
     }
 
-    /**
-     * 调账
-     * @author ych
-     * task 2023-dgn1-004
-     */
-    @PutMapping("/payments/{id}")
-    @Audit(departName = "shops")
-    @Transactional(propagation = Propagation.REQUIRED)
-    public ReturnObject adjustPayment(@PathVariable Long shopId,
-                                      @PathVariable Long id,
-                                      @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        // 只有管理员可以调账
-        if(!shopId.equals(PLATFORM)){
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "支付交易", id, shopId));
-        }
-        this.paymentService.adjustPayment(shopId, id, user);
-        return new ReturnObject();
-    }
 }

@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -13,8 +14,7 @@ import java.util.List;
  * */
 @ToString
 @NoArgsConstructor
-@Getter
-@Setter
+@Data
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class GetRefundRetObj {
     /*可选*/
@@ -29,6 +29,6 @@ public class GetRefundRetObj {
      * */
     private List<RefundRoyaltyResult> refund_royaltys;
     @DateTimeFormat(pattern = "yyyy-MM-dd HH-mm-ss")
-    private LocalDateTime gmt_refund_pay; // 需要在入参的query_options中指定"gmt_refund_pay"值时才返回该字段信息。
+    private Instant gmt_refund_pay; // 需要在入参的query_options中指定"gmt_refund_pay"值时才返回该字段信息。
 }
 

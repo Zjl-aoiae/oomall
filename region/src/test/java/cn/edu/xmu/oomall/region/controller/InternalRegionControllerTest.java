@@ -10,6 +10,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -30,7 +31,7 @@ import static org.hamcrest.CoreMatchers.is;
 class InternalRegionControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     private static final String PARENTS = "/internal/regions/{id}/parents";
 
@@ -42,7 +43,7 @@ class InternalRegionControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(PARENTS, 6)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(5)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == '4')].name", hasItem("东华门街道办事处")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == '3')].name", hasItem("东城区")))
@@ -66,7 +67,7 @@ class InternalRegionControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get(PARENTS, 6)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(5)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == 4)].name", hasItem("东华门街道办事处")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data[?(@.id == 3)].name", hasItem("东城区")))

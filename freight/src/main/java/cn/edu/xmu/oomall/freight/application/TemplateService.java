@@ -7,6 +7,8 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
 import cn.edu.xmu.oomall.freight.domain.ShopRepository;
@@ -22,8 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 
 @Service
@@ -65,12 +65,11 @@ public class TemplateService {
      * 管理员定义运费模板
      * @param shopId
      * @param template
-     * @param user
      */
-    public IdNameTypeVo createTemplate(Long shopId, Template template, UserToken user){
+    public IdNameTypeVo createTemplate(Long shopId, Template template){
         this.shopRepository.findById(shopId);
         template.setShopId(shopId);
-        Template newTemplate =  templateRepository.insert(template,user);
+        Template newTemplate =  templateRepository.insert(template);
         return  IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
     }
 
@@ -79,7 +78,6 @@ public class TemplateService {
      * 管理员修改运费模板
      * @param shopId
      * @param template
-     * @param user
      */
 
     @Transactional

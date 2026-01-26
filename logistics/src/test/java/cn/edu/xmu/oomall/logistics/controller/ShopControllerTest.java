@@ -3,7 +3,6 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.ContractPoMapper;
@@ -169,7 +168,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.CREATED.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.logistics.name").value("极兔速递"))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.quota").value("8"));
 
@@ -203,7 +202,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].logistics.name",is("顺丰快递")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[1].logistics.name",is("极兔速递")));
 
@@ -235,7 +234,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -263,7 +262,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().is5xxServerError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(2));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(2));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -291,7 +290,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(4));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(4));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -317,7 +316,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -341,7 +340,7 @@ public class ShopControllerTest {
                                 .contentType("application/json;charset=UTF-8")
                                 .content(json))
                 .andExpect(MockMvcResultMatchers.status().isNotFound()) // 改为期望的状态码
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(4)); // 返回的错误码
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(4)); // 返回的错误码
 
         // 打印结果
         resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -366,7 +365,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -384,7 +383,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -411,7 +410,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -436,7 +435,7 @@ public class ShopControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -462,7 +461,7 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -486,7 +485,7 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -511,7 +510,7 @@ public class ShopControllerTest {
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno").value(ReturnNo.OK.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
 
         // display:
 //        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");

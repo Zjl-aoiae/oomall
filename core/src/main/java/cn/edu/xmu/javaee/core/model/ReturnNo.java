@@ -8,7 +8,7 @@ import java.util.Map;
  * 各模块公用的错误码
  * @author Ming Qiu
  */
-public enum ReturnNo {
+public enum ReturnNo implements ErrorNo {
 
     OK(0,"ReturnNo.OK"),
     CREATED(1, "ReturnNo.CREATED", 201),
@@ -25,17 +25,8 @@ public enum ReturnNo {
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
-    AUTH_NEED_LOGIN(45, "需要登录"),
-    AUTH_INVALID_JWT(46, "JWT无效"),
-    /**************************************
-     *  支付模块
-     ************************************/
-    PAY_CHANNEL_INVALID(102,"%s支付渠道无效"),
-    PAY_CHANNEL_EXIST(103,"商铺(id=%d)的支付渠道(id=%d)已经存在"),
-    PAY_REFUND_MORE(104,"退款金额超过支付对象(id=%d)的金额"),
-    PAY_DIVREFUND_MORE(105,"分账退回金额超过支付对象(id=%d)的支付分账金额"),
+    NEED_LOGIN(32, "ReturnNo.NEED_LOGIN"),
 
-    PAY_INVOKEAPI_ERROR(106, "调用%s接口失败"),
 
     /***************************************************
      *    商铺模块错误码
@@ -106,13 +97,6 @@ public enum ReturnNo {
      **************************************************/
     ORDER_CHANGENOTALLOW(801,"订单(id=%d)地址费用变化"),
     ITEM_OVERMAXQUANTITY(802,"销售对象(id=%d)的数量(%d)操过单次可购买数量(%d)"),
-
-
-    /**************************************
-     *  地区模块
-     ************************************/
-    REGION_ABANDONE(901, "地区(id=%d)已废弃"),
-    REGION_INVALID(902, "地区(id=%d)不是有效状态"),
 
 
     /**************************************

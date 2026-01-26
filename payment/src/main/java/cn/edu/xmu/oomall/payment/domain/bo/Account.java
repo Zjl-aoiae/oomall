@@ -2,17 +2,19 @@
 package cn.edu.xmu.oomall.payment.domain.bo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.javaee.core.clonefactory.CopyNotNullTo;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
-import cn.edu.xmu.oomall.payment.domain.ChannelDao;
-import cn.edu.xmu.oomall.payment.domain.PayTransDao;
-import cn.edu.xmu.oomall.payment.domain.AccountDao;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.oomall.payment.domain.ChannelRepository;
+import cn.edu.xmu.oomall.payment.domain.PayTransRepostory;
+import cn.edu.xmu.oomall.payment.domain.AccountRepository;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.PostPayTransAdaptorVo;
 import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.AccountPo;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
@@ -31,29 +33,26 @@ import static cn.edu.xmu.oomall.payment.domain.bo.PayTrans.NEW;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({AccountPo.class})
-@CopyTo(AccountPo.class)
+@CopyNotNullTo(AccountPo.class)
 @Slf4j
 public class Account implements Serializable {
 
     /**
      * 有效
      */
-    @ToString.Exclude
     @JsonIgnore
     public static Byte VALID = 0;
     /**
      * 无效
      */
-    @ToString.Exclude
     @JsonIgnore
     public static Byte INVALID = 1;
 
     /**
      *  删除
      */
-    @ToString.Exclude
     @JsonIgnore
-    public static Byte DELETE = 2;
+    public static Byte ABANDONED = 2;
 
     /**
      * 允许的状态迁移
@@ -68,7 +67,7 @@ public class Account implements Serializable {
             put(INVALID, new HashSet<>(){
                 {
                     add(VALID);
-                    add(DELETE);
+                    add(ABANDONED);
                 }
             });
         }
@@ -79,9 +78,9 @@ public class Account implements Serializable {
      */
     public static final Map<Byte, String> STATUSNAMES = new HashMap(){
         {
-            put(VALID, "有效");
-            put(INVALID, "无效");
-            put(DELETE, "删除");
+            put(VALID, "Obj.VALID");
+            put(INVALID, "Obj.INVALID");
+            put(ABANDONED, "Obj.ABANDONED");
         }
     };
     /**
@@ -154,12 +153,12 @@ public class Account implements Serializable {
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private ChannelDao channelDao;
+    private ChannelRepository channelRepository;
 
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private AccountDao accountDao;
+    private AccountRepository accountRepository;
 
     @ToString.Exclude
     @JsonIgnore
@@ -170,9 +169,9 @@ public class Account implements Serializable {
     }
 
     public Channel getChannel(){
-        if (Objects.isNull(this.channel) && Objects.nonNull(this.channelDao)){
+        if (Objects.isNull(this.channel) && Objects.nonNull(this.channelRepository)){
             log.debug("getChannel: this.channelId = {}", this.channelId);
-            this.channel = this.channelDao.findById(this.channelId);
+            this.channel = this.channelRepository.findById(this.channelId);
         }
         return this.channel;
     }
@@ -180,9 +179,9 @@ public class Account implements Serializable {
     /**
      * 解约账户
      */
-    public String cancel(UserToken user){
+    public String cancel(){
         //如果该商铺支付渠道的状态是有效的，不允许删除
-        String key =  this.changeStatus(DELETE, user);
+        String key =  this.changeStatus(ABANDONED);
         this.payAdaptor.cancelChannel(this);
         return key;
     }
@@ -199,56 +198,54 @@ public class Account implements Serializable {
 
     /**
      * 有效商户支付渠道
-     * @param user
      */
-    public String valid(UserToken user){
-        return this.changeStatus(VALID, user);
+    public String valid(){
+        return this.changeStatus(VALID);
     }
 
     /**
      * 无效商户支付渠道
-     * @param user
      */
-    public String invalid(UserToken user){
-        return this.changeStatus(INVALID, user);
+    public String invalid(){
+        return this.changeStatus(INVALID);
     }
 
     /**
      * 修改状态
      * @param status 状态
-     * @param user 操作者
      * @return
      */
-    private String changeStatus(Byte status, UserToken user){
+    private String changeStatus(Byte status){
         if (!this.allowStatus(status)){
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "商铺", this.id, STATUSNAMES.get(this.status)));
+            String[] args = new String[]{"${Account.name}", this.id.toString(), String.format("${%s}",Channel.STATUSNAMES.get(this.status))};
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         Account newAccount = new Account();
         newAccount.setStatus(status);
         newAccount.setId(id);
         newAccount.setChannelId(this.channelId);
-        return this.accountDao.update(newAccount, user);
+        return this.accountRepository.update(newAccount);
     }
     @ToString.Exclude
     @JsonIgnore
     @Setter
-    private PayTransDao payTransDao;
+    private PayTransRepostory payTransRepostory;
 
     /**
      * 创建支付
      * @param payTrans 支付交易值对象
-     * @param user 操作者
      * @return 支付渠道返回值
      * modified by ych
      * task-2023-dgn1-004
      */
-    public PostPayTransAdaptorVo createPayment(PayTrans payTrans, UserToken user){
+    public PostPayTransAdaptorVo createPayment(PayTrans payTrans){
         if (this.status.equals(INVALID)) {
-            throw new BusinessException(ReturnNo.PAY_CHANNEL_INVALID, String.format(ReturnNo.PAY_CHANNEL_INVALID.getMessage(), this.getChannel().getName()));
+            String[] args = new String[]{this.getChannel().getName()};
+            throw new BusinessException(PaymentReturnNo.CHANNEL_INVALID, JacksonUtil.toJson(args));
         }
         payTrans.setShopId(this.shopId);
         payTrans.setStatus(NEW);
-        PayTrans newObj = this.payTransDao.insert(payTrans, user);
+        PayTrans newObj = this.payTransRepostory.insert(payTrans);
         log.debug("createPayment: payAdaptor = {}, newObj = {}", payAdaptor, newObj);
 
         PostPayTransAdaptorVo adaptorVo = this.payAdaptor.createPayment(newObj);
@@ -258,7 +255,7 @@ public class Account implements Serializable {
             updateTrans.setPrepayId(adaptorVo.getPrepayId());
         }
         adaptorVo.setId(newObj.getId());
-        this.payTransDao.update(updateTrans, user);
+        this.payTransRepostory.update(updateTrans);
 
         log.debug("createPayment: dto = {}", adaptorVo);
         return adaptorVo;

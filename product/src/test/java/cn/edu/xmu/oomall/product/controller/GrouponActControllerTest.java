@@ -58,7 +58,7 @@ public class GrouponActControllerTest {
                         .param("beginTime", LocalDateTime.now().minusYears(20L).toString())
                         .param("endTime", LocalDateTime.now().plusYears(20L).toString()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
@@ -77,7 +77,7 @@ public class GrouponActControllerTest {
                         .param("beginTime", LocalDateTime.now().minusYears(20L).toString())
                         .param("endTime", LocalDateTime.now().plusYears(20L).toString()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
@@ -94,7 +94,7 @@ public class GrouponActControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .param("shopId", "6"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(0)));
@@ -111,7 +111,7 @@ public class GrouponActControllerTest {
                         .param("beginTime", LocalDateTime.now().minusYears(20L).toString())
                         .param("endTime", LocalDateTime.now().plusYears(20L).toString()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(2)))
@@ -131,7 +131,7 @@ public class GrouponActControllerTest {
                         .param("beginTime", LocalDateTime.now().minusYears(20L).toString())
                         .param("endTime", LocalDateTime.now().plusYears(20L).toString()))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(0)));
@@ -162,7 +162,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}", 100)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("团购活动test")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.thresholds[?(@.quantity == '30')].percentage", is(List.of(10))))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.thresholds[?(@.quantity == '100')].percentage", is(List.of(50))))
@@ -188,7 +188,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}", 100)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     // 成功返回团购活动详情（without redis）
@@ -200,7 +200,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}", 4)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("团购活动2")))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(4)));
     }
@@ -214,7 +214,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}", 5)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     // 返回团购活动详情失败（without redis，id不存在）
@@ -226,7 +226,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}", 1000)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
 
@@ -244,7 +244,7 @@ public class GrouponActControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.get("/groupons/{id}/products", 4)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list.length()", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.page", is(1)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pageSize", is(10)))

@@ -2,36 +2,24 @@
 package cn.edu.xmu.oomall.shop.controller.dto;
 
 
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.Valid;
 
 /**
  */
 @NoArgsConstructor
+@Data
 public class ShopDto {
-    @NotBlank(message = "店铺名称不能为空")
+    @NotBlank(message = "{Shop.name.notblank}")
     private String name;
 
     /**
      * 联系人信息
      */
+    @Valid
     private ShopConsigneeDto consignee;
 
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public ShopConsigneeDto getConsignee1() {
-        return consignee;
-    }
-
-    public void setConsignee(ShopConsigneeDto consignee) {
-        this.consignee = consignee;
-    }
 }

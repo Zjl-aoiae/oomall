@@ -1,34 +1,36 @@
 package cn.edu.xmu.oomall.shop.controller.dto;
 
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * 店家修改店铺信息请求体
  */
 @NoArgsConstructor
+@Data
 public class ShopModifyDto {
     /**
-     * 联系人信息
+     * 联系人姓名
      */
-    ShopConsigneeDto consignee;
+    private String consignee;
+
+    /**
+     * 联系电话
+     */
+    private String mobile;
+
+    /**
+     * 联系地址
+     */
+    private String address;
+
+    /**
+     * 地区id
+     */
+    private Long regionId;
 
     /**
      * 商铺免邮金额
      */
-    Integer freeThreshold;
-
-    public ShopConsigneeDto getConsignee1() {
-        return consignee;
-    }
-
-    public void setConsignee(ShopConsigneeDto consignee) {
-        this.consignee = consignee;
-    }
-
-    public Integer getFreeThreshold() {
-        return freeThreshold;
-    }
-
-    public void setFreeThreshold(Integer freeThreshold) {
-        this.freeThreshold = freeThreshold;
-    }
+    private Integer freeThreshold;
 }
