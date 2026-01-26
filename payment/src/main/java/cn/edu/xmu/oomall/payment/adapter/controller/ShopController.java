@@ -128,7 +128,7 @@ public class ShopController {
      * modified By Rui Li
      * task 2023-dgn1-005
      */
-    @GetMapping("/channels/{id}/refund")
+    @GetMapping("/channels/{id}/refunds")
     @Audit(departName = "shops")
     public ReturnObject retrieveRefunds(@PathVariable Long shopId,
                                         @PathVariable Long id,

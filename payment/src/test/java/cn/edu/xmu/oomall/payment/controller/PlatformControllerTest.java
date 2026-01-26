@@ -13,6 +13,7 @@ import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.PayTransPo;
 import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.RefundTransPo;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.AliPayMapper;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -85,7 +86,7 @@ public class PlatformControllerTest {
     private final String ADMIN_GET_PAYMENT = "/shops/{shopId}/payments/{id}";
     private final String ADMIN_ADJUST_PAYMENT = "/shops/{shopId}/payments/{id}";
     private final String ADMIN_REFUNDS_ID = "/shops/{shopId}/refund/{id}";
-    private final String ADMIN_CHANNELS_ID_REFUNDS = "/shops/{shopId}/channels/{id}/refund";
+    private final String ADMIN_CHANNELS_ID_REFUNDS = "/shops/{shopId}/channels/{id}/refunds";
 
     @BeforeAll
     static void setUp() {
@@ -458,7 +459,7 @@ public class PlatformControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .characterEncoding("UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_CHANNEL_INVALID.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(PaymentReturnNo.CHANNEL_INVALID.getErrNo())));
     }
 //
 //    /**
@@ -784,7 +785,7 @@ public class PlatformControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().is(200))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_INVOKEAPI_ERROR.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(PaymentReturnNo.INVOKEAPI_ERROR.getErrNo())));
     }
     /**
      * @author huangzian
@@ -803,7 +804,7 @@ public class PlatformControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_INVOKEAPI_ERROR.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(PaymentReturnNo.INVOKEAPI_ERROR.getErrNo())));
     }
 
     /**
@@ -850,7 +851,7 @@ public class PlatformControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete(ADMIN_DEL_ACCOUNTS, 8,545)
                         .header("authorization", shop8Token))
                 .andExpect(MockMvcResultMatchers.status().is(200))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_INVOKEAPI_ERROR.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(PaymentReturnNo.INVOKEAPI_ERROR.getErrNo())));
     }
     /**
      * @author huangzian
@@ -894,7 +895,7 @@ public class PlatformControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete(ADMIN_DEL_ACCOUNTS, 1,528)
                         .header("authorization", shop1Token))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.PAY_INVOKEAPI_ERROR.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(PaymentReturnNo.INVOKEAPI_ERROR.getErrNo())));
     }
 
     /**
