@@ -39,6 +39,8 @@ public class TemplateVo {
     }
     private LocalDateTime gmtModified;
     public void setGmtModified(Instant gmtModified) {
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 }

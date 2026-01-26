@@ -9,8 +9,6 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 
 import java.time.LocalDateTime;
 
-/**
- */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({Shop.class})
 public class ShopVo {
@@ -29,9 +27,6 @@ public class ShopVo {
     public ShopVo(Shop shop){
         super();
         CloneFactory.copy(this, shop);
-        this.creator = IdNameTypeVo.builder().id(shop.getCreatorId()).name(shop.getCreatorName()).build();
-        this.modifier = IdNameTypeVo.builder().id(shop.getModifierId()).name(shop.getModifierName()).build();
-        this.consignee = ConsigneeVo.builder().regionId(shop.getRegionId()).address(shop.getAddress()).mobile(shop.getMobile()).name(shop.getConsignee()).build();
     }
 
     public Long getId() {

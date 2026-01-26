@@ -1,5 +1,7 @@
 package cn.edu.xmu.oomall.freight.infrastructure.mapper.po;
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -13,6 +15,7 @@ import java.time.Instant;
 @Setter
 @Entity
 @Table(name = "freight_template")
+@CopyFrom(Template.class)
 public class TemplatePo {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

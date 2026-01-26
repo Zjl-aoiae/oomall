@@ -12,8 +12,10 @@ import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.WeightTemplateDto;
 import cn.edu.xmu.oomall.freight.application.TemplateReuseService;
+import cn.edu.xmu.oomall.freight.application.vo.PieceTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
+import cn.edu.xmu.oomall.freight.application.vo.WeightTemplateVo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.application.RegionTemplateService;
 import cn.edu.xmu.oomall.freight.application.TemplateService;
@@ -138,12 +140,12 @@ public class ShopTemplateController {
     public ReturnObject createWeightTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody WeightTemplateDto dto,
+            @Validated @RequestBody WeightTemplateDto dto
     ) {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
-        return new ReturnObject(ReturnNo.CREATED);
+        return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage());
     }
 
     /**
@@ -160,7 +162,7 @@ public class ShopTemplateController {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Piece.class);
-        return new ReturnObject(ReturnNo.CREATED);
+        return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage());
     }
 
     /**
@@ -210,7 +212,7 @@ public class ShopTemplateController {
     }
 
     /**
-     * 店家或管理员查询运费模板明细
+     * 店家或管理员查询件数模板明细
      */
     @Audit(departName = "shops")
     @GetMapping("/piecetemplates/{id}")
@@ -220,16 +222,12 @@ public class ShopTemplateController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize
     ) {
-        /*
-         * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
-         * 使用泛型自动映射
-         * */
-        List<RegionTemplate> ret = this.regionTemplateService.retrieveRegionTemplateById(shopId, id, page, pageSize);
+        List<PieceTemplateVo> ret = this.regionTemplateService.retrievePieceTemplateById(shopId, id, page, pageSize);
         return new ReturnObject(new PageDto<>(ret, page, pageSize));
     }
 
     /**
-     * 店家或管理员查询运费模板明细
+     * 店家或管理员查询重量模板明细
      */
     @Audit(departName = "shops")
     @GetMapping("/weighttemplates/{id}")
@@ -239,12 +237,24 @@ public class ShopTemplateController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize
     ) {
-        /*
-         * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
-         * 使用泛型自动映射
-         * */
-        List<RegionTemplate> ret = this.regionTemplateService.retrieveRegionTemplateById(shopId, id, page, pageSize);
+        List<WeightTemplateVo> ret = this.regionTemplateService.retrieveWeightTemplateById(shopId, id, page, pageSize);
         return new ReturnObject(new PageDto<>(ret, page, pageSize));
+    }
+    
+    /**
+     * 克隆地区模板配置 - 将源地区的计费规则应用到目标地区
+     */
+    @Audit(departName = "shops")
+    @PostMapping("/templates/{id}/regions/{sid}/clone/regions/{rid}")
+    public ReturnObject cloneRegionTemplateConfig(
+            @PathVariable("shopId") Long shopId,
+            @PathVariable("id") Long id,
+            @PathVariable("sid") Long sid,
+            @PathVariable("rid") Long rid,
+            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+    ) {
+        this.regionTemplateService.cloneRegionTemplateConfig(shopId, id, sid, rid);
+        return new ReturnObject(ReturnNo.OK);
     }
 
 }

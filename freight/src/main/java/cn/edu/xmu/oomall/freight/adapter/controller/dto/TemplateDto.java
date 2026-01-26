@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @CopyTo(Template.class)
 @Data
 public class TemplateDto {
-
+    private Long id;
     public static Integer WEIGHT = 0;
     public static Integer PIECE = 1;
     private String name;

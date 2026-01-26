@@ -25,7 +25,8 @@ public enum ReturnNo {
     DEL_FILE_FAILED(30, "ReturnNo.DEL_FILE_FAILED"),
     EXISTED_RELATION(31, "ReturnNo.EXISTED_RELATION"),
     INCONSISTENT_DATA(5, "ReturnNo.INCONSISTENT_DATA"),
-
+    AUTH_NEED_LOGIN(45, "需要登录"),
+    AUTH_INVALID_JWT(46, "JWT无效"),
     /**************************************
      *  支付模块
      ************************************/

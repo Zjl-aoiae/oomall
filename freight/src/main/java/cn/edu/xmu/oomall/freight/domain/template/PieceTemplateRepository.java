@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
+@Repository("pieceTemplateDao")
 @RequiredArgsConstructor
 @Slf4j
 public class PieceTemplateRepository implements TemplateRepositoryInf {
@@ -42,7 +42,7 @@ public class PieceTemplateRepository implements TemplateRepositoryInf {
         savedPo = CloneFactory.copyNotNull(savedPo, (PieceTemplate) bo);
         log.debug("savedPo:{}",savedPo);
 
-        PieceTemplatePo retp = this.mapper.save(po);
+        PieceTemplatePo retp = this.mapper.save(savedPo);
         log.debug("PieceTemplatePo:{}",retp);
     }
 

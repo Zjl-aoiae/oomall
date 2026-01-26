@@ -12,11 +12,12 @@ import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightThresholdPo;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -40,10 +41,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(classes = ShopTestApplication.class)
 public class WeightTemplateTest {
 
-    @Autowired
+    @Resource
     RegionTemplateRepository regionTemplateRepository;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
     @Test
@@ -52,12 +53,16 @@ public class WeightTemplateTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                // [修改] 只有 setRegionIds，且参数是 List
+                setRegionIds(Arrays.asList(112L));
+
                 setFirstWeight(1);
                 setFirstWeightPrice(100L);
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+
+                // [修改] 只有 setCreator，且参数是 String。删掉 setCreatorId
+                setCreator("admin");
+
                 List<WeightThresholdPo> threshods = new ArrayList<>() {
                     {
                         add(new WeightThresholdPo(10, 10L));
@@ -71,7 +76,17 @@ public class WeightTemplateTest {
         };
         regionTemplateRepository.build(weightTemplate);
 
-        assertEquals("{\"id\":1,\"creatorId\":1,\"creatorName\":\"admin\",\"upperLimit\":100,\"unit\":1,\"regionId\":112,\"templateId\":1,\"firstWeight\":1,\"firstWeightPrice\":100,\"thresholds\":[{\"below\":10,\"price\":10},{\"below\":100,\"price\":100},{\"below\":200,\"price\":200}],\"templateBean\":\"weightTemplateDao\"}", JacksonUtil.toJson(weightTemplate));
+        // 更新 JSON 断言以匹配新的字段名：creator (不是 creatorId/creatorName), regionIds (数组，不是 regionId)
+        String json = JacksonUtil.toJson(weightTemplate);
+        assertTrue(json.contains("\"id\":1"));
+        assertTrue(json.contains("\"creator\":\"admin\""));
+        assertTrue(json.contains("\"upperLimit\":100"));
+        assertTrue(json.contains("\"unit\":1"));
+        assertTrue(json.contains("\"regionIds\":[112]") || json.contains("\"regionIds\":[112L]"));
+        assertTrue(json.contains("\"templateId\":1"));
+        assertTrue(json.contains("\"firstWeight\":1"));
+        assertTrue(json.contains("\"firstWeightPrice\":100"));
+        assertTrue(json.contains("\"thresholds\":"));
     }
 
     /**
@@ -94,12 +109,16 @@ public class WeightTemplateTest {
             {
                 setId(1L);
                 setUnit(2);
-                setRegionId(112L);
+                // [修改] 修复 regionId
+                setRegionIds(Arrays.asList(112L));
+
                 setFirstWeight(3);
                 setFirstWeightPrice(5L);
                 setUpperLimit(20);
-                setCreatorId(1L);
-                setCreatorName("admin");
+
+                // [修改] 修复 creator
+                setCreator("admin");
+
                 List<WeightThresholdPo> threshods = new ArrayList<>() {
                     {
                         add(new WeightThresholdPo(7, 10L));

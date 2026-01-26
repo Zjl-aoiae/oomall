@@ -7,6 +7,7 @@ import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Min;
 import lombok.*;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
@@ -16,7 +17,7 @@ import java.util.List;
 @Data
 @CopyTo({PieceTemplate.class, RegionTemplate.class})
 public class PieceTemplateDto{
-
+    private Long id;
     @Min(value = 1, message = "计量单位至少为1")
     private Integer unit;
 

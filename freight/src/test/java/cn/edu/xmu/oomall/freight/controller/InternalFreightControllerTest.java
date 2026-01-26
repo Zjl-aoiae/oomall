@@ -7,14 +7,16 @@ import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.ProductItemDto;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -38,15 +40,40 @@ import static org.hamcrest.Matchers.lessThanOrEqualTo;
 @Transactional(propagation = Propagation.REQUIRED)
 public class InternalFreightControllerTest {
 
-    @Autowired
+    @Resource
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     
-    @MockBean
-    private RegionMapper regionMapper;
+    @MockitoBean
+    private RocketMQTemplate rocketMQTemplate; // Mock RocketMQ
+    
+    @MockitoBean
+    private RegionClient regionClient; // Mock OpenFeign 客户端
     private static final String PATHS = "/internal/templates/{id}/regions/{rid}/freightprice";
+
+    /**
+     * 统一 Mock Redis 和 RegionClient，避免真实访问远程 Redis 和 Region 服务
+     */
+    @BeforeEach
+    void mockDependencies() {
+        Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
+        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+        
+        // Mock RegionClient，默认返回空列表（找不到父地区）
+        InternalReturnObject<List<RegionPo>> emptyParentRegions = new InternalReturnObject<>(new ArrayList<>());
+        Mockito.when(regionClient.retrieveParentRegionsById(Mockito.anyLong())).thenReturn(emptyParentRegions);
+        
+        // Mock RegionClient.findRegionById，默认返回一个有效的地区
+        InternalReturnObject<RegionPo> regionRet = new InternalReturnObject<>();
+        RegionPo regionPo = new RegionPo();
+        regionPo.setId(248059L);
+        regionPo.setName("测试地区");
+        regionRet.setData(regionPo);
+        regionRet.setErrno(ReturnNo.OK.getErrNo());
+        Mockito.when(regionClient.findRegionById(Mockito.anyLong())).thenReturn(regionRet);
+    }
 
     /**
      * 最大简单分包（计重）
@@ -207,7 +234,7 @@ public class InternalFreightControllerTest {
                 add(new RegionPo(0L, "testRegion", Region.VALID));
             }
         });
-        Mockito.when(regionMapper.retrieveParentRegionsById(5L)).thenReturn(ret);
+        Mockito.when(regionClient.retrieveParentRegionsById(5L)).thenReturn(ret);
         List<ProductItemDto> voList = new ArrayList<>() {
             {
                 add(new ProductItemDto(1L, 1L, 1, null));

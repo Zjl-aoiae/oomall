@@ -1,7 +1,6 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.application;
 
-import cn.edu.xmu.javaee.core.clonefactory.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
@@ -83,18 +82,30 @@ public class TemplateService {
      * @param user
      */
 
+    @Transactional
     public void updateTemplateById(Long shopId, Template template, UserToken user){
-        this.templateReuseService.findTemplateById(shopId,template.getId());
+        // 校验模板存在且属于该店铺
+        Template existingTemplate = this.templateReuseService.findTemplateById(shopId,template.getId());
+        
+        // 设置为默认模板
+        if (template.getDefaultModel() != null && template.getDefaultModel() == 1) {
+            log.debug("updateTemplateById: 设置模板 {} 为默认模板，需要取消店铺 {} 的其他默认模板", template.getId(), shopId);
+            // 取消该店铺下其他所有默认模板
+            this.templateRepository.cancelOtherDefaultTemplates(shopId, template.getId());
+        }
+        
         templateRepository.save(template,user);
     }
 
     /**
-     * 删除运费模板
+     * 删除运费模板，同步删除与商品的关系
      * @param shopId 商铺id
      * @param id 运费模板id
      */
+    @Transactional
     public void deleteTemplate(Long shopId, Long id){
         Template template = this.templateReuseService.findTemplateById(shopId,id);
+        // 删除地区模板及相关数据
         List<String> delKeys = regionTemplateRepository.deleteTemplate(template);
         this.redisUtil.del(delKeys.toArray(new String[0]));
     }

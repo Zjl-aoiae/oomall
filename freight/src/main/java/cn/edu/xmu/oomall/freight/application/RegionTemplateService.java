@@ -6,8 +6,12 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
+import cn.edu.xmu.oomall.freight.application.vo.PieceTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.ProductItemVo;
+import cn.edu.xmu.oomall.freight.application.vo.SimpleIdNameVo;
+import cn.edu.xmu.oomall.freight.application.vo.WeightTemplateVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
@@ -20,10 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
+import java.util.*;
 import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
@@ -46,6 +48,7 @@ public class RegionTemplateService {
      * @param shopId
      * @param bo
      */
+    @Transactional
     public void updateRegionTemplate(Long shopId, RegionTemplate bo, List<Long> regionIds, Class clazz){
 
         Template template= this.templateReuseService.findTemplateById(shopId, bo.getTemplateId());
@@ -54,6 +57,20 @@ public class RegionTemplateService {
         }
 
         List<Long> ids = getValidRegionId(regionIds);
+
+        for (Long regionId : ids) {
+            Optional<RegionTemplate> existingRegionTemplate = 
+                    this.regionTemplateRepository.retrieveByTemplateAndRegionId(template, regionId);
+            
+            // 如果存在，且不是当前正在更新的记录，则抛出冲突异常
+            if (existingRegionTemplate.isPresent() && !existingRegionTemplate.get().getId().equals(bo.getId())) {
+                log.warn("updateRegionTemplate: 地区 {} 已经被模板 {} 的其他明细项（ID={}）占用", 
+                        regionId, template.getId(), existingRegionTemplate.get().getId());
+                throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, 
+                        String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage(), regionId));
+            }
+        }
+        
         bo.setRegionIds(ids);
         String key = this.regionTemplateRepository.update(template, bo);
         this.redisUtil.del(key);
@@ -64,11 +81,27 @@ public class RegionTemplateService {
      * @param shopId
      * @param regionTemplate
      */
+    @Transactional
     public void insertRegionTemplate(Long shopId, RegionTemplate regionTemplate, List<Long> regionIds, Class clazz){
         log.debug("insertRegionTemplate: regionTemplate={}",regionTemplate);
         List<Long> ids = getValidRegionId(regionIds);
-        regionTemplate.setRegionIds(ids);
+        
+        // 获取模板
         Template template = this.templateReuseService.findTemplateById(shopId, regionTemplate.getTemplateId());
+        
+        if (!template.gotType().getClass().equals(clazz)){
+            throw new BusinessException(ReturnNo.FREIGHT_TEMPLATENOTMATCH);
+        }
+        
+        for (Long regionId : ids) {
+            if (this.regionTemplateRepository.retrieveByTemplateAndRegionId(template, regionId).isPresent()) {
+                log.warn("insertRegionTemplate: 地区 {} 已经在模板 {} 中定义", regionId, template.getId());
+                throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, 
+                        String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage(), regionId));
+            }
+        }
+        
+        regionTemplate.setRegionIds(ids);
         this.regionTemplateRepository.insert(template, regionTemplate);
     }
 
@@ -82,7 +115,19 @@ public class RegionTemplateService {
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
                         String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板",rid)));
         log.debug("deleteRegionTemplate-regionTemplate:{}",regionTemplate);
-        this.regionTemplateRepository.delete(rid);
+        
+        // 获取关联的模板和地区ID - findById 需要 shopId 和 templateId 两个参数
+        Template template = templateRepository.findById(shopId, regionTemplate.getTemplateId())
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
+                        String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "模板", regionTemplate.getTemplateId())));
+        List<Long> regionIds = regionTemplate.getRegionIds();
+        
+        // 对每个关联的地区调用 delete 方法
+        if (regionIds != null && !regionIds.isEmpty()) {
+            for (Long regionId : regionIds) {
+                this.regionTemplateRepository.delete(template, regionId);
+            }
+        }
     }
 
     /**
@@ -190,6 +235,141 @@ public class RegionTemplateService {
             }
             return false;
         }).collect(Collectors.toUnmodifiableList());
+    }
+    
+    /**
+     * 获取运费地区明细（件数模板）
+     * @author ych
+     * created 2024/11/23
+     *
+     * @param shopId
+     * @param id
+     * @param page
+     * @param pageSize
+     * @return
+     */
+    @Transactional
+    public List<PieceTemplateVo> retrievePieceTemplateById(Long shopId, Long id, Integer page, Integer pageSize) {
+        log.debug("retrievePieceTemplateById: shopId = {}, id = {}", shopId, id);
+        // 先获取 Template 对象，然后查询地区模板
+        Template template = this.templateReuseService.findTemplateById(shopId, id);
+        List<RegionTemplate> templates = this.regionTemplateRepository.retrieveByTemplate(template, page, pageSize);
+        
+        return templates.stream().map(regionTemplate -> {
+            PieceTemplate pieceTemplate = (PieceTemplate) regionTemplate;
+            return PieceTemplateVo.builder()
+                    .id(pieceTemplate.getId())
+                    .unit(pieceTemplate.getUnit())
+                    .firstItem(pieceTemplate.getFirstItems())
+                    .firstItemPrice(pieceTemplate.getFirstPrice())
+                    .additionalItems(pieceTemplate.getAdditionalItems())
+                    .additionalItemsPrice(pieceTemplate.getAdditionalPrice())
+                    .regions(convertRegionsToIdName(pieceTemplate))
+                    .creator(pieceTemplate.getCreator())
+                    .gmtCreate(pieceTemplate.getGmtCreate() != null ? pieceTemplate.getGmtCreate().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime() : null)
+                    .gmtModified(pieceTemplate.getGmtModified() != null ? pieceTemplate.getGmtModified().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime() : null)
+                    .modifier(pieceTemplate.getModifier())
+                    .build();
+        }).collect(Collectors.toList());
+    }
+    
+    /**
+     * 获取运费地区明细（重量模板）
+     * @author ych
+     * created 2024/11/23
+     *
+     * @param shopId
+     * @param id
+     * @param page
+     * @param pageSize
+     * @return
+     */
+    @Transactional
+    public List<WeightTemplateVo> retrieveWeightTemplateById(Long shopId, Long id, Integer page, Integer pageSize) {
+        log.debug("retrieveWeightTemplateById: shopId = {}, id = {}", shopId, id);
+        // 先获取 Template 对象，然后查询地区模板
+        Template template = this.templateReuseService.findTemplateById(shopId, id);
+        List<RegionTemplate> templates = this.regionTemplateRepository.retrieveByTemplate(template, page, pageSize);
+        
+        return templates.stream().map(regionTemplate -> {
+            WeightTemplate weightTemplate = (WeightTemplate) regionTemplate;
+            return WeightTemplateVo.builder()
+                    .id(weightTemplate.getId())
+                    .unit(weightTemplate.getUnit())
+                    .firstWeight(weightTemplate.getFirstWeight())
+                    .firstWeightFreight(weightTemplate.getFirstWeightPrice())
+                    .thresholds(weightTemplate.getThresholds())
+                    .regions(convertRegionsToIdName(weightTemplate))
+                    .creator(weightTemplate.getCreator())
+                    .gmtCreate(weightTemplate.getGmtCreate() != null ? weightTemplate.getGmtCreate().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime() : null)
+                    .gmtModified(weightTemplate.getGmtModified() != null ? weightTemplate.getGmtModified().atZone(java.time.ZoneId.systemDefault()).toLocalDateTime() : null)
+                    .modifier(weightTemplate.getModifier())
+                    .build();
+        }).collect(Collectors.toList());
+    }
+    
+    /**
+     * 将 Region 列表转换为 SimpleIdNameVo 列表
+     */
+    private List<SimpleIdNameVo> convertRegionsToIdName(RegionTemplate template) {
+        if (template.getRegions() == null) {
+            return null;
+        }
+        return template.getRegions().stream()
+                .map(region -> SimpleIdNameVo.builder()
+                        .id(region.getId())
+                        .name(region.getName())
+                        .build())
+                .collect(Collectors.toList());
+    }
+    
+    /**
+     * 克隆地区模板配置 - 将源地区的计费规则应用到目标地区
+     * @param shopId 店铺ID
+     * @param templateId 运费模板ID
+     * @param sid 源地区ID（被模仿的地区）
+     * @param rid 目标地区ID（要应用新配置的地区）
+     */
+    @Transactional
+    public void cloneRegionTemplateConfig(Long shopId, Long templateId, Long sid, Long rid) {
+        log.debug("cloneRegionTemplateConfig: shopId={}, templateId={}, sid={}, rid={}", 
+                shopId, templateId, sid, rid);
+        
+        //校验模板属于该店铺
+        Template template = this.templateReuseService.findTemplateById(shopId, templateId);
+        
+        //检查目标地区 rid 是否已经在该运费模板中定义过
+        if (this.regionTemplateRepository.retrieveByTemplateAndRegionId(template, rid).isPresent()) {
+            log.warn("cloneRegionTemplateConfig: 目标地区 {} 已经在模板 {} 中定义", rid, templateId);
+            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, 
+                    String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage(), rid));
+        }
+        
+        //查找源地区 sid 对应的明细项
+        RegionTemplate sourceRegionTemplate = this.regionTemplateRepository
+                .retrieveByTemplateAndRegionId(template, sid)
+                .orElseThrow(() -> {
+                    log.warn("cloneRegionTemplateConfig: 源地区 {} 在模板 {} 中不存在", sid, templateId);
+                    return new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, 
+                            String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "源地区配置", sid));
+                });
+        
+        log.debug("cloneRegionTemplateConfig: 找到源地区模板 {}", sourceRegionTemplate);
+        
+        //将 rid 添加到该明细项的 regionIds 列表中
+        List<Long> currentRegionIds = sourceRegionTemplate.getRegionIds();
+        if (currentRegionIds == null) {
+            currentRegionIds = new ArrayList<>();
+        }
+        List<Long> updatedRegionIds = new ArrayList<>(currentRegionIds);
+        updatedRegionIds.add(rid);
+        
+        //更新数据库
+        sourceRegionTemplate.setRegionIds(updatedRegionIds);
+        String key = this.regionTemplateRepository.update(template, sourceRegionTemplate);
+        this.redisUtil.del(key);
+        
+        log.debug("cloneRegionTemplateConfig: 成功将地区 {} 克隆为地区 {}", sid, rid);
     }
 
 }

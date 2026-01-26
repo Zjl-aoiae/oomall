@@ -118,8 +118,10 @@ public class TemplateRepository {
      * @throws RuntimeException
      */
     public Template insert(Template template, UserToken user) throws RuntimeException {
-        template.setCreator(user);
-        template.setGmtCreate(LocalDateTime.now());
+        template.setCreator(user.getName());
+        template.setGmtCreate(java.time.LocalDateTime.now()
+                .atZone(java.time.ZoneId.systemDefault())
+                .toInstant());
         TemplatePo po = CloneFactory.copy(new TemplatePo(), template);
         log.debug("insertTemplate: po = {}", po);
         TemplatePo newPo = templatePoMapper.save(po);
@@ -154,14 +156,37 @@ public class TemplateRepository {
         if (bo.getId().equals(null)) {
             throw new IllegalArgumentException("save: template id is null");
         }
-        bo.setModifier(user);
-        bo.setGmtModified(LocalDateTime.now());
+        bo.setModifier(user.getName());
+        bo.setGmtModified(java.time.LocalDateTime.now()
+                .atZone(java.time.ZoneId.systemDefault())
+                .toInstant());
         TemplatePo po = CloneFactory.copy(new TemplatePo(), bo);
         TemplatePo retPo = this.templatePoMapper.save(po);
         if (retPo.getId().equals(IDNOTEXIST)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
         }
         log.debug("saveTemplateById: po ={}", po);
+    }
+    
+    /**
+     * 取消店铺下其他默认模板（排除当前模板）
+     *
+     * @param shopId 店铺ID
+     * @param excludeTemplateId 要排除的模板ID（当前正在设置为默认的模板）
+     */
+    public void cancelOtherDefaultTemplates(Long shopId, Long excludeTemplateId) {
+        log.debug("cancelOtherDefaultTemplates: shopId={}, excludeTemplateId={}", shopId, excludeTemplateId);
+        // 查找该店铺下所有默认模板
+        List<TemplatePo> defaultTemplates = this.templatePoMapper.findByShopIdAndDefaultModel(shopId, (byte) 1);
+        
+        // 将所有非当前模板的默认模板改为非默认
+        defaultTemplates.stream()
+                .filter(po -> !po.getId().equals(excludeTemplateId))
+                .forEach(po -> {
+                    log.debug("cancelOtherDefaultTemplates: 取消模板 {} 的默认状态", po.getId());
+                    po.setDefaultModel((byte) 0);
+                    this.templatePoMapper.save(po);
+                });
     }
 
 

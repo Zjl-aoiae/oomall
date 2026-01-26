@@ -126,7 +126,10 @@ public class RegionTemplateRepository {
                         String regionTemplateKey = String.format(KEY, regionTemplatePo.getId());
                         return this.build(template, regionTemplatePo, Optional.of(regionTemplateKey));
                     }).orElse(null);
-            this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            // 只有在查到有效的 RegionTemplate 时才写入 Redis，避免 NPE
+            if (Objects.nonNull(regionTemplate)) {
+                this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            }
         } else {
             String regionTemplateKey = String.format(KEY, regionTemplateId);
             RegionTemplate redisObj = (RegionTemplate) this.redisUtil.get(regionTemplateKey);
@@ -179,17 +182,30 @@ public class RegionTemplateRepository {
      */
     public String update(Template template, RegionTemplate bo){
         log.debug("update: bo ={}", bo);
+        // 检查 ID 是否存在
+        if (Objects.isNull(bo.getId())) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, 
+                    String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板", "null"));
+        }
         String key = String.format(KEY, bo.getId());
         bo.setModifier(null);
         bo.setGmtModified(Instant.now());
         TemplateRepositoryInf repository = this.findTemplateBean(template);
         RegionTemplatePo oldPo = this.regionTemplatePoMapper.findById(bo.getId()).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId())));
+        // 确保设置 objectId，否则 repository.update 会失败
+        // 始终从 oldPo 获取 objectId，确保数据一致性
+        if (Objects.isNull(oldPo.getObjectId())) {
+            // 如果 oldPo 也没有 objectId，说明数据不一致，需要抛出异常
+            throw new BusinessException(ReturnNo.INCONSISTENT_DATA, 
+                    String.format("地区模板 ID=%d 缺少 objectId，数据不一致", bo.getId()));
+        }
+        bo.setObjectId(oldPo.getObjectId());
         RegionTemplatePo po = CloneFactory.copyNotNull(oldPo, bo);
         this.regionTemplatePoMapper.save(po);
         repository.update(bo);
 
         if (Objects.nonNull(bo.getRegionIds())) {
-            this.templateRegionPoMapper.deleteAllByRegionTemplateId(template.getId());
+            this.templateRegionPoMapper.deleteAllByRegionTemplateId(bo.getId());
             this.insertRegionIds(bo);
         }
         return key;
