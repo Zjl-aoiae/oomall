@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
@@ -14,6 +15,7 @@ import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplateRegionPoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.TemplateRegionPo;
+import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -126,7 +128,9 @@ public class RegionTemplateRepository {
                         String regionTemplateKey = String.format(KEY, regionTemplatePo.getId());
                         return this.build(template, regionTemplatePo, Optional.of(regionTemplateKey));
                     }).orElse(null);
-            this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            if (regionTemplate != null) {
+                this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            }
         } else {
             String regionTemplateKey = String.format(KEY, regionTemplateId);
             RegionTemplate redisObj = (RegionTemplate) this.redisUtil.get(regionTemplateKey);
@@ -183,9 +187,10 @@ public class RegionTemplateRepository {
         bo.setModifier(null);
         bo.setGmtModified(Instant.now());
         TemplateRepositoryInf repository = this.findTemplateBean(template);
-        RegionTemplatePo oldPo = this.regionTemplatePoMapper.findById(bo.getId()).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId())));
+        RegionTemplatePo oldPo = this.regionTemplatePoMapper.findById(bo.getId()).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(new String[]{"${FreightTemplate.name}",bo.getId().toString()})));
         RegionTemplatePo po = CloneFactory.copyNotNull(oldPo, bo);
         this.regionTemplatePoMapper.save(po);
+        bo.setObjectId(po.getObjectId());
         repository.update(bo);
 
         if (Objects.nonNull(bo.getRegionIds())) {
@@ -199,17 +204,16 @@ public class RegionTemplateRepository {
      * 删除地区模板
      *
      * @param template
-     * @param rid
      * @throws RuntimeException
      */
-    public List<String> delete(Template template, Long rid) {
-        log.debug("delRegionByTemplateIdAndRegionId: template ={},rid={}", template, rid);
+    public List<String> delete(Template template, Long id) {
+        log.debug("delRegionByTemplateIdAndRegionId: template ={},rid={}", template, id);
         List<String> delKeys = new ArrayList<>();
-        Optional<RegionTemplatePo> ret = regionTemplatePoMapper.findByTemplateIdAndRegionId(template.getId(), rid);
+        Optional<RegionTemplatePo> ret = regionTemplatePoMapper.findById(id);
         log.debug("delRegionByTemplateIdAndRegionId: ret ={}", ret);
         if (ret.isPresent()) {
             RegionTemplatePo po = ret.get();
-            String key = String.format(KEY, rid,template.getId());
+            String key = String.format(KEY, id,template.getId());
             TemplateRepositoryInf dao = this.findTemplateBean(template);
             regionTemplatePoMapper.deleteById(po.getId());
             if (redisUtil.hasKey(key))
@@ -282,15 +286,17 @@ public class RegionTemplateRepository {
      * @param bo
      */
     private void insertRegionIds(RegionTemplate bo) {
+        Long rid = 0L;
         try{
             for (Long regionId : bo.getRegionIds()){
                 TemplateRegionPo regionPo = new TemplateRegionPo();
                 regionPo.setRegionId(regionId);
                 regionPo.setRegionTemplateId(bo.getId());
+                rid=regionId;
                 this.templateRegionPoMapper.save(regionPo);
             }
         } catch (DuplicateKeyException exception) {
-            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage()));
+            throw new BusinessException(FreightReturnNo.FREIGHT_REGIONEXIST, JacksonUtil.toJson(new String[]{rid.toString()}));
         }
     }
 
@@ -304,6 +310,10 @@ public class RegionTemplateRepository {
      * date: 2022-11-22 16:11
      */
     private TemplateRepositoryInf findTemplateBean(Template template) {
-        return (TemplateRepositoryInf) context.getBean(template.getTemplateBean());
+        //数据库内容是dao，未改为repository
+        String beanName = template.getTemplateBean();
+        if(beanName.contains("piece"))beanName=Template.PIECE;
+        else if(beanName.contains("weight"))beanName=Template.WEIGHT;
+        return (TemplateRepositoryInf) context.getBean(beanName);
     }
 }
