@@ -62,8 +62,8 @@ public class Item {
      */
     public static Collection<Collection<ProductItem>> gotProductItems(Collection<ProductItem> productItems, Collection<Collection<Item>> items) {
         return items.stream().map(pack -> pack.stream().map(item ->
-                productItems.stream().
-                        filter(prodItem -> prodItem.getOrderItemId() == item.getId() && prodItem.getProductId() == item.getProductId())
+                productItems.stream()
+                        .filter(prodItem -> Objects.equals(prodItem.getOrderItemId(), item.getId()) && Objects.equals(prodItem.getProductId(), item.getProductId()))
                         .limit(1)
                         .map(productItem -> {
                             try {
@@ -72,7 +72,9 @@ public class Item {
                                 throw new RuntimeException(e);
                             }
                         })
-                        .collect(Collectors.toList()).get(0)
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "No matching ProductItem for Item id=" + item.getId() + " productId=" + item.getProductId()))
         ).collect(Collectors.toList())).collect(Collectors.toUnmodifiableList());
     }
 

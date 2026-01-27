@@ -4,7 +4,10 @@ package cn.edu.xmu.oomall.freight.domain.template;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
@@ -188,7 +191,10 @@ public class RegionTemplateRepository {
                     String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板", "null"));
         }
         String key = String.format(KEY, bo.getId());
-        bo.setModifier(null);
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.nonNull(user)) {
+            bo.setModifier(user.getName());
+        }
         bo.setGmtModified(Instant.now());
         TemplateRepositoryInf repository = this.findTemplateBean(template);
         RegionTemplatePo oldPo = this.regionTemplatePoMapper.findById(bo.getId()).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId())));
@@ -225,7 +231,7 @@ public class RegionTemplateRepository {
         log.debug("delRegionByTemplateIdAndRegionId: ret ={}", ret);
         if (ret.isPresent()) {
             RegionTemplatePo po = ret.get();
-            String key = String.format(KEY, rid,template.getId());
+            String key = String.format(REGIONKEY, template.getId(), rid);
             TemplateRepositoryInf dao = this.findTemplateBean(template);
             regionTemplatePoMapper.deleteById(po.getId());
             if (redisUtil.hasKey(key))
@@ -275,7 +281,10 @@ public class RegionTemplateRepository {
      */
     public RegionTemplate insert(Template template, RegionTemplate bo){
         log.debug("insert: bo ={}", bo);
-        bo.setCreator(null);
+        UserToken user = UserContext.getLoginUser();
+        if (Objects.nonNull(user)) {
+            bo.setCreator(user.getName());
+        }
         bo.setGmtCreate(Instant.now());
         RegionTemplatePo po = CloneFactory.copyNotNull(new RegionTemplatePo(), bo);
 
@@ -306,7 +315,7 @@ public class RegionTemplateRepository {
                 this.templateRegionPoMapper.save(regionPo);
             }
         } catch (DuplicateKeyException exception) {
-            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage()));
+            throw new BusinessException(FreightReturnNo.FREIGHT_REGIONEXIST, String.format(FreightReturnNo.FREIGHT_REGIONEXIST.getMessage()));
         }
     }
 

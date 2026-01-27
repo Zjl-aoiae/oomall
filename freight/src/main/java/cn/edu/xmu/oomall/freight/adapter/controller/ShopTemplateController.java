@@ -42,7 +42,8 @@ public class ShopTemplateController {
     @PostMapping("/templates")
     public ReturnObject createTemplate(
             @PathVariable("shopId") Long shopId,
-            @Validated @RequestBody TemplateDto dto
+            @Validated @RequestBody TemplateDto dto,
+            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
     ) {
         Template template = CloneFactory.copy(new Template(), dto);
         if (dto.getType().equals(TemplateDto.WEIGHT)) {
@@ -51,7 +52,7 @@ public class ShopTemplateController {
             template.setTemplateBean(Template.PIECE);
         }
 
-        IdNameTypeVo ret = this.templateService.createTemplate(shopId, template);
+        IdNameTypeVo ret = this.templateService.createTemplate(shopId, template, user);
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), ret);
     }
 
@@ -77,9 +78,10 @@ public class ShopTemplateController {
     @PostMapping("/templates/{id}/clone")
     public ReturnObject cloneTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id
+            @PathVariable("id") Long id,
+            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
     ) {
-        IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId);
+        IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId, user);
 
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), vo);
 
@@ -107,11 +109,12 @@ public class ShopTemplateController {
     public ReturnObject updateTemplateById(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody TemplateDto dto
+            @Validated @RequestBody TemplateDto dto,
+            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
     ) {
         Template template = CloneFactory.copy(new Template(), dto);
         template.setId(id);
-        this.templateService.updateTemplateById(shopId, template);
+        this.templateService.updateTemplateById(shopId, template, user);
         return new ReturnObject(ReturnNo.OK);
     }
 
@@ -174,6 +177,8 @@ public class ShopTemplateController {
     ) {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setId(id);
+        RegionTemplate existing = this.regionTemplateService.findRegionTemplateById(id);
+        bo.setTemplateId(existing.getTemplateId());
         this.regionTemplateService.updateRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
         return new ReturnObject();
     }
@@ -204,7 +209,9 @@ public class ShopTemplateController {
     ) {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setId(id);
-        this.regionTemplateService.updateRegionTemplate(shopId, bo,dto.getRegionIds(), Piece.class);
+        RegionTemplate existing = this.regionTemplateService.findRegionTemplateById(id);
+        bo.setTemplateId(existing.getTemplateId());
+        this.regionTemplateService.updateRegionTemplate(shopId, bo, dto.getRegionIds(), Piece.class);
         return new ReturnObject();
     }
 

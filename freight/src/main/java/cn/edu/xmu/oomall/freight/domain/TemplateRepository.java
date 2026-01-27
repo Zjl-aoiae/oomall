@@ -111,7 +111,12 @@ public class TemplateRepository {
      * @throws RuntimeException
      */
     public Template insert(Template template, UserToken user) throws RuntimeException {
-        template.setCreator(user.getName());
+        if (Objects.isNull(user)) {
+            user = UserContext.getLoginUser();
+        }
+        if (Objects.nonNull(user)) {
+            template.setCreator(user.getName());
+        }
         template.setGmtCreate(java.time.LocalDateTime.now()
                 .atZone(java.time.ZoneId.systemDefault())
                 .toInstant());
@@ -141,14 +146,20 @@ public class TemplateRepository {
      * 修改运费模板
      *
      * @param bo
+     * @param user
      * @throws RuntimeException
      */
-    public void update(Template bo) {
-        log.debug("saveTemplateById: bo ={}, user = {}", bo);
-        if (bo.getId().equals(null)) {
+    public void update(Template bo, UserToken user) {
+        log.debug("saveTemplateById: bo ={}, user = {}", bo, user);
+        if (bo.getId() == null) {
             throw new IllegalArgumentException("save: template id is null");
         }
-        bo.setModifier(user.getName());
+        if (Objects.isNull(user)) {
+            user = UserContext.getLoginUser();
+        }
+        if (Objects.nonNull(user)) {
+            bo.setModifier(user.getName());
+        }
         bo.setGmtModified(java.time.LocalDateTime.now()
                 .atZone(java.time.ZoneId.systemDefault())
                 .toInstant());

@@ -4,6 +4,8 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
+import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
@@ -114,7 +116,7 @@ public class TemplateControllerTest {
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试计件模版001")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
     }
 
     /**
@@ -134,7 +136,7 @@ public class TemplateControllerTest {
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("测试计重模版001")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
     }
 
     /**
@@ -153,7 +155,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -168,7 +170,7 @@ public class TemplateControllerTest {
                         .param("pageSize", "5"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '18')].name", hasItem("贪心计重模板")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -197,7 +199,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/clone", 1, 1)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
     }
 
     /**
@@ -232,7 +234,7 @@ public class TemplateControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.id", is(2)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.name", is("平均背包分包计件模板")))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -251,7 +253,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -270,7 +272,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -281,7 +283,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}", 1, 2)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     // ==================== 重量模板明细测试 (新API) ====================
@@ -303,19 +305,19 @@ public class TemplateControllerTest {
         vo.setUnit(2);
         vo.setUpperLimit(10);
         
-        // 使用新的 regionIds 字段
+        // 使用新的 regionIds 字段（未占用地区，避免 FREIGHT_REGIONEXIST）
         List<Long> regionIds = new ArrayList<>();
-        regionIds.add(248059L);
+        regionIds.add(300000L);
         vo.setRegionIds(regionIds);
 
         // Mock RegionClient
         InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
         RegionPo regionPo = new RegionPo();
-        regionPo.setId(248059L);
+        regionPo.setId(300000L);
         regionPo.setName("测试地区");
         ret.setData(regionPo);
         ret.setErrno(ReturnNo.OK.getErrNo());
-        Mockito.when(regionClient.findRegionById(248059L)).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(300000L)).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
@@ -323,8 +325,8 @@ public class TemplateControllerTest {
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
     }
 
     /**
@@ -371,7 +373,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_REGIONEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(FreightReturnNo.FREIGHT_REGIONEXIST.getErrNo())));
     }
 
     /**
@@ -410,27 +412,17 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(FreightReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
     }
 
     /**
      * 管理员修改重量模板明细 - 使用新 API (PUT /weighttemplates/{id})
+     * 使用 seed 中已存在的重量模板明细 id=108（模板1，地区248059）
      */
     @Test
     void testUpdateWeightTemplate() throws Exception {
-        // 先创建一个重量模板明细
-        WeightTemplateDto createVo = new WeightTemplateDto();
-        List<WeightThresholdPo> thresholds = new ArrayList<>();
-        thresholds.add(new WeightThresholdPo(10, 10L));
-        createVo.setThresholds(thresholds);
-        createVo.setFirstWeight(3);
-        createVo.setFirstWeightFreight(3L);
-        createVo.setUnit(2);
-        createVo.setUpperLimit(10);
-        
         List<Long> regionIds = new ArrayList<>();
-        regionIds.add(300000L); // 使用一个新的地区ID
-        createVo.setRegionIds(regionIds);
+        regionIds.add(300000L); // 使用未占用地区，避免 248059-108 重复
 
         // Mock RegionClient
         InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
@@ -441,30 +433,19 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         Mockito.when(regionClient.findRegionById(300000L)).thenReturn(ret);
 
-        String createBody = JacksonUtil.toJson(createVo);
-        
-        // 创建
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/weighttemplates", 1, 1)
-                        .header("authorization", adminToken)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(createBody).accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isCreated());
-
-        // 然后更新
         WeightTemplateDto updateVo = new WeightTemplateDto();
-        updateVo.setId(103L); // 【新增】必须显式设置 ID
         List<WeightThresholdPo> newThresholds = new ArrayList<>();
         newThresholds.add(new WeightThresholdPo(15, 15L));
         updateVo.setThresholds(newThresholds);
         updateVo.setFirstWeight(5);
         updateVo.setFirstWeightFreight(5L);
         updateVo.setUnit(2);
+        updateVo.setUpperLimit(10);
         updateVo.setRegionIds(regionIds);
 
         String updateBody = JacksonUtil.toJson(updateVo);
 
-        // 注意: 这里需要使用实际创建的明细ID，测试中假设为一个存在的ID
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/weighttemplates/{id}", 1, 103)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/weighttemplates/{id}", 1, 108)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(updateBody).accept(MediaType.APPLICATION_JSON))
@@ -484,7 +465,7 @@ public class TemplateControllerTest {
                         .param("pageSize", "10"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list").isArray())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     // ==================== 件数模板明细测试 (新API) ====================
@@ -523,7 +504,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.CREATED.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.CREATED.getErrNo())));
     }
 
     /**
@@ -560,43 +541,67 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(FreightReturnNo.FREIGHT_TEMPLATENOTMATCH.getErrNo())));
+    }
+
+    /**
+     * 件数模板明细 - @Valid 校验失败，触发 ControllerExceptionHandler.methodArgumentNotValid
+     */
+    @Test
+    void testCreatePieceTemplateWhenValidationFails() throws Exception {
+        PieceTemplateDto vo = new PieceTemplateDto();
+        vo.setUnit(0);       // @Min(1) 违反
+        vo.setUpperLimit(0); // @Min(1) 违反
+        vo.setFirstItem(1);
+        vo.setFirstItemPrice(1L);
+        vo.setAdditionalItems(1);
+        vo.setAdditionalItemsPrice(1L);
+        vo.setRegionIds(new ArrayList<>());
+        String body = JacksonUtil.toJson(vo);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/piecetemplates", 1, 2)
+                        .header("authorization", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON_VALUE)
+                        .content(body).accept(MediaType.APPLICATION_JSON))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.FIELD_NOTVALID.getErrNo())));
     }
 
     /**
      * 管理员修改件数模板 - 使用新 API (PUT /piecetemplates/{id})
+     * 使用 seed 中已存在的件数模板明细 id=106（模板2，地区 2），保持地区不变仅更新计费参数
      */
     @Test
     void testUpdatePieceTemplate() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-        vo.setId(105L); // 【新增】必须显式设置 ID
         vo.setAdditionalItems(3);
         vo.setFirstItem(3);
         vo.setAdditionalItemsPrice(6L);
         vo.setFirstItemPrice(2L);
         vo.setUnit(2);
-        
+        vo.setUpperLimit(10);
+
         List<Long> regionIds = new ArrayList<>();
-        regionIds.add(251197L);
+        regionIds.add(2L); // 106 原对应 region 2，保持不冲突
         vo.setRegionIds(regionIds);
 
         // Mock RegionClient
         InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
         RegionPo regionPo = new RegionPo();
-        regionPo.setId(251197L);
+        regionPo.setId(2L);
         regionPo.setName("测试地区");
         ret.setData(regionPo);
         ret.setErrno(ReturnNo.OK.getErrNo());
-        Mockito.when(regionClient.findRegionById(251197L)).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/piecetemplates/{id}", 1, 105)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/piecetemplates/{id}", 1, 106)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -605,12 +610,10 @@ public class TemplateControllerTest {
     @Test
     void testUpdatePieceTemplateWhenNotExist() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-        vo.setId(999999L); // 【新增】即使是测不存在，传给 Controller 的对象也得有 ID
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
         vo.setFirstItemPrice(1L);
-        
         List<Long> regionIds = new ArrayList<>();
         regionIds.add(248062L);
         vo.setRegionIds(regionIds);
@@ -622,7 +625,7 @@ public class TemplateControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -637,7 +640,7 @@ public class TemplateControllerTest {
                         .param("pageSize", "10"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.list").isArray())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     // ==================== 地区模板操作测试 ====================
@@ -650,7 +653,7 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{rid}", 1, 103)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -661,7 +664,19 @@ public class TemplateControllerTest {
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{rid}", 1, 999999)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+    }
+
+    /**
+     * 管理员删除地区模板 - 成功，覆盖 deleteRegionTemplate 与 RegionTemplateRepository.delete
+     * 使用 seed 中已存在的地区模板 id=106（模板2，含 region 2）
+     */
+    @Test
+    void testDeleteRegionTemplateSuccess() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{rid}", 1, 106)
+                        .header("authorization", adminToken))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 
     /**
@@ -674,7 +689,7 @@ public class TemplateControllerTest {
                                 1, 1, 103, 300001L)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.OK.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -687,7 +702,7 @@ public class TemplateControllerTest {
                                 1, 1, 999999, 300002L)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
 
     /**
@@ -695,12 +710,12 @@ public class TemplateControllerTest {
      */
     @Test
     void testCloneRegionTemplateConfigWhenTargetExists() throws Exception {
-        // 假设地区 251197 已在模板 1 中定义
+        // 源地区 sid=107 存在；目标 rid=251197 已在模板 1 中定义（110），应返回 FREIGHT_REGIONEXIST
         this.mockMvc.perform(MockMvcRequestBuilders.post(
                                 "/shops/{shopId}/templates/{id}/regions/{sid}/clone/regions/{rid}",
-                                1, 1, 103, 251197L)
+                                1, 1, 107, 251197L)
                         .header("authorization", adminToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errno", is(ReturnNo.FREIGHT_REGIONEXIST.getErrNo())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(FreightReturnNo.FREIGHT_REGIONEXIST.getErrNo())));
     }
 }

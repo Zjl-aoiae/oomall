@@ -32,10 +32,6 @@ public enum ReturnNo implements ErrorNo {
      *    商铺模块错误码
      **************************************************/
     SHOP_USER_HASSHOP(199,"用户(id= %d)已经有店铺"),
-    FREIGHT_REGION_NOTREACH(198,"该地区不可达（包括暂停和不在配送范围）"),
-    FREIGHT_REGIONOBSOLETE(197,"地区已废弃"),
-    FREIGHT_TEMPLATENOTMATCH(196,"运费模板的类型不匹配"),
-    FREIGHT_REGIONEXIST(195,"该运费模板中该地区(id=%d)已经定义"),
 
 
 

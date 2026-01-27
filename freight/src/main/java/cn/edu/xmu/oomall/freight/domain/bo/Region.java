@@ -11,6 +11,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @ToString(doNotUseGetters = true)
@@ -50,10 +51,10 @@ public class Region {
     private RegionRepository regionRepository;
 
     public Optional<List<Region>> getAncestors(){
-        List<Region> ret = null;
-        if (!this.regionRepository.equals(null)){
-            ret = this.regionRepository.retrieveParentRegionsById(this.id);
+        if (Objects.isNull(this.regionRepository)) {
+            return Optional.empty();
         }
+        List<Region> ret = this.regionRepository.retrieveParentRegionsById(this.id);
         return Optional.ofNullable(ret);
     }
 }

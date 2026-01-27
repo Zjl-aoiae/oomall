@@ -65,11 +65,12 @@ public class TemplateService {
      * 管理员定义运费模板
      * @param shopId
      * @param template
+     * @param user
      */
-    public IdNameTypeVo createTemplate(Long shopId, Template template){
+    public IdNameTypeVo createTemplate(Long shopId, Template template, UserToken user){
         this.shopRepository.findById(shopId);
         template.setShopId(shopId);
-        Template newTemplate =  templateRepository.insert(template);
+        Template newTemplate =  templateRepository.insert(template, user);
         return  IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
     }
 
@@ -92,7 +93,7 @@ public class TemplateService {
             this.templateRepository.cancelOtherDefaultTemplates(shopId, template.getId());
         }
         
-        templateRepository.save(template,user);
+        templateRepository.update(template, user);
     }
 
     /**

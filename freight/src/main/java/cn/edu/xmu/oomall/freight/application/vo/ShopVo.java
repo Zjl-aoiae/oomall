@@ -21,7 +21,7 @@ public class ShopVo {
     private Byte status;
     private Long regionId;
     private String address;
-    private String consignee;
+    private ConsigneeVo consignee;
     private String mobile;
     private Integer freeThreshold;
     private IdNameTypeVo creator;
@@ -78,7 +78,7 @@ public class ShopVo {
         return consignee;
     }
 
-    public void setConsignee1(ConsigneeVo consignee) {
+    public void setConsignee(ConsigneeVo consignee) {
         this.consignee = consignee;
     }
 

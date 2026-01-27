@@ -5,6 +5,9 @@ management:
         include: "*"
 
 spring:
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
   cloud:
     compatibility-verifier:
       enabled: false
