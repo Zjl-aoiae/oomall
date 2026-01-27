@@ -31,8 +31,7 @@ class ControllerExceptionHandlerTest {
         bindingResult.addError(new FieldError("dto", "upperLimit", "数量上限至少为1"));
 
         Method method = ShopTemplateController.class.getMethod("createPieceTemplate",
-                Long.class, Long.class, PieceTemplateDto.class,
-                cn.edu.xmu.javaee.core.model.UserToken.class);
+                Long.class, Long.class, PieceTemplateDto.class);
         MethodParameter parameter = new MethodParameter(method, 2);
         MethodArgumentNotValidException ex = new MethodArgumentNotValidException(parameter, bindingResult);
 

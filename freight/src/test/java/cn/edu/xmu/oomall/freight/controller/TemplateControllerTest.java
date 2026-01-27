@@ -3,9 +3,9 @@ package cn.edu.xmu.oomall.freight.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
-import cn.edu.xmu.javaee.core.util.JwtHelper;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
@@ -31,6 +31,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -72,9 +74,24 @@ public class TemplateControllerTest {
      */
     @BeforeAll
     static void setUp() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "Charley", 0L, 0, 3600);
-        commonShopToken = jwtHelper.createToken(1L, "Charley", 2L, 1, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder()
+                .id(1L)
+                .name("Charley")
+                .departId(0L)
+                .userLevel(0)
+                .expireTime(expire)
+                .build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        
+        UserToken shopUser = UserToken.builder()
+                .id(1L)
+                .name("Charley")
+                .departId(2L)
+                .userLevel(1)
+                .expireTime(expire)
+                .build();
+        commonShopToken = JacksonUtil.toJson(shopUser);
     }
 
     /**

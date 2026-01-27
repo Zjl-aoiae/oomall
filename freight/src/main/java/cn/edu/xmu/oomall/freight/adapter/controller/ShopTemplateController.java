@@ -8,10 +8,10 @@ import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.WeightTemplateDto;
-import cn.edu.xmu.oomall.freight.application.TemplateReuseService;
 import cn.edu.xmu.oomall.freight.application.vo.PieceTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
@@ -25,7 +25,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/shops/{shopId}", produces = "application/json;charset=UTF-8")
@@ -42,8 +41,7 @@ public class ShopTemplateController {
     @PostMapping("/templates")
     public ReturnObject createTemplate(
             @PathVariable("shopId") Long shopId,
-            @Validated @RequestBody TemplateDto dto,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @Validated @RequestBody TemplateDto dto
     ) {
         Template template = CloneFactory.copy(new Template(), dto);
         if (dto.getType().equals(TemplateDto.WEIGHT)) {
@@ -52,6 +50,7 @@ public class ShopTemplateController {
             template.setTemplateBean(Template.PIECE);
         }
 
+        UserToken user = UserContext.getLoginUser();
         IdNameTypeVo ret = this.templateService.createTemplate(shopId, template, user);
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), ret);
     }
@@ -78,9 +77,9 @@ public class ShopTemplateController {
     @PostMapping("/templates/{id}/clone")
     public ReturnObject cloneTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @PathVariable("id") Long id
     ) {
+        UserToken user = UserContext.getLoginUser();
         IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId, user);
 
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), vo);
@@ -109,11 +108,11 @@ public class ShopTemplateController {
     public ReturnObject updateTemplateById(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody TemplateDto dto,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @Validated @RequestBody TemplateDto dto
     ) {
         Template template = CloneFactory.copy(new Template(), dto);
         template.setId(id);
+        UserToken user = UserContext.getLoginUser();
         this.templateService.updateTemplateById(shopId, template, user);
         return new ReturnObject(ReturnNo.OK);
     }
@@ -124,7 +123,6 @@ public class ShopTemplateController {
     @Audit(departName = "shops")
     @DeleteMapping("/templates/{id}")
     public ReturnObject deleteTemplate(
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id
     ) {
@@ -156,8 +154,7 @@ public class ShopTemplateController {
     public ReturnObject createPieceTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody PieceTemplateDto dto,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @Validated @RequestBody PieceTemplateDto dto
     ) {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
@@ -254,8 +251,7 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
             @PathVariable("sid") Long sid,
-            @PathVariable("rid") Long rid,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
+            @PathVariable("rid") Long rid
     ) {
         this.regionTemplateService.cloneRegionTemplateConfig(shopId, id, sid, rid);
         return new ReturnObject(ReturnNo.OK);
