@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * 管理人员的接口
@@ -158,8 +159,11 @@ public class ShopController {
                                          @RequestParam(required = false) Integer status,
                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+
+        Instant beginInstant = (beginTime != null) ? beginTime.atZone(ZoneId.systemDefault()).toInstant() : null;
+        Instant endInstant = (endTime != null) ? endTime.atZone(ZoneId.systemDefault()).toInstant() : null;
         //删去关于时间的判断 上层会赋值
-        PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
+        PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginInstant, endInstant, status, page, pageSize);
         return new ReturnObject(payTrans);
     }
 

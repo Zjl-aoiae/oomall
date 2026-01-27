@@ -73,14 +73,6 @@ public class PayTransPo {
     @Column(name = "prepay_id", length = 128)
     private String prepayId;
 
-    @ColumnDefault("'0'")
-    @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
-
-    @NotNull
-    @ColumnDefault("0")
-    @Column(name = "in_refund", nullable = false)
-    private Byte inRefund;
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;

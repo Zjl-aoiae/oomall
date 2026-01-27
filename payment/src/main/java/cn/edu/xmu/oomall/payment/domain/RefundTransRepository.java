@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.UserContext;
+import cn.edu.xmu.oomall.payment.domain.bo.Account;
 import cn.edu.xmu.oomall.payment.domain.bo.RefundTrans;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
 
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 import static cn.edu.xmu.javaee.core.util.Common.transferToPageInfo;
@@ -145,22 +147,7 @@ public class RefundTransRepository{
         Pageable pageable = PageRequest.of(page -1 , pageSize);
         Page<RefundTransPo> ret = this.refundTransPoMapper.findAll(spec, pageable);
 
-
-        PageInfo<RefundTrans> rawInfo = transferToPageInfo(ret, (RefundTransPo po)-> this.build(po));
-        List<RefundTrans> contentList = rawInfo.getContent();
-
-        if (contentList == null) {
-            contentList = new ArrayList<>();
-        }
-
-        // 使用 Builder 重新构建，确保字段完整
-        return PageInfo.<RefundTrans>builder()
-                .totalPages(rawInfo.getTotalPages())
-                .number(rawInfo.getNumber())
-                .size(rawInfo.getSize())
-                .empty(contentList.isEmpty()) // 重新计算 empty 状态
-                .content(contentList)         // 保证传入的一定不是 null
-                .build();
+        return transferToPageInfo(ret, (RefundTransPo po) -> this.build(po));
     }
 
     /**
@@ -180,13 +167,17 @@ public class RefundTransRepository{
      * task 2023-dgn1-005
      */
     public PageInfo<RefundTrans> retrieveByChannelIdAndTransNo(Long channelId, String transNo, Instant beginTime, Instant endTime, Byte status, Integer page, Integer pageSize) {
-        List<cn.edu.xmu.oomall.payment.domain.bo.Account> accounts = this.accountRepository.findByChannelId(channelId);
+        // 1. 获取该渠道下的所有账户
+        List<Account> accounts = this.accountRepository.findByChannelId(channelId);
+        // 2. 校验账户列表
         if (accounts == null || accounts.isEmpty()) {
             throw new BusinessException(cn.edu.xmu.oomall.payment.model.PaymentReturnNo.CHANNEL_INVALID,
                     String.format("Channel with id %d not found or has no accounts", channelId));
         }
-
-        List<Long> accountIds = accounts.stream().map(cn.edu.xmu.oomall.payment.domain.bo.Account::getId).toList();
+        // 3. 提取 ID 列表
+        List<Long> accountIds = accounts.stream()
+                .map(Account::getId)
+                .collect(Collectors.toList());
         return this.retrieveByAccountIdAndTransNo(accountIds, transNo, beginTime, endTime, status, page, pageSize);
     }
 

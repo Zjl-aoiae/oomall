@@ -244,13 +244,11 @@ public class AccountRepository {
      * 用于内部逻辑，例如退款查询过滤
      */
     public List<Account> findByChannelId(Long channelId) {
-        // 使用一个较大的 pageSize 确保查出所有
-        Pageable pageable = Pageable.unpaged();
         Pageable maxPage = PageRequest.of(0, MAX_RETURN);
 
         return this.accountPoMapper.findByChannelId(channelId, maxPage)
                 .stream()
                 .map(po -> this.build(po, Optional.empty()))
-                .toList();
+                .collect(Collectors.toList());
     }
 }

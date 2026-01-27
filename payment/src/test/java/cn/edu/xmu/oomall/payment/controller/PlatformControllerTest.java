@@ -44,15 +44,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * task 2023-dgn1-004
  */
 
-@SpringBootTest(
-        classes = PaymentApplication.class,
-        properties = {
-                "spring.cloud.nacos.discovery.enabled=false", // 禁止 Nacos 服务发现
-                "spring.cloud.nacos.config.enabled=false",    // 禁止 Nacos 配置中心
-                "spring.cloud.nacos.config.server-addr=127.0.0.1:8848", // 防止报错找不到地址
-                "spring.cloud.nacos.discovery.server-addr=127.0.0.1:8848"
-        }
-)
+@SpringBootTest(classes = PaymentApplication.class)
 @AutoConfigureMockMvc
 @Transactional(propagation = Propagation.REQUIRED)
 public class PlatformControllerTest {
@@ -263,8 +255,6 @@ public class PlatformControllerTest {
         payTransPo.setStatus(PayTrans.SUCCESS);
         payTransPo.setShopId(1L);
         payTransPo.setAccountId(501L);
-        payTransPo.setDivAmount(53L);
-        payTransPo.setInRefund((byte) 0);
         payTransPo.setGmtCreate(Instant.now());
 
         PayTransPo savedPo = payTransPoMapper.save(payTransPo);

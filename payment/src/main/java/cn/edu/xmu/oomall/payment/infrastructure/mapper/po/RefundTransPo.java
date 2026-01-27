@@ -66,9 +66,6 @@ public class RefundTransPo {
     @Column(name = "gmt_modified")
     private Instant gmtModified;
 
-    @ColumnDefault("'0'")
-    @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED")
     private Long shopId;
