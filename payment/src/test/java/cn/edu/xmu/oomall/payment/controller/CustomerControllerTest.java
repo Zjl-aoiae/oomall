@@ -1,15 +1,19 @@
 package cn.edu.xmu.oomall.payment.controller;
 
+import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.payment.PaymentApplication;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.AlipayNotifyDto;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.WepayNotifyDto;
 import com.alibaba.nacos.common.http.param.MediaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
@@ -17,8 +21,8 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.time.format.DateTimeFormatter;
 
 import static org.hamcrest.CoreMatchers.is;
@@ -40,6 +44,19 @@ public class CustomerControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private ObjectMapper objectMapper;
+
+    /**
+     * Redis Mock - 因为 Redis 没有事务不能回滚
+     * @author shitijian
+     */
+    @MockitoBean
+    private RedisUtil redisUtil;
+
+    @BeforeEach
+    void setUp() {
+        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
+        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    }
 
     private final String ALIPAY_NOTIFY_URL = "/notify/payments/alipay";
     private final String WEPAY_NOTIFY_URL = "/notify/payments/wepay";
@@ -157,7 +174,7 @@ public class CustomerControllerTest {
         WepayNotifyDto.WePayResource wePayResource = wepayNotifyDto.new WePayResource();
         WepayNotifyDto.WePayResource.Amount amount = wePayResource.new Amount();
         WepayNotifyDto.WePayResource.Payer payer = wePayResource.new Payer();
-        Instant successTime = Instant.parse("2018-06-08T02:34:56Z");
+        LocalDateTime successTime = LocalDateTime.parse("2018-06-08T10:34:56");
 
         amount.setTotal(100L);
         amount.setPayerTotal(100L);
@@ -250,13 +267,14 @@ public class CustomerControllerTest {
     void testGetChannelState() throws Exception
     {
         this.mockMvc.perform((MockMvcRequestBuilders.get("/channels/states"))
+                        .locale(Locale.CHINA)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("Valid")))
+                .andExpect(jsonPath("$.data[0].name", is("有效")))
                 .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("Invalid")));
+                .andExpect(jsonPath("$.data[1].name", is("无效")));
     }
 
     /**
@@ -332,7 +350,7 @@ public class CustomerControllerTest {
         WepayNotifyDto.WePayResource wePayResource = wepayNotifyDto.new WePayResource();
         WepayNotifyDto.WePayResource.Amount amount = wePayResource.new Amount();
         WepayNotifyDto.WePayResource.Payer payer = wePayResource.new Payer();
-        Instant successTime = Instant.parse("2018-06-08T02:34:56Z");
+        LocalDateTime successTime = LocalDateTime.parse("2018-06-08T10:34:56");
 
         amount.setTotal(100L);
         amount.setPayerTotal(100L);
