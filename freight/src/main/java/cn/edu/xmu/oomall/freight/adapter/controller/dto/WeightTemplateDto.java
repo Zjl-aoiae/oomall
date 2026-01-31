@@ -18,10 +18,10 @@ import java.util.List;
 @CopyTo({WeightTemplate.class, RegionTemplate.class})
 public class WeightTemplateDto{
 
-    @Min(value = 1, message = "{Freight.unit.min}")
+    @Min(value = 1, message = "Freight.Unit")
     private Integer unit;
 
-    @Min(value = 1, message = "{Freight.upperLimit.min}")
+    @Min(value = 1, message = "Freight.upperLimit")
     private Integer upperLimit;
 
     private Integer firstWeight;

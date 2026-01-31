@@ -15,13 +15,13 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class ProductItemDto {
 
-    @NotNull(message = "{Freight.orderItemId.notnull}")
+    @NotNull(message = "Freight.orderItemIdNotNull")
     private Long orderItemId;
 
-    @NotNull(message = "{Freight.productId.notnull}")
+    @NotNull(message = "Freight.productIdNotNull")
     private Long productId;
 
-    @NotNull(message = "{Freight.quantity.notnull}")
+    @NotNull(message = "Freight.QuantityNotNull")
     private Integer quantity;
 
     private Integer weight;

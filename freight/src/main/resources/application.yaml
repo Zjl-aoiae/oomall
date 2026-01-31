@@ -20,13 +20,12 @@ spring:
     redis:
       repositories:
         enabled: false
-      host: 113.44.160.117
-      port: 6379
+      host: redis
       database: 0
       password: 123456
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://124.70.108.214:3306/freight?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://mysql:3306/freight?serverTimezone=Asia/Shanghai
     username: demouser
     password: 20251010
     type: com.alibaba.druid.pool.DruidDataSource
@@ -59,12 +58,6 @@ server:
     threads:
       max: 200
       min-spare: 100
-
-rocketmq:
-  name-server: localhost:9876
-  producer:
-    group: freight-test-group
-    send-message-timeout: 30000
 
 oomall:
   core:

@@ -47,7 +47,6 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @Validated @RequestBody TemplateDto dto
     ) {
-        validationPlatformPermission(shopId);
         Template template = CloneFactory.copy(new Template(), dto);
         if (dto.getType().equals(TemplateDto.WEIGHT)) {
             template.setTemplateBean(Template.WEIGHT);
@@ -70,7 +69,6 @@ public class ShopTemplateController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize
     ) {
-        validationPlatformAndShopPermission(shopId);
         List<SimpleTemplateVo> templates = this.templateService.retrieveTemplateByName(shopId, name, page, pageSize);
         return new ReturnObject(new PageDto<>(templates, page, pageSize));
     }
@@ -84,7 +82,6 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id
     ) {
-        validationPlatformPermission(shopId);
         IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId);
 
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), vo);
@@ -100,7 +97,6 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id
     ) {
-        validationPlatformAndShopPermission(shopId);
         TemplateVo vo = this.templateService.findTemplateById(shopId, id);
         return new ReturnObject(vo);
     }
@@ -115,7 +111,6 @@ public class ShopTemplateController {
             @PathVariable("id") Long id,
             @Validated @RequestBody TemplateDto dto
     ) {
-        validationPlatformPermission(shopId);
         Template template = CloneFactory.copy(new Template(), dto);
         template.setId(id);
         this.templateService.updateTemplateById(shopId, template);
@@ -131,7 +126,6 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id
     ) {
-        validationPlatformPermission(shopId);
         this.templateService.deleteTemplate(shopId, id);
         return new ReturnObject(ReturnNo.OK);
     }
@@ -146,7 +140,6 @@ public class ShopTemplateController {
             @PathVariable("id") Long id,
             @Validated @RequestBody WeightTemplateDto dto
     ) {
-        validationShopPermission(shopId);
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
@@ -163,7 +156,6 @@ public class ShopTemplateController {
             @PathVariable("id") Long id,
             @Validated @RequestBody PieceTemplateDto dto
     ) {
-        validationShopPermission(shopId);
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Piece.class);
@@ -180,7 +172,6 @@ public class ShopTemplateController {
             @PathVariable("id") Long id,
             @Validated @RequestBody WeightTemplateDto dto
     ) {
-        validationShopPermission(shopId);
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setId(id);
         this.regionTemplateService.updateRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
@@ -196,7 +187,6 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id
     ) {
-        validationShopPermission(shopId);
         regionTemplateService.deleteRegionTemplate(shopId, id);
         return new ReturnObject(ReturnNo.OK);
     }
@@ -212,7 +202,6 @@ public class ShopTemplateController {
             @PathVariable("id") Long id,
             @Validated @RequestBody PieceTemplateDto dto
     ) {
-        validationShopPermission(shopId);
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setId(id);
         this.regionTemplateService.updateRegionTemplate(shopId, bo,dto.getRegionIds(), Piece.class);
@@ -230,7 +219,6 @@ public class ShopTemplateController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize
     ) {
-        validationPlatformAndShopPermission(shopId);
         /*
          * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
          * 使用泛型自动映射
@@ -250,7 +238,6 @@ public class ShopTemplateController {
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer pageSize
     ) {
-        validationPlatformAndShopPermission(shopId);
         /*
          * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
          * 使用泛型自动映射
@@ -259,27 +246,4 @@ public class ShopTemplateController {
         return new ReturnObject(new PageDto<>(ret, page, pageSize));
     }
 
-    void validationPlatformPermission(Long resourceId){
-        UserToken user= UserContext.getLoginUser();
-        if (!PLATFORM.equals(user.getDepartId())) {
-            String[] args = new String[] {"${Freight.name}", resourceId.toString(), user.getDepartId().toString()};
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
-        }
-    }
-
-    void validationShopPermission(Long resourceId){
-        UserToken user= UserContext.getLoginUser();
-        if (!resourceId.equals(user.getDepartId())) {
-            String[] args = new String[] {"${Freight.name}", resourceId.toString(), user.getDepartId().toString()};
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
-        }
-    }
-
-    void validationPlatformAndShopPermission(Long resourceId){
-        UserToken user= UserContext.getLoginUser();
-        if (!PLATFORM.equals(user.getDepartId()) && !resourceId.equals(user.getDepartId())) {
-            String[] args = new String[] {"${Freight.name}", resourceId.toString(), user.getDepartId().toString()};
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
-        }
-    }
 }
