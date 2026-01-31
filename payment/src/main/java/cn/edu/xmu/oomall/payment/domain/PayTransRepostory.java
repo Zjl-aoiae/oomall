@@ -106,10 +106,10 @@ public class PayTransRepostory {
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(timeBegin)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("gmtCreate"), timeBegin));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), timeBegin));
             }
             if (Objects.nonNull(timeExpire)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("gmtCreate"), timeExpire));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), timeExpire));
             }
             if (accountIds != null && !accountIds.isEmpty()) {
                 list.add(root.get("accountId").in(accountIds));

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -160,8 +161,10 @@ public class ShopController {
                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
 
-        Instant beginInstant = (beginTime != null) ? beginTime.atZone(ZoneId.systemDefault()).toInstant() : null;
-        Instant endInstant = (endTime != null) ? endTime.atZone(ZoneId.systemDefault()).toInstant() : null;
+        ZoneId userZoneId = LocaleContextHolder.getTimeZone().toZoneId();
+
+        Instant beginInstant = (beginTime != null) ? beginTime.atZone(userZoneId).toInstant() : null;
+        Instant endInstant = (endTime != null) ? endTime.atZone(userZoneId).toInstant() : null;
         //删去关于时间的判断 上层会赋值
         PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginInstant, endInstant, status, page, pageSize);
         return new ReturnObject(payTrans);
