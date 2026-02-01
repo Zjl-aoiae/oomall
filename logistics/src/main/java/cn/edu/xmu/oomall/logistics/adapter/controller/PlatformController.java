@@ -73,7 +73,7 @@ public class PlatformController {
         if (Objects.equals(PLATFORM, shopId)) {
             logistics = logisticsService.createLogistics(CloneFactory.copy(new Logistics(), logisticsDto), user);
         } else {
-            return new ReturnObject(ReturnNo.AUTH_NO_RIGHT, ReturnNo.AUTH_NO_RIGHT.getMessage());
+            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage());
         }
         return new ReturnObject(ReturnNo.CREATED, CloneFactory.copy(new LogisticsVo(), logistics));
     }
