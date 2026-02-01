@@ -16,9 +16,8 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @NoArgsConstructor
 @Data
-@CopyTo({WeightTemplate.class, RegionTemplate.class})
-public class WeightTemplateDto{
-    private Long id;
+@CopyTo({ WeightTemplate.class, RegionTemplate.class })
+public class WeightTemplateDto {
     @Min(value = 1, message = "计量单位至少为1")
     private Integer unit;
 

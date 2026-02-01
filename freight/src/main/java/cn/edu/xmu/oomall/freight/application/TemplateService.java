@@ -4,7 +4,6 @@ package cn.edu.xmu.oomall.freight.application;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
@@ -25,7 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
 @RequiredArgsConstructor
@@ -39,71 +37,76 @@ public class TemplateService {
 
     /**
      * 获得运费模板详情
+     * 
      * @param shopId
      * @param id
      */
-    public TemplateVo findTemplateById(Long shopId, Long id){
+    public TemplateVo findTemplateById(Long shopId, Long id) {
         Template template = this.templateReuseService.findTemplateById(shopId, id);
         return CloneFactory.copy(new TemplateVo(), template);
     }
+
     /**
      * 获得商品的运费模板
+     * 
      * @author Zhanyu Liu
      * @date 2022/11/30 7:42
-     * @param shopId 商铺id
-     * @param name 模板名称
+     * @param shopId   商铺id
+     * @param name     模板名称
      * @param page
      * @param pageSize
      */
-    public List<SimpleTemplateVo> retrieveTemplateByName(Long shopId, String name, Integer page, Integer pageSize){
-        List<Template> templates = this.templateRepository.retrieveTemplateByName(shopId,name,page,pageSize);
-        List<SimpleTemplateVo> voList = templates.stream().map(bo -> CloneFactory.copy(new SimpleTemplateVo(), bo)).collect(Collectors.toList());
+    public List<SimpleTemplateVo> retrieveTemplateByName(Long shopId, String name, Integer page, Integer pageSize) {
+        List<Template> templates = this.templateRepository.retrieveTemplateByName(shopId, name, page, pageSize);
+        List<SimpleTemplateVo> voList = templates.stream().map(bo -> CloneFactory.copy(new SimpleTemplateVo(), bo))
+                .collect(Collectors.toList());
         return voList;
     }
 
     /**
      * 管理员定义运费模板
+     * 
      * @param shopId
      * @param template
-     * @param user
      */
-    public IdNameTypeVo createTemplate(Long shopId, Template template, UserToken user){
+    public IdNameTypeVo createTemplate(Long shopId, Template template) {
         this.shopRepository.findById(shopId);
         template.setShopId(shopId);
-        Template newTemplate =  templateRepository.insert(template, user);
-        return  IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
+        Template newTemplate = templateRepository.insert(template, null);
+        return IdNameTypeVo.builder().id(newTemplate.getId()).name(newTemplate.getName()).build();
     }
-
 
     /**
      * 管理员修改运费模板
+     * 
      * @param shopId
      * @param template
      */
 
     @Transactional
-    public void updateTemplateById(Long shopId, Template template, UserToken user){
+    public void updateTemplateById(Long shopId, Template template) {
         // 校验模板存在且属于该店铺
-        Template existingTemplate = this.templateReuseService.findTemplateById(shopId,template.getId());
-        
+        Template existingTemplate = this.templateReuseService.findTemplateById(shopId, template.getId());
+
         // 设置为默认模板
         if (template.getDefaultModel() != null && template.getDefaultModel() == 1) {
             log.debug("updateTemplateById: 设置模板 {} 为默认模板，需要取消店铺 {} 的其他默认模板", template.getId(), shopId);
             // 取消该店铺下其他所有默认模板
             this.templateRepository.cancelOtherDefaultTemplates(shopId, template.getId());
         }
-        
-        templateRepository.update(template, user);
+
+        templateRepository.update(template, null);
     }
 
     /**
      * 删除运费模板，同步删除与商品的关系
+     * 
      * @param shopId 商铺id
-     * @param id 运费模板id
+     * @param id     运费模板id
      */
     @Transactional
-    public void deleteTemplate(Long shopId, Long id){
-        Template template = this.templateReuseService.findTemplateById(shopId,id);
+    public void deleteTemplate(Long shopId, Long id) {
+        Template template = this.templateReuseService.findTemplateById(shopId, id);
         // 删除地区模板及相关数据
         List<String> delKeys = regionTemplateRepository.deleteTemplate(template);
         this.redisUtil.del(delKeys.toArray(new String[0]));

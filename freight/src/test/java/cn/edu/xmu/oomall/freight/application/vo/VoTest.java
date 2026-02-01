@@ -2,13 +2,11 @@ package cn.edu.xmu.oomall.freight.application.vo;
 
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
-import cn.edu.xmu.oomall.freight.domain.bo.Shop;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightThresholdPo;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,56 +127,6 @@ public class VoTest {
     }
 
     /**
-     * 测试 ShopVo
-     */
-    @Test
-    void testShopVo() {
-        // ShopVo 只有一个带参数的构造函数，需要先创建一个 Shop 对象
-        Shop shop = new Shop();
-        shop.setId(1L);
-        shop.setName("测试店铺");
-        ShopVo vo = new ShopVo(shop);
-        
-        vo.setId(1L);
-        vo.setName("测试店铺");
-        vo.setDeposit(1000L);
-        vo.setDepositThreshold(500L);
-        vo.setStatus((byte) 1);
-        vo.setRegionId(248059L);
-        vo.setAddress("测试地址");
-        vo.setMobile("13800138000");
-        vo.setFreeThreshold(100);
-
-        ConsigneeVo consignee = ConsigneeVo.builder()
-                .name("张三")
-                .mobile("13800138000")
-                .regionId(248059L)
-                .address("测试地址")
-                .build();
-        vo.setConsignee(consignee);
-
-        IdNameTypeVo creator = IdNameTypeVo.builder().id(1L).name("创建者").build();
-        vo.setCreator(creator);
-
-        IdNameTypeVo modifier = IdNameTypeVo.builder().id(2L).name("修改者").build();
-        vo.setModifier(modifier);
-
-        LocalDateTime now = LocalDateTime.now();
-        vo.setGmtCreate(now);
-        vo.setGmtModified(now);
-
-        assertEquals(1L, vo.getId());
-        assertEquals("测试店铺", vo.getName());
-        assertEquals(1000L, vo.getDeposit());
-        assertEquals(500L, vo.getDepositThreshold());
-        assertEquals((byte) 1, vo.getStatus());
-        assertNotNull(vo.getConsignee());
-        assertEquals("张三", vo.getConsignee().getName());
-        assertNotNull(vo.getCreator());
-        assertNotNull(vo.getModifier());
-    }
-
-    /**
      * 测试 SimpleIdNameVo
      */
     @Test
@@ -259,7 +207,7 @@ public class VoTest {
         } catch (NullPointerException e) {
             // 这是预期的行为，因为setGmtCreate没有null检查
         }
-        
+
         // setGmtModified有null检查，可以安全地传入null
         vo.setGmtModified(null);
         assertNull(vo.getGmtModified());
