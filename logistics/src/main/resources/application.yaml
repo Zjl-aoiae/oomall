@@ -7,6 +7,10 @@ spring:
   profiles:
     active: dev
 
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
+
   cloud:
     nacos:
       discovery:
@@ -24,10 +28,10 @@ spring:
     #JDBC drivers
     driver-class-name: com.mysql.cj.jdbc.Driver
     #database url
-    url: jdbc:mysql://mysql:3306/freight?serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://mysql:3306/logistics?serverTimezone=Asia/Shanghai
     #database username and password
     username: demouser
-    password: 123456
+    password: 20251010
     #database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
@@ -54,6 +58,16 @@ spring:
       hibernate:
         format_sql: true
 
+  data:
+    mongodb:
+      uri: mongodb://113.44.160.117:27017,113.44.160.117:27018,113.44.160.117:27019/logistics?replicaSet=rs0
+      auto-index-creation: true
+
+  rocketmq:
+    name-server: rocketmq:9876
+    producer:
+      group: logistics-producer-group
+
 server:
   port: 8080
   tomcat:
@@ -66,6 +80,5 @@ oomall:
     page-size:
       max: 1000
       default: 10
-  freight:
-    shop-logistics:
-      timeout: 3600
+  logistics:
+    timeout: 3600

@@ -3,6 +3,8 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
@@ -12,48 +14,76 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.Mockito.doReturn;
 
 @SpringBootTest(classes = LogisticsApplication.class)
 @AutoConfigureMockMvc
-@Transactional(propagation = Propagation.REQUIRES_NEW)
+@Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+@ActiveProfiles("test")
 public class PlatformControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
-    @SpyBean
+    @MockitoBean
     public RegionMapper regionMapper;
 
-    private static String adminToken, shopToken,customerToken;
+    private static String adminToken;
+    private static String shopToken;
+    private static String customerToken;
 
     String requestBody = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
 
     @BeforeAll
     public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "admin", 0L, 0, 3600);
-        shopToken = jwtHelper.createToken(1L, "shopUser", 1L, 1, 3600);
-        customerToken = jwtHelper.createToken(1L, "customer", 2L, 2, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        // 平台管理员
+        UserToken adminUser = UserToken.builder()
+                .id(1L)
+                .name("admin")
+                .departId(0L)
+                .userLevel(0)
+                .expireTime(expire)
+                .build();
+        adminToken = JacksonUtil.toJson(adminUser);
+
+        // 店铺用户
+        UserToken shopUser = UserToken.builder()
+                .id(1L)
+                .name("shopUser")
+                .departId(1L)
+                .userLevel(1)
+                .expireTime(expire)
+                .build();
+        shopToken = JacksonUtil.toJson(shopUser);
+
+        // 顾客用户
+        UserToken customerUser = UserToken.builder()
+                .id(1L)
+                .name("customer")
+                .departId(2L)
+                .userLevel(2)
+                .expireTime(expire)
+                .build();
+        customerToken = JacksonUtil.toJson(customerUser);
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试平台管理员添加不可送达地区，happy path
      */
     @Test
@@ -76,9 +106,6 @@ public class PlatformControllerTest {
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试平台管理员添加不可送达地区，但传递了不存在的 regionId，应返回资源不存在
      */
     @Test
@@ -97,9 +124,6 @@ public class PlatformControllerTest {
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试商铺用户添加不可送达地区，应返回权限不足
      */
     @Test
@@ -113,9 +137,6 @@ public class PlatformControllerTest {
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试平台管理员删除不可送达地区，happy path
      */
     @Test
@@ -128,9 +149,6 @@ public class PlatformControllerTest {
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试商铺用户删除不可送达地区，应返回权限不足
      */
     @Test
@@ -143,9 +161,6 @@ public class PlatformControllerTest {
     }
 
     /**
-     * 2024-dsg-112
-     *
-     * @author Hao Chen
      * 测试商铺用户删除不可送达地区，但传递了不存在的不可送达地区，应返回资源不存在
      */
     @Test
@@ -159,7 +174,7 @@ public class PlatformControllerTest {
 
     @Test
     public void testCreateLogistics() throws Exception {
-        String body="{\"name\": \"京东快递\"," +
+        String body = "{\"name\": \"京东快递\"," +
                 "\"appId\": \"JD1002\"," +
                 "\"appAccount\": \"adwawdw\"," +
                 "\"secret\": \"secret4\"," +
@@ -178,7 +193,7 @@ public class PlatformControllerTest {
 
     @Test
     public void testCreateLogisticsWithWrongValidation() throws Exception {
-        String body="{\"name\": \"京东快递\"," +
+        String body = "{\"name\": \"京东快递\"," +
                 "\"appId\": \"JD1002\"," +
                 "\"appAccount\": \"adwawdw\"," +
                 "\"secret\": \"secret4\"," +
@@ -188,11 +203,10 @@ public class PlatformControllerTest {
         Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         this.mockMvc.perform(MockMvcRequestBuilders.post("/platforms/2/logistics")
-                        .header("authorization",customerToken)
+                        .header("authorization", customerToken)
                         .contentType("application/json;charset=UTF-8")
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
     }
-
 }
