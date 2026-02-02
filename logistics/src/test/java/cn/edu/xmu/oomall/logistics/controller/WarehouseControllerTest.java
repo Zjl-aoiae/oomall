@@ -71,7 +71,8 @@ public class WarehouseControllerTest {
 
     @Test
     public void testAddWarehouseContract() throws Exception {
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\", \"priority\": 1}";
+        // 根据ContractDto，需要包含：beginTime, endTime, priority(NewGroup), quota
+        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\", \"priority\": 1, \"quota\": 100}";
         ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/logistics/{lid}/contracts", 10L, 22L, 1L)
                         .header("authorization", shopToken)
                         .contentType("application/json;charset=UTF-8")
@@ -85,7 +86,8 @@ public class WarehouseControllerTest {
 
     @Test
     public void testModifyContract() throws Exception {
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
+        // 根据ContractDto，修改时需要包含：beginTime, endTime, quota
+        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\", \"quota\": 200}";
         this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}", 10L, 1L)
                         .header("authorization", shopToken)
                         .contentType("application/json;charset=UTF-8")
