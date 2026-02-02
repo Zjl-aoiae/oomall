@@ -1,0 +1,70 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+spring:
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
+
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: 113.44.160.117
+      port: 6379
+      database: 0
+      password: 123456
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://124.70.108.214:3306/logistics?serverTimezone=Asia/Shanghai
+    username: demouser
+    password: 20251010
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 3
+      min-idle: 3
+      max-active: 100
+      max-wait: 60000
+      validation-query: select 1
+
+  jackson:
+    time-zone: GMT+8
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    mongodb:
+      uri: mongodb://113.44.160.117:27017,113.44.160.117:27018,113.44.160.117:27019/logistics_test?replicaSet=rs0
+      auto-index-creation: true
+
+  rocketmq:
+    name-server: 124.70.98.122:9876
+    producer:
+      group: logistics-producer-group-test
+
+server:
+  port: 8080
+
+oomall:
+  core:
+    page-size:
+      max: 1000
+      default: 10
+  logistics:
+    timeout: 3600
+
+logging:
+  level:
+    cn.edu.xmu.javaee.core: debug
+    cn.edu.xmu.oomall.logistics: debug
