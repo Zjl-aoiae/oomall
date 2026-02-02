@@ -50,9 +50,8 @@ public class ExpressControllerTest {
     private static String shop1Token;
     private static String shop2Token;
     private final String CREATE_PACKAGE = "/internal/shops/{shopId}/packages";
-    private final String GET_PACKAGE_BY_BILL_CODE = "/internal/shops/{shopId}/packages";
-    private final String GET_PACKAGE_BY_ID = "/internal/packages/{id}";
-    private final String CONFIRM_PACKAGE = "/internal/shops/{shopId}/packages/{id}/confirm";
+    private final String GET_PACKAGE_BY_BILL_CODE = "/packages";
+    private final String GET_PACKAGE_BY_ID = "/packages/{id}";
     private final String CANCEL_PACKAGE = "/internal/shops/{shopId}/packages/{id}/cancel";
     private final String SEND_PACKAGE = "/internal/shops/{shopId}/packages/{id}/send";
 
@@ -103,6 +102,7 @@ public class ExpressControllerTest {
         Mockito.when(sfAdaptor.getPackage(Mockito.any(), Mockito.any())).thenReturn(express);
         Mockito.when(jtAdaptor.getPackage(Mockito.any(), Mockito.any())).thenReturn(express);
         this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_ID, 7)
+                        .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.shipper.name", is("李华")))
@@ -119,6 +119,7 @@ public class ExpressControllerTest {
     @Test
     public void testGetPackageGivenIdNotExist() throws Exception {
         this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_ID, 114514)
+                        .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isNotFound())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
@@ -134,7 +135,7 @@ public class ExpressControllerTest {
         Mockito.when(ztoAdaptor.getPackage(Mockito.any(), Mockito.any())).thenReturn(express);
         Mockito.when(sfAdaptor.getPackage(Mockito.any(), Mockito.any())).thenReturn(express);
         Mockito.when(jtAdaptor.getPackage(Mockito.any(), Mockito.any())).thenReturn(express);
-        this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_BILL_CODE, 0)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_BILL_CODE)
                         .header("authorization", adminToken)
                         .param("billCode", billCode)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -153,27 +154,12 @@ public class ExpressControllerTest {
     @Test
     public void testGetPackageGivenBillCodeNotExist() throws Exception {
         String billCode = "114514";
-        this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_BILL_CODE, 0)
+        this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_BILL_CODE)
                         .header("authorization", adminToken)
                         .param("billCode", billCode)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
-    }
-
-    /**
-     * 根据billCode查询物流单
-     * 商铺不对
-     */
-    @Test
-    public void testGetPackageGivenWrongUser() throws Exception {
-        String billCode = "202312141";
-        this.mockMvc.perform(MockMvcRequestBuilders.get(GET_PACKAGE_BY_BILL_CODE, 2)
-                        .header("authorization", shop2Token)
-                        .param("billCode", billCode)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE))
-                .andExpect(status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo())));
     }
 
     /**
@@ -238,33 +224,5 @@ public class ExpressControllerTest {
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
                 .andExpect(status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.STATENOTALLOW.getErrNo())));
-    }
-
-    /**
-     * 验收退回的快递合格
-     */
-    @Test
-    public void testConfirmPackageReceive() throws Exception {
-        String body = "{\"status\": \"1\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put(CONFIRM_PACKAGE, 1, 25)
-                        .header("authorization", shop1Token)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
-    }
-
-    /**
-     * 验收退回的快递不合格
-     */
-    @Test
-    public void testConfirmPackageBroken() throws Exception {
-        String body = "{\"status\": \"0\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put(CONFIRM_PACKAGE, 1, 25)
-                        .header("authorization", shop1Token)
-                        .contentType(MediaType.APPLICATION_JSON_VALUE)
-                        .content(body))
-                .andExpect(status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
 }

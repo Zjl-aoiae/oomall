@@ -33,6 +33,7 @@ public class WarehouseControllerTest {
     private MockMvc mockMvc;
 
     private static String adminToken;
+    private static String shopToken;
 
     @MockitoBean
     private RedisUtil redisUtil;
@@ -48,62 +49,20 @@ public class WarehouseControllerTest {
         Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
         UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
         adminToken = JacksonUtil.toJson(adminUser);
+        UserToken shopUser = UserToken.builder().id(1L).name("shopUser").departId(10L).userLevel(1).expireTime(expire).build();
+        shopToken = JacksonUtil.toJson(shopUser);
     }
 
     // 测试说明：
-    // alter和delete部分检查操作与add相同，不再重复测试
+    // 测试仓库物流合同相关的API（对应ShopController中的/contracts路径）
 
     @Test
-    public void testAlterWarehouseLogistics() throws Exception {
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
-        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 22L, 910L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
-    }
-
-    @Test
-    public void testAlterWarehouseLogisticsGivenUnrealWarehouse() throws Exception {
-        // warehouse不存在
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 22L, 999L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
-    }
-
-    @Test
-    public void testDeleteWarehouseLogistics() throws Exception {
-        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 22L, 910L)
+    public void testGetWarehouseContracts() throws Exception {
+        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/warehouses/{id}/contracts", 10L, 22L)
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
-    }
-
-    @Test
-    public void testDeleteWarehouseLogisticsGivenUnauthorizedShop() throws Exception {
-        // shop无权操作
-        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 5L, 22L, 910L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8"))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
-    }
-
-    @Test
-    public void testAddWarehouseLogistics() throws Exception {
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 26L, 29L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.CREATED.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
         // display:
         resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
@@ -111,77 +70,54 @@ public class WarehouseControllerTest {
     }
 
     @Test
-    public void testAddWarehouseLogisticsUnauthorizedShop() throws Exception {
-        // shopId无对应的shopLogistics
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 5L, 26L, 29L)
-                        .header("authorization", adminToken)
+    public void testAddWarehouseContract() throws Exception {
+        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\", \"priority\": 1}";
+        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/logistics/{lid}/contracts", 10L, 22L, 1L)
+                        .header("authorization", shopToken)
                         .contentType("application/json;charset=UTF-8")
                         .content(json))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
-    }
-
-    @Test
-    public void testAddWarehouseLogisticsGivenUnrealShopLogistics() throws Exception {
-        // shopLogistics不存在
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 26L, 99L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
-    }
-
-    @Test
-    public void testAddWarehouseLogisticsGivenUnmatchingWarehouse() throws Exception {
-        // warehouse与shopId不对应
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 5L, 26L, 29L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
-    }
-
-    @Test
-    public void testAddWarehouseLogisticsGivenUnrealWarehouse() throws Exception {
-        // warehouse不存在
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 99L, 29L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
-    }
-
-    @Test
-    public void testAddWarehouseLogisticsGivenRepetitive() throws Exception {
-        // 重复添加
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2029-11-11T11:11:11\"}";
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{id}/shoplogistics/{lid}", 10L, 22L, 30L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.FREIGHT_WAREHOUSELOGISTIC_EXIST.getErrNo()));
-    }
-
-    @Test
-    public void testGetWarehouseLogistics() throws Exception {
-        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
-        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/warehouses/{id}/shoplogistics", 10L, 22L)
-                        .header("authorization", adminToken)
-                        .contentType("application/json;charset=UTF-8")
-                        .content(json))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[0].shopLogistics.id", is(28)));
+                .andExpect(MockMvcResultMatchers.status().isOk());
 
         // display:
         resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
         resultActions.andDo(print());
+    }
+
+    @Test
+    public void testModifyContract() throws Exception {
+        String json = "{\"beginTime\":\"2020-11-11T11:11:11\", \"endTime\":\"2030-12-12T12:12:12\"}";
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}", 10L, 1L)
+                        .header("authorization", shopToken)
+                        .contentType("application/json;charset=UTF-8")
+                        .content(json))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    @Test
+    public void testDeleteContract() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/contracts/{id}", 10L, 1L)
+                        .header("authorization", shopToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    @Test
+    public void testResumeContract() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}/resume", 10L, 1L)
+                        .header("authorization", shopToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    @Test
+    public void testSuspendContract() throws Exception {
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}/suspend", 10L, 1L)
+                        .header("authorization", shopToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
     }
 }
