@@ -7,6 +7,10 @@ spring:
   profiles:
     active: dev
 
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
+
   cloud:
     nacos:
       discovery:
@@ -27,7 +31,7 @@ spring:
     url: jdbc:mysql://mysql:3306/freight?serverTimezone=Asia/Shanghai
     #database username and password
     username: demouser
-    password: 123456
+    password: 20251010
     #database connection pool
     type: com.alibaba.druid.pool.DruidDataSource
     druid:

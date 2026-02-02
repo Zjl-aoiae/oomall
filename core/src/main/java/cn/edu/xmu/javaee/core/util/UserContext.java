@@ -16,9 +16,8 @@ public class UserContext {
     }
 
     public static UserToken getLoginUser(){
-
         UserToken user = userTokenThreadLocal.get();
-        return Objects.isNull(user)?user:UserToken.builder().
+        return Objects.nonNull(user) ? user : UserToken.builder().
                 id(null).name(null).departId(null).userLevel(null).expireTime(null).build();
     }
 }

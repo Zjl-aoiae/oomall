@@ -3,22 +3,27 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.Mockito.when;
@@ -33,39 +38,39 @@ public class CustomerControllerTest {
 
     private static String adminToken, customerToken;
 
-    @MockBean
+    @MockitoBean
     public RegionMapper regionMapper;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
+    @BeforeEach
+    void init() {
+        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
+        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
+    }
+
     @BeforeAll
-    public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "admin", 0L, 0, 3600);
-        customerToken = jwtHelper.createToken(1L, "customer", 2L, 2, 3600);
+    static void setUp() {
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("admin").departId(0L).userLevel(0).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        UserToken customerUser = UserToken.builder().id(1L).name("customer").departId(2L).userLevel(2).expireTime(expire).build();
+        customerToken = JacksonUtil.toJson(customerUser);
     }
 
     @Test
     public void testGetLogisticsCompanyGivenWrongBillCode() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-        ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.get("/logistics")
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/logistics")
                         .header("authorization", adminToken)
                         .param("billCode", "9999999999")
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()));
-
-        // display:
-//        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
-//        resultActions.andDo(print());
     }
 
     @Test
     public void testGetLogisticsCompany() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         this.mockMvc.perform(MockMvcRequestBuilders.get("/logistics")
                         .header("authorization", adminToken)
                         .param("billCode", "JT1234567891234")
@@ -77,16 +82,11 @@ public class CustomerControllerTest {
 
     @Test
     public void testGetLogisticsCompanyWithoutBillCode() throws Exception {
-        Mockito.when(redisUtil.hasKey(Mockito.anyString())).thenReturn(false);
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
         this.mockMvc.perform(MockMvcRequestBuilders.get("/logistics")
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
-        // display:
-//        resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
-//        resultActions.andDo(print());
     }
 
     /**
