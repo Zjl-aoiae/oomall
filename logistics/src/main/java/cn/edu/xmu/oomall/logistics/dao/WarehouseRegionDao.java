@@ -1,4 +1,5 @@
 package cn.edu.xmu.oomall.logistics.dao;
+
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
@@ -9,6 +10,8 @@ import cn.edu.xmu.oomall.logistics.dao.openfeign.RegionDao;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.WarehouseRegionPoMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.WarehouseRegionPo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +25,7 @@ import java.util.stream.Collectors;
 
 /**
  * @author 37220222203558
- * 2024-dsg116
+ *         2024-dsg116
  */
 @Repository
 @Slf4j
@@ -43,7 +46,7 @@ public class WarehouseRegionDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116
+     *         2024-dsg116
      */
     public List<Region> findByWarehouseId(Long warehouseId) throws RuntimeException {
         log.debug("findByWarehouseId: warehouseId = {}", warehouseId);
@@ -58,8 +61,7 @@ public class WarehouseRegionDao {
                 regionList.add(regionDao.findById(po.getRegionId()));
             }
             return regionList;
-        }
-        else {
+        } else {
             return regionIds.stream()
                     .map(regionDao::findById)
                     .collect(Collectors.toList());
@@ -68,37 +70,41 @@ public class WarehouseRegionDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-通过仓库id和地区id获取仓库配送地区
+     *         2024-dsg117-通过仓库id和地区id获取仓库配送地区
      */
     public WarehouseRegion findByWarehouseIdAndRegionId(Long warehouseId, Long regionId) throws RuntimeException {
         log.debug("findByWarehouseIdAndRegionId: warehouseId = {}, regionId = {}", warehouseId, regionId);
         String key = String.format(KEY, warehouseId);
         List<Long> regionIds = (List<Long>) redisUtil.get(key);
         if (!Objects.isNull(regionIds)) {
-            if(regionIds.contains(regionId)){
+            if (regionIds.contains(regionId)) {
                 WarehouseRegion warehouseRegion = new WarehouseRegion();
                 warehouseRegion.setRegionId(regionId);
                 warehouseRegion.setWarehouseId(warehouseId);
-                log.debug("findByWarehouseIdAndRegionId: hit in redis key = {}, warehouseRegion = {}", key, warehouseRegion);
+                log.debug("findByWarehouseIdAndRegionId: hit in redis key = {}, warehouseRegion = {}", key,
+                        warehouseRegion);
                 return warehouseRegion;
             }
         }
         List<WarehouseRegionPo> poList = warehouseRegionPoMapper.findAllByWarehouseIdOrderByRegionId(warehouseId);
         List<Long> boRegionIds = poList.stream().map(WarehouseRegionPo::getRegionId).collect(Collectors.toList());
         Optional.of(key).ifPresent(buildKey -> redisUtil.set(buildKey, (Serializable) boRegionIds, timeout));
-        if(boRegionIds.contains(regionId)){
-            WarehouseRegion warehouseRegion = CloneFactory.copy(new WarehouseRegion(), poList.get(boRegionIds.indexOf(regionId)));
+        if (boRegionIds.contains(regionId)) {
+            WarehouseRegion warehouseRegion = CloneFactory.copy(new WarehouseRegion(),
+                    poList.get(boRegionIds.indexOf(regionId)));
             log.debug("findByWarehouseIdAndRegionId: retrieve from database warehouseRegion = {}", warehouseRegion);
             return warehouseRegion;
         }
-        throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "仓库配送地区", warehouseId, regionId));
+        String[] args = new String[] { "${Logistics.Region_Warehouse}", warehouseId.toString(), regionId.toString() };
+        throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-新增仓库配送地区
+     *         2024-dsg117-新增仓库配送地区
      */
-    public WarehouseRegion insert(WarehouseRegion bo, UserToken user) throws RuntimeException {
+    public WarehouseRegion insert(WarehouseRegion bo) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         bo.setId(null);
         bo.setCreator(user);
         bo.setGmtCreate(LocalDateTime.now());
@@ -110,7 +116,7 @@ public class WarehouseRegionDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-检查是否重复设置
+     *         2024-dsg117-检查是否重复设置
      */
     public void checkWarehouseRegion(Long warehouseId, List<Long> regionIdList) throws RuntimeException {
         Collections.sort(regionIdList);
@@ -118,23 +124,26 @@ public class WarehouseRegionDao {
         String key = String.format(KEY, warehouseId);
         List<Long> regionIds = (List<Long>) redisUtil.get(key);
         if (!Objects.isNull(regionIds)) {
-            if(hasDuplicates(regionIds, regionIdList)) {
-                throw new BusinessException(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST, String.format(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST.getMessage(), "仓库配送地区", warehouseId));
+            if (hasDuplicates(regionIds, regionIdList)) {
+                String[] args = new String[] { "${Logistics.Region_Warehouse}", warehouseId.toString() };
+                throw new BusinessException(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST, JacksonUtil.toJson(args));
             }
         }
         List<WarehouseRegionPo> poList = warehouseRegionPoMapper.findAllByWarehouseIdOrderByRegionId(warehouseId);
         List<Long> boRegionIds = poList.stream().map(WarehouseRegionPo::getRegionId).collect(Collectors.toList());
         Optional.of(key).ifPresent(buildKey -> redisUtil.set(buildKey, (Serializable) boRegionIds, timeout));
         if (hasDuplicates(boRegionIds, regionIdList)) {
-            throw new BusinessException(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST, String.format(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST.getMessage(), "仓库配送地区", warehouseId));
+            String[] args = new String[] { "${Logistics.Region_Warehouse}", warehouseId.toString() };
+            throw new BusinessException(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST, JacksonUtil.toJson(args));
         }
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-修改仓库配送地区
+     *         2024-dsg117-修改仓库配送地区
      */
-    public String save(WarehouseRegion bo, UserToken user) throws RuntimeException {
+    public String save(WarehouseRegion bo) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         String key = String.format(KEY, bo.getWarehouseId());
         bo.setModifier(user);
         bo.setGmtModified(LocalDateTime.now());
@@ -146,9 +155,9 @@ public class WarehouseRegionDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116
+     *         2024-dsg116
      */
-    public String delete(Long warehouseId, Long regionId){
+    public String delete(Long warehouseId, Long regionId) {
         log.debug("delete: warehouseId = {}, regionId = {}", warehouseId, regionId);
         return String.format(KEY, warehouseId);
     }
@@ -159,11 +168,9 @@ public class WarehouseRegionDao {
         while (i < regionList1.size() && j < regionList2.size()) {
             if (regionList1.get(i).equals(regionList2.get(j))) {
                 return true;
-            }
-            else if (regionList1.get(i).compareTo(regionList2.get(j)) > 0) {
+            } else if (regionList1.get(i).compareTo(regionList2.get(j)) > 0) {
                 j++;
-            }
-            else {
+            } else {
                 i++;
             }
         }

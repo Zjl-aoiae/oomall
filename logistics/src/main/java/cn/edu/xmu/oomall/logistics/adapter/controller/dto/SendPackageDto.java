@@ -14,9 +14,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SendPackageDto {
-    @NotNull(message = "上门开始时间不能为空")
+    @NotNull(message = "{Logistics.BeginTime_Null}")
     private LocalDateTime startTime;
-    @NotNull(message = "上门结束时间不能为空")
+    @NotNull(message = "{Logistics.EndTime_Null}")
     private LocalDateTime endTime;
 
     public LocalDateTime getStartTime() {

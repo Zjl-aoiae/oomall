@@ -9,17 +9,17 @@ import java.time.LocalDateTime;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class UndeliverableDto {
-    @NotBlank(message = "开始时间不能为空")
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
+    @NotBlank(message = "{Logistics.BeginTime_Null}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime beginTime;
 
-    @NotBlank(message = "结束时间不能为空")
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
+    @NotBlank(message = "{Logistics.EndTime_Null}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime endTime;
 
     public LocalDateTime getBeginTime() {

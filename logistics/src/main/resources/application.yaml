@@ -6,7 +6,9 @@ management:
 spring:
   profiles:
     active: dev
-
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
   cloud:
     nacos:
       discovery:

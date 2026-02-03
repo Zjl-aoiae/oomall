@@ -1,9 +1,11 @@
 spring:
   data:
+    mapping:
+      prefer-class-generation: false
     mongodb:
       database: oomall
       username: demouser
-      password: '123456'
+      password: "123456"
       authentication-database: oomall
 # MongoDB 的副本集配置
 replicaset:

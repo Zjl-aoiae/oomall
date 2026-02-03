@@ -1,9 +1,11 @@
 package cn.edu.xmu.oomall.logistics.dao;
+
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.logistics.dao.bo.Warehouse;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.WarehousePoMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.WarehousePo;
@@ -24,7 +26,7 @@ import java.util.stream.Collectors;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @Repository
 @Slf4j
@@ -47,9 +49,10 @@ public class WarehouseDao {
         Optional<WarehousePo> ret = warehousePoMapper.findById(id);
         if (ret.isPresent()) {
             WarehousePo po = ret.get();
-            if(PLATFORM.equals(shopId) || po.getShopId().equals(shopId))
+            if (PLATFORM.equals(shopId) || po.getShopId().equals(shopId))
                 return CloneFactory.copy(new Warehouse(), po);
-            else throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE);
+            else
+                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE);
         } else {
             throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
         }
@@ -57,7 +60,7 @@ public class WarehouseDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-通过商铺id获取仓库列表
+     *         2024-dsg116-通过商铺id获取仓库列表
      */
     public List<Warehouse> findByShopId(Long shopId) throws RuntimeException {
         log.debug("findByShopId: shopId = {}", shopId);
@@ -72,8 +75,7 @@ public class WarehouseDao {
             }
             Optional.of(key).ifPresent(buildKey -> redisUtil.set(buildKey, (Serializable) warehouseIdList, timeout));
             return boList;
-        }
-        else {
+        } else {
             List<Warehouse> warehouseList = new ArrayList<>();
             for (Long warehouseId : warehouseIds) {
                 Optional<WarehousePo> ret = warehousePoMapper.findById(warehouseId);
@@ -83,12 +85,12 @@ public class WarehouseDao {
         }
     }
 
-
     /**
      * @author 37220222203558
-     * 2024-dsg116-新增仓库
+     *         2024-dsg116-新增仓库
      */
-    public Warehouse insert(Warehouse bo, UserToken user) throws RuntimeException {
+    public Warehouse insert(Warehouse bo) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         bo.setId(null);
         bo.setCreator(user);
         bo.setGmtCreate(LocalDateTime.now());
@@ -101,9 +103,10 @@ public class WarehouseDao {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-修改仓库
+     *         2024-dsg116-修改仓库
      */
-    public void save(Warehouse bo, UserToken user) throws RuntimeException {
+    public void save(Warehouse bo) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         bo.setModifier(user);
         bo.setGmtModified(LocalDateTime.now());
         WarehousePo po = CloneFactory.copy(new WarehousePo(), bo);

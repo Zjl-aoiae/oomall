@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.logistics.dao;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.dao.bo.Express;
 import cn.edu.xmu.oomall.logistics.dao.logistics.LogisticsAdaptorFactory;
 // import cn.edu.xmu.oomall.freight.mapper.jpa.ExpressPoMapper;
@@ -17,8 +18,6 @@ import java.util.Optional;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 import static cn.edu.xmu.javaee.core.model.Constants.IDNOTEXIST;
-
-
 
 /**
  * 2023-dgn3-009
@@ -37,7 +36,7 @@ public class ExpressDao {
     // private final ExpressPoMapper expressPoMapper;
     private final ExpressMapper expressMapper;
     @Lazy
-    private final  ContractDao contractDao;
+    private final ContractDao contractDao;
     private final LogisticsAdaptorFactory factory;
 
     @Autowired
@@ -49,7 +48,7 @@ public class ExpressDao {
     }
 
     public Express insert(Express bo, UserToken user) {
-        bo.setId(null);
+        bo.setId(System.currentTimeMillis() + (long) (Math.random() * 1000));
         bo.setCreator(user);
         bo.setGmtCreate(LocalDateTime.now());
 
@@ -59,7 +58,7 @@ public class ExpressDao {
         return bo;
     }
 
-    public Express findById(Long shopId, Long id) throws RuntimeException{
+    public Express findById(Long shopId, Long id) throws RuntimeException {
         assert id != null : "id cannot be null";
 
         log.debug("findById: id = {}", id);
@@ -70,17 +69,19 @@ public class ExpressDao {
             log.debug("findById: retrieve from database express = {}", bo);
 
             if (!PLATFORM.equals(shopId) && !shopId.equals(bo.getShopId())) {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "物流单", id, shopId));
+                String[] args = new String[] { "${Logistics.Express_Name}", id.toString(), shopId.toString() };
+                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
             }
 
             build(bo);
             return bo;
         } else {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "物流单", id));
+            String[] args = new String[] { "${Logistics.Express_Name}", id.toString() };
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
         }
     }
 
-    private void build(Express bo) throws RuntimeException{
+    private void build(Express bo) throws RuntimeException {
         bo.setExpressDao(this);
         bo.setContractDao(this.contractDao);
         bo.setLogisticsAdaptor(this.factory);
@@ -94,21 +95,23 @@ public class ExpressDao {
 
         Express updateBo = expressMapper.save(bo);
         if (IDNOTEXIST.equals(updateBo.getId())) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "物流单", bo.getId()));
+            String[] args = new String[] { "${Logistics.Express_Name}", bo.getId().toString() };
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
         }
     }
 
-    public Express retrieveByBillCode(Long shopId, String billCode) throws RuntimeException{
+    public Express retrieveByBillCode(Long shopId, String billCode) throws RuntimeException {
         Express bo = this.expressMapper.findByBillCode(billCode);
         if (bo != null) {
             log.debug("retrieveByBillCode: retrieve from database express = {}", bo);
 
             if (!PLATFORM.equals(shopId) && !shopId.equals(bo.getShopId())) {
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "物流单", bo.getId(), shopId));
+                String[] args = new String[] { "${Logistics.Express_Name}", bo.getId().toString(), shopId.toString() };
+                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
             }
             build(bo);
             return bo;
-        } else{
+        } else {
             return null;
         }
     }

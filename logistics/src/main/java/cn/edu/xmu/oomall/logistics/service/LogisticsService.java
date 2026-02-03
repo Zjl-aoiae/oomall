@@ -12,7 +12,7 @@ import java.util.*;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
@@ -21,12 +21,11 @@ public class LogisticsService {
 
     private final LogisticsDao logisticsDao;
 
-
     /**
      * 创建物流
      */
-    public Logistics createLogistics(Logistics logistics, UserToken user) {
-        logisticsDao.insert(logistics,user);
+    public Logistics createLogistics(Logistics logistics) {
+        logisticsDao.insert(logistics);
         return logistics;
     }
 
@@ -34,11 +33,11 @@ public class LogisticsService {
      * 根据物流单号查询属于哪家物流公司
      */
     public Optional<Logistics> getCompanyByBillCode(String billCode) {
-        List<Logistics> list=logisticsDao.findAll();//获取所有有效的物流
-        Logistics logistics =null;
-        for(Logistics logis:list){
-            if(billCode.matches(logis.getSnPattern()))//根据物流格式匹配当前物流单，匹配成功则返回
-                logistics =logis;
+        List<Logistics> list = logisticsDao.findAll();// 获取所有有效的物流
+        Logistics logistics = null;
+        for (Logistics logis : list) {
+            if (billCode.matches(logis.getSnPattern()))// 根据物流格式匹配当前物流单，匹配成功则返回
+                logistics = logis;
         }
         return Optional.ofNullable(logistics);
     }

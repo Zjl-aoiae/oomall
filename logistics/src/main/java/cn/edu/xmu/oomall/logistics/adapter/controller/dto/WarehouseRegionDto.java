@@ -12,18 +12,18 @@ import java.time.LocalDateTime;
 
 /**
  * @author 37220222203558
- * 2024-dsg116
+ *         2024-dsg116
  */
 
 @NoArgsConstructor
 @Data
 @CopyTo(WarehouseRegion.class)
 public class WarehouseRegionDto {
-    @NotNull(groups = NewGroup.class, message = "起效时间不能为空")
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
+    @NotNull(groups = NewGroup.class, message = "{Logistics.BeginTime_Null}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime beginTime;
 
-    @NotNull(groups = NewGroup.class, message = "终止时间不能为空")
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
+    @NotNull(groups = NewGroup.class, message = "{Logistics.EndTime_Null}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime endTime;
 }

@@ -4,12 +4,15 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.logistics.dao.bo.Undeliverable;
 import cn.edu.xmu.oomall.logistics.dao.openfeign.RegionDao;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.UndeliverablePoMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.UndeliverablePo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.boot.autoconfigure.security.SecurityProperties.User;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
@@ -34,7 +37,7 @@ public class UndeliverableDao {
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 创建满血不可达地区bo对象
+     *         创建满血不可达地区bo对象
      */
     public Undeliverable build(Undeliverable undeliverable) {
         undeliverable.setRegionDao(this.regionDao);
@@ -46,10 +49,11 @@ public class UndeliverableDao {
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 新增不可达地区
+     *         新增不可达地区
      */
-    public void insert(Undeliverable undeliverable, UserToken user) {
+    public void insert(Undeliverable undeliverable) {
         // 调用regionDao的getRegionById方法，从而触发对regionId的校验
+        UserToken user = UserContext.getLoginUser();
         undeliverable.getRegion();
         undeliverable.setCreatorId(user.getId());
         undeliverable.setGmtCreate(LocalDateTime.now());
@@ -64,9 +68,9 @@ public class UndeliverableDao {
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 删除不可达地区
+     *         删除不可达地区
      */
-    public void delete(Long regionId, Long logisticsId, UserToken user) {
+    public void delete(Long regionId, Long logisticsId) {
         UndeliverablePo po = undeliverablePoMapper.findByRegionIdAndLogisticsId(regionId, logisticsId);
         if (Objects.isNull(po)) {
             throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
@@ -78,7 +82,7 @@ public class UndeliverableDao {
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 获取不可达地区
+     *         获取不可达地区
      */
     public List<Undeliverable> retrieveByLogisticsId(Long logisticsId, Integer page, Integer pageSize) {
         Pageable pageable = PageRequest.of(page - 1, pageSize);

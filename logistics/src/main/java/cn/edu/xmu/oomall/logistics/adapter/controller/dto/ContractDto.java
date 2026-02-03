@@ -16,14 +16,14 @@ import java.time.LocalDateTime;
 public class ContractDto {
     private String account;
     private String secret;
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
-    @NotNull(message = "开始时间不能为空")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    @NotNull(message = "{Logistics.Express_BeginTime_Null}")
     private LocalDateTime beginTime;
-    @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
-    @NotNull(message = "结束时间不能为空")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
+    @NotNull(message = "{Logistics.Express_EndTime_Null}")
     private LocalDateTime endTime;
-    @NotNull(message = "配送优先级不能为空",groups=NewGroup.class)
+    @NotNull(message = "{Logistics.Express_Priority_Null}", groups = NewGroup.class)
     private Integer priority;
-    @NotNull(message = "每月配额不能为空")
+    @NotNull(message = "{Logistics.Express_Quota_Null}")
     private Integer quota;
 }
