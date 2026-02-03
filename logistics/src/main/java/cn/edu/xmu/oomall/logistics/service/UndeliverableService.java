@@ -20,30 +20,30 @@ public class UndeliverableService {
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 新增不可达地区
+     *         新增不可达地区
      */
-    public void addUndeliverableRegion(Undeliverable undeliverable, UserToken user) {
+    public void addUndeliverableRegion(Undeliverable undeliverable) {
         undeliverable = undeliverableDao.build(undeliverable);
-        undeliverableDao.insert(undeliverable, user);
+        undeliverableDao.insert(undeliverable);
     }
 
     /**
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 删除无法配送的地区
+     *         删除无法配送的地区
      */
-    public void deleteUndeliverableRegion(Long regionId, Long logisticsId, UserToken user){
-        undeliverableDao.delete(regionId, logisticsId, user);
+    public void deleteUndeliverableRegion(Long regionId, Long logisticsId) {
+        undeliverableDao.delete(regionId, logisticsId);
     }
 
     /**
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 获取无法配送的地区
+     *         获取无法配送的地区
      */
-    public List<Undeliverable> retrieveUndeliverableRegion(Long logisticsId, Integer page, Integer pageSize){
+    public List<Undeliverable> retrieveUndeliverableRegion(Long logisticsId, Integer page, Integer pageSize) {
         return undeliverableDao.retrieveByLogisticsId(logisticsId, page, pageSize);
     }
 }

@@ -37,253 +37,252 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class ExpressServiceTest {
 
-    @Mock
-    private ContractDao mockContractDao;
-    @Mock
-    private ExpressDao mockExpressDao;
-    @Mock
-    private ExpressMapper mockExpressMapper;
+        @Mock
+        private ContractDao mockContractDao;
+        @Mock
+        private ExpressDao mockExpressDao;
+        @Mock
+        private ExpressMapper mockExpressMapper;
 
-    private ExpressService expressServiceUnderTest;
+        private ExpressService expressServiceUnderTest;
 
-    @Mock
-    private LogisticsAdaptorFactory mockLogisticsAdaptorFactory;
+        @Mock
+        private LogisticsAdaptorFactory mockLogisticsAdaptorFactory;
 
-    @Mock
-    private LogisticsAdaptor mockLogisticsAdaptor;
+        @Mock
+        private LogisticsAdaptor mockLogisticsAdaptor;
 
+        @BeforeEach
+        void setUp() {
+                mockExpressDao = new ExpressDao(mockExpressMapper, mockContractDao, mockLogisticsAdaptorFactory);
+                expressServiceUnderTest = new ExpressService(mockContractDao, mockExpressDao);
+        }
 
-    @BeforeEach
-    void setUp() {
-        mockExpressDao = new ExpressDao(mockExpressMapper, mockContractDao, mockLogisticsAdaptorFactory);
-        expressServiceUnderTest = new ExpressService(mockContractDao, mockExpressDao);
-    }
+        @Test
+        void testCreateExpress() {
+                // Setup
+                final Express express = Express.builder()
+                                .contractId(0L)
+                                .build();
+                final UserToken user = UserToken.builder().build();
+                // Configure ContractDao.findById(...).
+                final Contract contract = new Contract();
 
-    @Test
-    void testCreateExpress() {
-        // Setup
-        final Express express = Express.builder()
-                .contractId(0L)
-                .build();
-        final UserToken user = UserToken.builder().build();
-        // Configure ContractDao.findById(...).
-        final Contract contract = new Contract();
+                final Logistics logistics = new Logistics();
+                logistics.setName("name");
+                logistics.setAppId("appId");
+                logistics.setLogisticsClass("testLogisticsClass");
+                contract.setLogistics(logistics);
+                contract.setLogisticsId(0L);
+                contract.setExpressDao(mockExpressDao);
 
-        final Logistics logistics = new Logistics();
-        logistics.setName("name");
-        logistics.setAppId("appId");
-        logistics.setLogisticsClass("testLogisticsClass");
-        contract.setLogistics(logistics);
-        contract.setLogisticsId(0L);
-        contract.setExpressDao(mockExpressDao);
+                when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
+                                .thenReturn(mockLogisticsAdaptor);
+                contract.setLogisticsAdaptor(mockLogisticsAdaptorFactory);
 
-        when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
-                .thenReturn(mockLogisticsAdaptor);
-        contract.setLogisticsAdaptor(mockLogisticsAdaptorFactory);
+                PostCreatePackageAdaptorDto adaptorDto = new PostCreatePackageAdaptorDto();
+                adaptorDto.setBillCode("testBillCode");
+                when(mockLogisticsAdaptor.createPackage(any(Contract.class), any(Express.class)))
+                                .thenReturn(adaptorDto);
+                when(mockContractDao.findById(0L, 0L)).thenReturn(contract);
+                // Run the test
+                final Express result = expressServiceUnderTest.createExpress(0L, express);
+                // Verify the results
+                assertThat(result.getContractId()).isEqualTo(express.getContractId());
+                assertThat(result.getBillCode()).isEqualTo("testBillCode");
+                verify(mockContractDao).findById(0L, 0L);
+        }
 
-        PostCreatePackageAdaptorDto adaptorDto = new PostCreatePackageAdaptorDto();
-        adaptorDto.setBillCode("testBillCode");
-        when(mockLogisticsAdaptor.createPackage(any(Contract.class), any(Express.class)))
-                .thenReturn(adaptorDto);
-        when(mockContractDao.findById(0L, 0L)).thenReturn(contract);
-        // Run the test
-        final Express result = expressServiceUnderTest.createExpress(0L, express, user);
-        // Verify the results
-        assertThat(result.getContractId()).isEqualTo(express.getContractId());
-        assertThat(result.getBillCode()).isEqualTo("testBillCode");
-        verify(mockContractDao).findById(0L, 0L);
-    }
+        @Test
+        void testCreateExpress_ContractDaoThrowsRuntimeException() {
+                // Setup
+                final Express express = Express.builder()
+                                .contractId(0L)
+                                .build();
+                final UserToken user = UserToken.builder().build();
 
-    @Test
-    void testCreateExpress_ContractDaoThrowsRuntimeException() {
-        // Setup
-        final Express express = Express.builder()
-                .contractId(0L)
-                .build();
-        final UserToken user = UserToken.builder().build();
+                when(mockContractDao.findById(0L, 0L)).thenThrow(RuntimeException.class);
 
-        when(mockContractDao.findById(0L, 0L)).thenThrow(RuntimeException.class);
+                // Run the test
+                assertThatThrownBy(() -> expressServiceUnderTest.createExpress(0L, express))
+                                .isInstanceOf(RuntimeException.class);
+        }
 
-        // Run the test
-        assertThatThrownBy(() -> expressServiceUnderTest.createExpress(0L, express, user))
-                .isInstanceOf(RuntimeException.class);
-    }
+        @Test
+        void testSendExpress() {
+                // Setup
+                final UserToken user = UserToken.builder().build();
+                final Logistics logistics = new Logistics();
+                logistics.setName("name");
+                logistics.setAppId("appId");
+                logistics.setLogisticsClass("testLogisticsClass");
+                final Contract contract = new Contract();
+                contract.setLogistics(logistics);
+                contract.setLogisticsId(0L);
+                final Express express = Express.builder()
+                                .contractId(0L)
+                                .billCode("testBillCode")
+                                .status(Express.UNSHIPPED)
+                                .contract(contract)
+                                .build();
 
-    @Test
-    void testSendExpress() {
-        // Setup
-        final UserToken user = UserToken.builder().build();
-        final Logistics logistics = new Logistics();
-        logistics.setName("name");
-        logistics.setAppId("appId");
-        logistics.setLogisticsClass("testLogisticsClass");
-        final Contract contract = new Contract();
-        contract.setLogistics(logistics);
-        contract.setLogisticsId(0L);
-        final Express express = Express.builder()
-                .contractId(0L)
-                .billCode("testBillCode")
-                .status(Express.UNSHIPPED)
-                .contract(contract)
-                .build();
+                when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
+                when(mockExpressMapper.save(any(Express.class))).thenReturn(express);
+                when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
+                when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
+                                .thenReturn(mockLogisticsAdaptor);
 
-        when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
-        when(mockExpressMapper.save(any(Express.class))).thenReturn(express);
-        when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
-        when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
-                .thenReturn(mockLogisticsAdaptor);
+                when(mockLogisticsAdaptor.getPackage(any(), any()))
+                                .thenReturn(express);
+                // Run the test
+                expressServiceUnderTest.sendExpress(0L, 0L,
+                                LocalDateTime.of(2020, 1, 1, 0, 0, 0),
+                                LocalDateTime.of(2020, 1, 1, 0, 0, 0));
 
-        when(mockLogisticsAdaptor.getPackage(any(), any()))
-                .thenReturn(express);
-        // Run the test
-        expressServiceUnderTest.sendExpress(0L, 0L, user,
-                LocalDateTime.of(2020, 1, 1, 0, 0, 0),
-                LocalDateTime.of(2020, 1, 1, 0, 0, 0));
+                // Verify
+                verify(mockExpressMapper).findById(0L);
+        }
 
-        // Verify
-        verify(mockExpressMapper).findById(0L);
-    }
+        @Test
+        void testSendExpress_ExpressDaoThrowsRuntimeException() {
+                // Setup
+                final UserToken user = UserToken.builder().build();
+                when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
 
-    @Test
-    void testSendExpress_ExpressDaoThrowsRuntimeException() {
-        // Setup
-        final UserToken user = UserToken.builder().build();
-        when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
+                // Run the test
+                assertThatThrownBy(
+                                () -> expressServiceUnderTest.sendExpress(0L, 0L, LocalDateTime.of(2020, 1, 1, 0, 0, 0),
+                                                LocalDateTime.of(2020, 1, 1, 0, 0, 0)))
+                                .isInstanceOf(RuntimeException.class);
+        }
 
-        // Run the test
-        assertThatThrownBy(
-                () -> expressServiceUnderTest.sendExpress(0L, 0L, user, LocalDateTime.of(2020, 1, 1, 0, 0, 0),
-                        LocalDateTime.of(2020, 1, 1, 0, 0, 0))).isInstanceOf(RuntimeException.class);
-    }
+        @Test
+        void testCancelExpress() {
+                // Setup
+                final UserToken user = UserToken.builder().build();
+                final Logistics logistics = new Logistics();
+                logistics.setName("name");
+                logistics.setAppId("appId");
+                logistics.setLogisticsClass("testLogisticsClass");
+                final Contract contract = new Contract();
+                contract.setLogistics(logistics);
+                contract.setLogisticsId(0L);
+                final Express express = Express.builder()
+                                .contractId(0L)
+                                .billCode("testBillCode")
+                                .status(Express.UNSHIPPED)
+                                .contract(contract)
+                                .build();
 
-    @Test
-    void testCancelExpress() {
-        // Setup
-        final UserToken user = UserToken.builder().build();
-        final Logistics logistics = new Logistics();
-        logistics.setName("name");
-        logistics.setAppId("appId");
-        logistics.setLogisticsClass("testLogisticsClass");
-        final Contract contract = new Contract();
-        contract.setLogistics(logistics);
-        contract.setLogisticsId(0L);
-        final Express express = Express.builder()
-                .contractId(0L)
-                .billCode("testBillCode")
-                .status(Express.UNSHIPPED)
-                .contract(contract)
-                .build();
+                when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
+                when(mockExpressMapper.save(any(Express.class))).thenReturn(express);
+                when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
+                when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
+                                .thenReturn(mockLogisticsAdaptor);
 
-        when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
-        when(mockExpressMapper.save(any(Express.class))).thenReturn(express);
-        when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
-        when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
-                .thenReturn(mockLogisticsAdaptor);
+                when(mockLogisticsAdaptor.getPackage(any(), any()))
+                                .thenReturn(express);
+                // Run the test
+                expressServiceUnderTest.cancelExpress(0L, 0L);
 
-        when(mockLogisticsAdaptor.getPackage(any(), any()))
-                .thenReturn(express);
-        // Run the test
-        expressServiceUnderTest.cancelExpress(0L, 0L, user);
+                // Verify
+                verify(mockExpressMapper).findById(0L);
+        }
 
-        // Verify
-        verify(mockExpressMapper).findById(0L);
-    }
+        @Test
+        void testCancelExpress_ExpressDaoThrowsRuntimeException() {
+                // Setup
+                final UserToken user = UserToken.builder().build();
+                when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
 
+                // Run the test
+                assertThatThrownBy(() -> expressServiceUnderTest.cancelExpress(0L, 0L))
+                                .isInstanceOf(RuntimeException.class);
+        }
 
-    @Test
-    void testCancelExpress_ExpressDaoThrowsRuntimeException() {
-        // Setup
-        final UserToken user = UserToken.builder().build();
-        when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
+        @Test
+        void testRetrieveExpressByBillCode() {
+                // Setup
+                final Contract contract = new Contract();
+                final Logistics logistics = new Logistics();
+                logistics.setName("name");
+                logistics.setAppId("appId");
+                logistics.setLogisticsClass("testLogisticsClass");
+                contract.setLogistics(logistics);
+                contract.setLogisticsId(0L);
 
-        // Run the test
-        assertThatThrownBy(() -> expressServiceUnderTest.cancelExpress(0L, 0L, user))
-                .isInstanceOf(RuntimeException.class);
-    }
+                final Express express = Express.builder()
+                                .id(0L)
+                                .contractId(0L)
+                                .billCode("testBillCode")
+                                .status(Express.SHIPPED)
+                                .shopId(0L)
+                                .contract(contract)
+                                .build();
 
-    @Test
-    void testRetrieveExpressByBillCode() {
-        // Setup
-        final Contract contract = new Contract();
-        final Logistics logistics = new Logistics();
-        logistics.setName("name");
-        logistics.setAppId("appId");
-        logistics.setLogisticsClass("testLogisticsClass");
-        contract.setLogistics(logistics);
-        contract.setLogisticsId(0L);
+                when(mockExpressMapper.findByBillCode("testBillCode")).thenReturn(express);
+                when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
+                when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
+                                .thenReturn(mockLogisticsAdaptor);
+                when(mockLogisticsAdaptor.getPackage(any(), any())).thenReturn(express);
 
-        final Express express = Express.builder()
-                .id(0L)
-                .contractId(0L)
-                .billCode("testBillCode")
-                .status(Express.SHIPPED)
-                .shopId(0L)
-                .contract(contract)
-                .build();
+                // Run the test
+                final Express result = expressServiceUnderTest.retrieveExpressByBillCode(0L, "testBillCode");
 
-        when(mockExpressMapper.findByBillCode("testBillCode")).thenReturn(express);
-        when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
-        when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
-                .thenReturn(mockLogisticsAdaptor);
-        when(mockLogisticsAdaptor.getPackage(any(), any())).thenReturn(express);
+                // Verify
+                assertThat(result).isEqualTo(express);
+                verify(mockExpressMapper).findByBillCode("testBillCode");
+        }
 
-        // Run the test
-        final Express result = expressServiceUnderTest.retrieveExpressByBillCode(0L, "testBillCode");
+        @Test
+        void testRetrieveExpressByBillCode_ExpressDaoThrowsRuntimeException() {
+                // Setup
+                when(mockExpressMapper.findByBillCode("testBillCode")).thenThrow(RuntimeException.class);
+                // Run the test
+                assertThatThrownBy(() -> expressServiceUnderTest.retrieveExpressByBillCode(0L, "testBillCode"))
+                                .isInstanceOf(RuntimeException.class);
+        }
 
-        // Verify
-        assertThat(result).isEqualTo(express);
-        verify(mockExpressMapper).findByBillCode("testBillCode");
-    }
+        @Test
+        void testFindExpressById() {
+                // Setup
+                final Contract contract = new Contract();
+                final Logistics logistics = new Logistics();
+                logistics.setName("name");
+                logistics.setAppId("appId");
+                logistics.setLogisticsClass("testLogisticsClass");
+                contract.setLogistics(logistics);
+                contract.setLogisticsId(0L);
 
-    @Test
-    void testRetrieveExpressByBillCode_ExpressDaoThrowsRuntimeException() {
-        // Setup
-        when(mockExpressMapper.findByBillCode("testBillCode")).thenThrow(RuntimeException.class);
-        // Run the test
-        assertThatThrownBy(() -> expressServiceUnderTest.retrieveExpressByBillCode(0L, "testBillCode"))
-                .isInstanceOf(RuntimeException.class);
-    }
+                final Express express = Express.builder()
+                                .id(0L)
+                                .contractId(0L)
+                                .billCode("testBillCode")
+                                .status(Express.SHIPPED)
+                                .shopId(0L)
+                                .contract(contract)
+                                .build();
 
-    @Test
-    void testFindExpressById() {
-        // Setup
-        final Contract contract = new Contract();
-        final Logistics logistics = new Logistics();
-        logistics.setName("name");
-        logistics.setAppId("appId");
-        logistics.setLogisticsClass("testLogisticsClass");
-        contract.setLogistics(logistics);
-        contract.setLogisticsId(0L);
+                when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
+                when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
+                when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
+                                .thenReturn(mockLogisticsAdaptor);
+                when(mockLogisticsAdaptor.getPackage(any(), any())).thenReturn(express);
 
-        final Express express = Express.builder()
-                .id(0L)
-                .contractId(0L)
-                .billCode("testBillCode")
-                .status(Express.SHIPPED)
-                .shopId(0L)
-                .contract(contract)
-                .build();
+                // Run the test
+                final Express result = expressServiceUnderTest.findExpressById(0L, 0L);
 
-        when(mockExpressMapper.findById(0L)).thenReturn(Optional.of(express));
-        when(mockContractDao.findById(anyLong(), anyLong())).thenReturn(contract);
-        when(mockLogisticsAdaptorFactory.createAdaptor(any(Logistics.class)))
-                .thenReturn(mockLogisticsAdaptor);
-        when(mockLogisticsAdaptor.getPackage(any(), any())).thenReturn(express);
+                // Verify
+                assertThat(result).isEqualTo(express);
+                verify(mockExpressMapper).findById(0L);
+        }
 
-        // Run the test
-        final Express result = expressServiceUnderTest.findExpressById(0L, 0L);
-
-        // Verify
-        assertThat(result).isEqualTo(express);
-        verify(mockExpressMapper).findById(0L);
-    }
-
-    @Test
-    void testFindExpressById_ExpressDaoThrowsRuntimeException() {
-        // Setup
-        when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
-        // Run the test
-        assertThatThrownBy(() -> expressServiceUnderTest.findExpressById(0L, 0L))
-                .isInstanceOf(RuntimeException.class);
-    }
+        @Test
+        void testFindExpressById_ExpressDaoThrowsRuntimeException() {
+                // Setup
+                when(mockExpressMapper.findById(0L)).thenThrow(RuntimeException.class);
+                // Run the test
+                assertThatThrownBy(() -> expressServiceUnderTest.findExpressById(0L, 0L))
+                                .isInstanceOf(RuntimeException.class);
+        }
 }

@@ -5,6 +5,8 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
 import cn.edu.xmu.oomall.logistics.dao.logistics.LogisticsAdaptorFactory;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.ContractPoMapper;
@@ -43,7 +45,7 @@ public class ContractDao {
     @Autowired
     @Lazy
     public ContractDao(RedisUtil redisUtil, ContractPoMapper contractPoMapper,
-                       ExpressDao expressDao, LogisticsAdaptorFactory factory, LogisticsDao logisticsDao) {
+            ExpressDao expressDao, LogisticsAdaptorFactory factory, LogisticsDao logisticsDao) {
         this.redisUtil = redisUtil;
         this.contractPoMapper = contractPoMapper;
         this.expressDao = expressDao;
@@ -51,14 +53,13 @@ public class ContractDao {
         this.logisticsDao = logisticsDao;
     }
 
-    private void build(Contract bo){
+    private void build(Contract bo) {
         bo.setExpressDao(this.expressDao);
         bo.setLogisticsDao(this.logisticsDao);
         bo.setLogisticsAdaptor(this.factory);
     }
 
-
-    private Contract build(ContractPo po, Optional<String> redisKey) throws RuntimeException{
+    private Contract build(ContractPo po, Optional<String> redisKey) throws RuntimeException {
         Contract bo = CloneFactory.copy(new Contract(), po);
         this.build(bo);
         redisKey.ifPresent(key -> redisUtil.set(key, bo, timeout));
@@ -73,8 +74,9 @@ public class ContractDao {
      *
      * @return
      */
-    public Contract insert(Contract contract, UserToken user) throws RuntimeException {
+    public Contract insert(Contract contract) throws RuntimeException {
 
+        UserToken user = UserContext.getLoginUser();
         contract.setInvalid(Contract.VALID);
         contract.setGmtCreate(LocalDateTime.now());
         contract.setGmtModified(null);
@@ -85,7 +87,6 @@ public class ContractDao {
         return contract;
     }
 
-
     /**
      * 修改店铺物流
      *
@@ -93,7 +94,8 @@ public class ContractDao {
      *
      * @return
      */
-    public void save(Contract bo, UserToken user) throws RuntimeException {
+    public void save(Contract bo) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         bo.setModifierId(user.getId());
         bo.setModifierName(user.getName());
         bo.setGmtModified(LocalDateTime.now());
@@ -101,60 +103,66 @@ public class ContractDao {
 
     }
 
-
-    public Contract findById(Long shopId, Long id) throws RuntimeException{
+    public Contract findById(Long shopId, Long id) throws RuntimeException {
         if (null == id) {
             throw new IllegalArgumentException("ShopLogistics.findById: shopLogistic id is null");
         }
-        log.debug("findObjById: id = {}", id);
+        log.debug("findObjById: id = {}, shopId = {}", id, shopId);
         String key = String.format(KEY, id);
 
         Contract contract = (Contract) redisUtil.get(key);
         if (contract != null) {
             this.build(contract);
             log.debug("redis shopLogistics = {}", contract);
-            if(!PLATFORM.equals(shopId) && !shopId.equals(contract.getShopId())){
-                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺物流", id, shopId));
+            if (!PLATFORM.equals(shopId) && !shopId.equals(contract.getShopId())) {
+                String[] args = new String[] { "${Logistics.Shop_Logistics_Name}", id.toString(), shopId.toString() };
+                throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
             }
             return contract;
         } else {
             Optional<ContractPo> po = this.contractPoMapper.findById(id);
             if (po.isPresent()) {
-                if(!po.get().getShopId().equals(shopId))
-                    throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "商铺物流", id, shopId));
+                if (!po.get().getShopId().equals(shopId)) {
+                    String[] args = new String[] { "${Logistics.Shop_Logistics_Name}", id.toString(),
+                            shopId.toString() };
+                    throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
+                }
                 return this.build(po.get(), Optional.of(key));
             }
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "商铺物流", id));
+            String[] args = new String[] { "${Logistics.Shop_Logistics_Name}", id.toString() };
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
         }
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg116
+     *         2024-dsg116
      */
-    public List<Contract> findByWarehouseId(Long warehouseId) throws RuntimeException{
+    public List<Contract> findByWarehouseId(Long warehouseId) throws RuntimeException {
         List<ContractPo> poList = contractPoMapper.findAllByWarehouseId(warehouseId);
         List<Contract> boList = new ArrayList<>();
-        for(ContractPo po : poList){
+        for (ContractPo po : poList) {
             boList.add(CloneFactory.copy(new Contract(), po));
         }
         return boList;
     }
 
     public void deleteContract(Long shopId, Long id) {
-        this.findById(shopId,id);
-        //deleteById方法的返回值为void
+        this.findById(shopId, id);
+        // deleteById方法的返回值为void
         this.contractPoMapper.deleteById(id);
     }
 
     /**
      * 2024-dsg-115
+     * 
      * @author liboyang
-     * 获得仓库物流的月结合同
+     *         获得仓库物流的月结合同
      */
-    public List<Contract> retrieveByWareHouseId(Long shopId,Long warehouseId,Integer page, Integer pageSize) {
+    public List<Contract> retrieveByWareHouseId(Long shopId, Long warehouseId, Integer page, Integer pageSize) {
         Pageable pageable = PageRequest.of(page - 1, pageSize);
-        return this.contractPoMapper.findAllByShopIdAndWarehouseIdOrderByPriorityAsc(shopId,warehouseId,pageable).stream()
+        return this.contractPoMapper.findAllByShopIdAndWarehouseIdOrderByPriorityAsc(shopId, warehouseId, pageable)
+                .stream()
                 .map(po -> {
                     Contract bo = CloneFactory.copy(new Contract(), po);
                     this.build(bo);

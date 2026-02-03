@@ -13,7 +13,7 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * @author 37220222203558
- * 2024-dsg116
+ *         2024-dsg116
  */
 @SpringBootTest(classes = LogisticsApplication.class)
 @AutoConfigureMockMvc
@@ -34,7 +34,7 @@ public class WarehouseServiceTest {
     @Autowired
     private WarehouseService warehouseService;
 
-    @MockBean
+    @MockitoBean
     public RegionMapper regionMapper;
 
     @Test
@@ -66,7 +66,7 @@ public class WarehouseServiceTest {
         warehouse.setAddress("haha");
         warehouse.setSenderName("haha");
         warehouse.setSenderMobile("12345678911");
-        assertThrows(RuntimeException.class, ()->warehouseService.changeWarehouse(warehouse, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.changeWarehouse(warehouse));
     }
 
     @Test
@@ -82,7 +82,7 @@ public class WarehouseServiceTest {
         warehouse.setAddress("haha");
         warehouse.setSenderName("haha");
         warehouse.setSenderMobile("12345678911");
-        assertThrows(RuntimeException.class, ()->warehouseService.changeWarehouse(warehouse, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.changeWarehouse(warehouse));
     }
 
     @Test
@@ -108,7 +108,7 @@ public class WarehouseServiceTest {
         user.setId(1L);
         user.setName("13088admin");
         warehouseService.getWarehouses(1L, 1, 1);
-        warehouseService.deleteWarehouse(1L, 1L, user);
+        warehouseService.deleteWarehouse(1L, 1L);
     }
 
     @Test
@@ -116,16 +116,15 @@ public class WarehouseServiceTest {
         UserToken user = new UserToken();
         user.setId(1L);
         user.setName("13088admin");
-        assertThrows(RuntimeException.class, ()->warehouseService.deleteWarehouse(1L, 25L, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.deleteWarehouse(1L, 25L));
     }
-
 
     @Test
     public void testGetWarehouseRegionsWhenNotExist() throws Exception {
         UserToken user = new UserToken();
         user.setId(1L);
         user.setName("13088admin");
-        assertThrows(RuntimeException.class, ()->warehouseService.getWarehouseRegions(1L, 26L,1, 1));
+        assertThrows(RuntimeException.class, () -> warehouseService.getWarehouseRegions(1L, 26L, 1, 1));
     }
 
     @Test
@@ -133,7 +132,7 @@ public class WarehouseServiceTest {
         UserToken user = new UserToken();
         user.setId(1L);
         user.setName("13088admin");
-        assertThrows(RuntimeException.class, ()->warehouseService.getWarehouseRegions(1L, 26L, 1, 1));
+        assertThrows(RuntimeException.class, () -> warehouseService.getWarehouseRegions(1L, 26L, 1, 1));
     }
 
     @Test
@@ -141,7 +140,7 @@ public class WarehouseServiceTest {
         UserToken user = new UserToken();
         user.setId(1L);
         user.setName("13088admin");
-        assertThrows(RuntimeException.class, ()->warehouseService.getWarehouseRegions(30L, 1L, 1, 1));
+        assertThrows(RuntimeException.class, () -> warehouseService.getWarehouseRegions(30L, 1L, 1, 1));
     }
 
     @Test
@@ -180,7 +179,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(1L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        assertThrows(RuntimeException.class, ()->warehouseService.createWarehouseRegion(1L, warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.createWarehouseRegion(1L, warehouseRegion));
     }
 
     @Test
@@ -193,7 +192,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(12345678L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        assertThrows(RuntimeException.class, ()->warehouseService.createWarehouseRegion(1L, warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.createWarehouseRegion(1L, warehouseRegion));
     }
 
     @Test
@@ -206,7 +205,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(1L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        assertThrows(RuntimeException.class, ()->warehouseService.createWarehouseRegion(2L, warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.createWarehouseRegion(2L, warehouseRegion));
     }
 
     @Test
@@ -219,7 +218,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(1L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        assertThrows(RuntimeException.class, ()->warehouseService.createWarehouseRegion(1L, warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.createWarehouseRegion(1L, warehouseRegion));
     }
 
     @Test
@@ -232,7 +231,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(30L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        assertThrows(RuntimeException.class, ()->warehouseService.changeWarehouseRegion(warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.changeWarehouseRegion(warehouseRegion));
     }
 
     @Test
@@ -245,7 +244,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(30L);
         warehouseRegion.setBeginTime(null);
         warehouseRegion.setEndTime(null);
-        assertThrows(RuntimeException.class, ()->warehouseService.changeWarehouseRegion(warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.changeWarehouseRegion(warehouseRegion));
     }
 
     @Test
@@ -258,7 +257,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(30L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(null);
-        assertThrows(RuntimeException.class, ()->warehouseService.changeWarehouseRegion(warehouseRegion, user));
+        assertThrows(RuntimeException.class, () -> warehouseService.changeWarehouseRegion(warehouseRegion));
     }
 
     @Test
@@ -288,10 +287,10 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(37L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        warehouseRegion = warehouseService.createWarehouseRegion(1L, warehouseRegion, user);
+        warehouseRegion = warehouseService.createWarehouseRegion(1L, warehouseRegion);
         warehouseRegion.setEndTime(LocalDateTime.now());
         warehouseRegion.setGmtCreate(LocalDateTime.now());
-        warehouseService.changeWarehouseRegion(warehouseRegion, user);
+        warehouseService.changeWarehouseRegion(warehouseRegion);
     }
 
     @Test
@@ -321,8 +320,8 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(35L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        warehouseService.createWarehouseRegion(1L, warehouseRegion, user);
-        assertThrows(RuntimeException.class, ()->warehouseService.createWarehouseRegion(1L, warehouseRegion, user));
+        warehouseService.createWarehouseRegion(1L, warehouseRegion);
+        assertThrows(RuntimeException.class, () -> warehouseService.createWarehouseRegion(1L, warehouseRegion));
     }
 
     @Test
@@ -352,7 +351,7 @@ public class WarehouseServiceTest {
         warehouseRegion.setRegionId(36L);
         warehouseRegion.setBeginTime(LocalDateTime.now());
         warehouseRegion.setEndTime(LocalDateTime.now());
-        warehouseService.createWarehouseRegion(1L, warehouseRegion, user);
+        warehouseService.createWarehouseRegion(1L, warehouseRegion);
         warehouseService.deleteWarehouseRegion(1L, 36L);
     }
 }

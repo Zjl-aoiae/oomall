@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.LogisticsDto;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.UndeliverableDto;
 import cn.edu.xmu.oomall.logistics.adapter.controller.vo.LogisticsVo;
@@ -30,18 +31,18 @@ public class PlatformController {
     @PostMapping("/logistics/{id}/regions/{rid}/undeliverable")
     @Audit(departName = "platforms")
     public ReturnObject addUndeliverableRegion(@PathVariable Long shopId,
-                                               @PathVariable Long id,
-                                               @PathVariable Long rid,
-                                               @RequestBody UndeliverableDto undeliverableDto,
-                                               @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+            @PathVariable Long id,
+            @PathVariable Long rid,
+            @RequestBody UndeliverableDto undeliverableDto) {
         // 仅平台管理员可以操作
         if (Objects.equals(PLATFORM, shopId)) {
             Undeliverable undeliverable = CloneFactory.copy(new Undeliverable(), undeliverableDto);
             undeliverable.setLogisticsId(id);
             undeliverable.setRegionId(rid);
-            undeliverableService.addUndeliverableRegion(undeliverable, user);
+            undeliverableService.addUndeliverableRegion(undeliverable);
         } else {
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "未送达地区", rid, id));
+            String[] args = new String[] { "${Logistics.Region_UNDELIVERABLE}", rid.toString(), id.toString() };
+            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
         return new ReturnObject(ReturnNo.CREATED);
     }
@@ -49,13 +50,13 @@ public class PlatformController {
     @DeleteMapping("/logistics/{id}/regions/{rid}/undeliverable")
     @Audit(departName = "platforms")
     public ReturnObject deleteUndeliverableRegion(@PathVariable Long shopId,
-                                                  @PathVariable Long rid,
-                                                  @PathVariable Long id,
-                                                  @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+            @PathVariable Long rid,
+            @PathVariable Long id) {
         if (Objects.equals(PLATFORM, shopId)) {
-            undeliverableService.deleteUndeliverableRegion(rid, id, user);
+            undeliverableService.deleteUndeliverableRegion(rid, id);
         } else {
-            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "未送达地区", rid, id));
+            String[] args = new String[] { "${Logistics.Region_UNDELIVERABLE}", rid.toString(), id.toString() };
+            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
         return new ReturnObject();
     }
@@ -67,11 +68,10 @@ public class PlatformController {
     @PostMapping("/logistics")
     @Audit(departName = "platforms")
     public ReturnObject createLogistics(@PathVariable Long shopId,
-                                        @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
-                                        @RequestBody LogisticsDto logisticsDto) {
+            @RequestBody LogisticsDto logisticsDto) {
         Logistics logistics;
         if (Objects.equals(PLATFORM, shopId)) {
-            logistics = logisticsService.createLogistics(CloneFactory.copy(new Logistics(), logisticsDto), user);
+            logistics = logisticsService.createLogistics(CloneFactory.copy(new Logistics(), logisticsDto));
         } else {
             return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage());
         }

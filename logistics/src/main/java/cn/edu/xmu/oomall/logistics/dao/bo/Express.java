@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.OOMallObject;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.dao.ExpressDao;
 import cn.edu.xmu.oomall.logistics.dao.ContractDao;
 import cn.edu.xmu.oomall.logistics.dao.logistics.LogisticsAdaptorFactory;
@@ -15,6 +16,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
+
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
@@ -76,19 +79,19 @@ public class Express extends OOMallObject implements Serializable {
 
     private Integer payMethod;
 
-    /*暂定sendId为Express中的属性*/
+    /* 暂定sendId为Express中的属性 */
     private Long sendId;
 
-    /*暂定sendName为Express中的属性*/
+    /* 暂定sendName为Express中的属性 */
     private String sendName;
 
-    /*暂定receivName为Express中的属性*/
+    /* 暂定receivName为Express中的属性 */
     private String receivName;
 
-    /*暂定cancelReason是Express中的属性*/
+    /* 暂定cancelReason是Express中的属性 */
     private String cancelReason;
 
-    /*暂定secStatus是Express中的属性*/
+    /* 暂定secStatus是Express中的属性 */
     private String secStatus;
     /**
      * 揽件上门开始时间
@@ -105,20 +108,24 @@ public class Express extends OOMallObject implements Serializable {
     @ToString.Exclude
     @JsonIgnore
     @Setter
+    @Transient
     private ContractDao contractDao;
 
     @ToString.Exclude
     @JsonIgnore
     @Setter
+    @Transient
     private ExpressDao expressDao;
 
     @ToString.Exclude
     @JsonIgnore
     @Setter
+    @Transient
     private RegionDao regionDao;
 
     @ToString.Exclude
     @JsonIgnore
+    @Transient
     private LogisticsAdaptor logisticsAdaptor;
 
     /**
@@ -181,15 +188,15 @@ public class Express extends OOMallObject implements Serializable {
      */
     public static final Map<Byte, String> STATUSNAMES = new HashMap() {
         {
-            put(UNSHIPPED, "未发货");
-            put(SHIPPED, "在途");
-            put(SIGNED, "签收");
-            put(CANCELED, "取消");
-            put(REJECTED, "拒收");
-            put(RETURNED, "已退回");
-            put(LOST, "丢失");
-            put(RECEIVED, "回收");
-            put(BROKEN, "破损");
+            put(UNSHIPPED, "obj.UNSHIPPED");
+            put(SHIPPED, "obj.SHIPPED");
+            put(SIGNED, "obj.SIGNED");
+            put(CANCELED, "obj.CANCELED");
+            put(REJECTED, "obj.REJECTED");
+            put(RETURNED, "obj.RETURNED");
+            put(LOST, "obj.LOST");
+            put(RECEIVED, "obj.RECEIVED");
+            put(BROKEN, "obj.BROKEN");
         }
     };
 
@@ -279,7 +286,9 @@ public class Express extends OOMallObject implements Serializable {
     private void changeStatus(Byte status, UserToken user) {
         log.debug("changeStatus: id = {}, status = {}", this.id, status);
         if (!this.allowStatus(status)) {
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "物流单", this.id, STATUSNAMES.get(this.status)));
+            String[] args = new String[] { "${Logistics.Express_Name}", this.id.toString(),
+                    STATUSNAMES.get(this.status) };
+            throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         this.setStatus(status);
         this.expressDao.save(this, user);
@@ -298,7 +307,13 @@ public class Express extends OOMallObject implements Serializable {
     }
 
     public void getNewStatus() {
+        if (logisticsAdaptor == null || contract == null || billCode == null) {
+            return;
+        }
         Express newExpress = this.logisticsAdaptor.getPackage(contract, billCode);
+        if (newExpress == null || newExpress.getStatus() == null) {
+            return;
+        }
         if (!Objects.equals(newExpress.getStatus(), status)) {
             changeStatus(newExpress.getStatus(), SYSTEM);
         }
@@ -311,9 +326,9 @@ public class Express extends OOMallObject implements Serializable {
     public void confirm(Byte status, UserToken user) {
         if (Objects.equals(status, UNQUALIFIED_ACCEPTANCE)) {
             changeStatus(BROKEN, user);
-        } else changeStatus(RECEIVED, user);
+        } else
+            changeStatus(RECEIVED, user);
     }
-
 
     public String getOrderType() {
         return orderType;
@@ -323,7 +338,7 @@ public class Express extends OOMallObject implements Serializable {
         this.orderType = orderType;
     }
 
-    /*暂定orderType是Express中的属性*/
+    /* 暂定orderType是Express中的属性 */
     private String orderType;
 
     public Long getSendRegionId() {
@@ -530,7 +545,7 @@ public class Express extends OOMallObject implements Serializable {
         return logisticsAdaptor;
     }
 
-    public void setLogisticsAdaptor(LogisticsAdaptorFactory factory) throws RuntimeException{
+    public void setLogisticsAdaptor(LogisticsAdaptorFactory factory) throws RuntimeException {
         this.logisticsAdaptor = factory.createAdaptor(this.getContract().getLogistics());
     }
 

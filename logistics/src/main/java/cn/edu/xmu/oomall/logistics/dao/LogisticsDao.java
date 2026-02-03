@@ -4,6 +4,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.logistics.dao.bo.Logistics;
 import cn.edu.xmu.oomall.logistics.mapper.jpa.LogisticsPoMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.LogisticsPo;
@@ -17,7 +18,7 @@ import java.util.Optional;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @Repository
 @Slf4j
@@ -52,7 +53,8 @@ public class LogisticsDao {
     /**
      * 新增物流
      */
-    public void insert(Logistics logistics, UserToken user) throws RuntimeException {
+    public void insert(Logistics logistics) throws RuntimeException {
+        UserToken user = UserContext.getLoginUser();
         logistics.setCreator(user);
         logistics.setGmtCreate(LocalDateTime.now());
         LogisticsPo po = CloneFactory.copy(new LogisticsPo(), logistics);

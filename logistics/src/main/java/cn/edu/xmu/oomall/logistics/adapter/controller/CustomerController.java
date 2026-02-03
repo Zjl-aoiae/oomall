@@ -30,7 +30,7 @@ import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @RestController
 @RequiredArgsConstructor
@@ -47,26 +47,27 @@ public class CustomerController {
      * 根据物流单号查询属于哪家物流公司
      */
     @GetMapping("/logistics")
-    public ReturnObject getLogisticsCompany(@RequestParam(required = false) String billCode,
-                                            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
-        if(Objects.nonNull(billCode)) {
+    public ReturnObject getLogisticsCompany(@RequestParam(required = false) String billCode) {
+        if (Objects.nonNull(billCode)) {
             Optional<Logistics> logisticsOpt = this.logisticsService.getCompanyByBillCode(billCode);
-            return logisticsOpt.map(logistics -> new ReturnObject(ReturnNo.OK, IdNameTypeVo.builder().id(logistics.getId()).name(logistics.getName()).build()))
+            return logisticsOpt
+                    .map(logistics -> new ReturnObject(ReturnNo.OK,
+                            IdNameTypeVo.builder().id(logistics.getId()).name(logistics.getName()).build()))
                     .orElseGet(() -> new ReturnObject(ReturnNo.RESOURCE_ID_NOTEXIST));
         }
-        return new ReturnObject(ReturnNo.OK,this.logisticsService.getAllCompany());
+        return new ReturnObject(ReturnNo.OK, this.logisticsService.getAllCompany());
     }
 
     /**
      * 2024-dsg-112
      *
      * @author Hao Chen
-     * 获取无法配送的地区
+     *         获取无法配送的地区
      */
     @GetMapping("/logistics/{id}/undeliverableregions")
     public ReturnObject getUndeliverableRegion(@PathVariable Long id,
-                                               @RequestParam(required = false, defaultValue = "1") Integer page,
-                                               @RequestParam(required = false, defaultValue = "10") Integer pageSize){
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         List<Undeliverable> undeliverableRegions = undeliverableService.retrieveUndeliverableRegion(id, page, pageSize);
         List<UndeliverableVo> undeliverableVos = undeliverableRegions.stream()
                 .map(bo -> CloneFactory.copy(new UndeliverableVo(bo), bo))
@@ -82,10 +83,10 @@ public class CustomerController {
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject getPackage(@RequestParam String billCode) {
         Express express = this.expressService.retrieveExpressByBillCode(PLATFORM, billCode);
-        if (Objects.nonNull(express)){
+        if (Objects.nonNull(express)) {
             return new ReturnObject(new ExpressVo(express));
-        }
-        else return new ReturnObject();
+        } else
+            return new ReturnObject();
     }
 
     /**

@@ -2,11 +2,15 @@ package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.oomall.logistics.dao.bo.Express;
+
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
 /**
  * 2023-dgn3-009
  *
@@ -17,116 +21,62 @@ import lombok.NoArgsConstructor;
 @CopyTo(Express.class)
 public class ExpressDto {
 
-    @NotNull(message = "商铺渠道Id不能为空")
-    private Long shopLogisticId;
+    /**
+     * contractId
+     */
+    @JsonProperty("contractId")
+    @NotNull(message = "{Logistics.Logistics_Contract_Id_Null}")
+    private Long contractId;
 
-    public String getGoodsType() {
-        return goodsType;
-    }
-
-    public void setGoodsType(String goodsType) {
-        this.goodsType = goodsType;
-    }
-
-    public Long getWeight() {
-        return weight;
-    }
-
-    public void setWeight(Long weight) {
-        this.weight = weight;
-    }
-
-    private String goodsType;
-
-    private Long weight;
-
+    /**
+     * payMethod (1:寄方付 2:收方付)
+     */
+    @JsonProperty("payMethod")
+    @NotNull(message = "{Logistics.Pay_Method_Null}")
     private Integer payMethod;
 
-    public Long getShopLogisticId() {
-        return shopLogisticId;
-    }
+    /**
+     * address (Consignee)
+     * 根据 payMethod 决定是寄件人还是收件人
+     */
+    @JsonProperty("address")
+    @NotNull(message = "{Logistics.Address_Info_Null}")
+    private ContactsInfo address;
 
-    public void setShopLogisticId(Long shopLogisticId) {
-        this.shopLogisticId = shopLogisticId;
-    }
+    /**
+     * cargoDetails (PackageItem 列表)
+     */
+    @JsonProperty("cargoDetails")
+    private List<PackageItemDto> cargoDetails;
 
     @NoArgsConstructor
-    public class ContactsInfo
-    {
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
-
-        public String getMobile() {
-            return mobile;
-        }
-
-        public void setMobile(String mobile) {
-            this.mobile = mobile;
-        }
-
-        public Long getRegionId() {
-            return regionId;
-        }
-
-        public void setRegionId(Long regionId) {
-            this.regionId = regionId;
-        }
-
-        public String getAddress() {
-            return address;
-        }
-
-        public void setAddress(String address) {
-            this.address = address;
-        }
-
+    @Data
+    public static class ContactsInfo {
         @JsonProperty(value = "name")
-        @NotBlank(message = "联系人姓名不能为空")
+        @NotBlank(message = "{Logistics.Contacts_Name_Null}")
         private String name;
+
         @JsonProperty(value = "mobile")
-        @NotBlank(message = "联系人电话不能为空")
+        @NotBlank(message = "{Logistics.Contacts_Mobile_Null}")
         private String mobile;
+
         @JsonProperty(value = "regionId")
-        @NotNull(message = "联系人的地区Id不能为空")
+        @NotNull(message = "{Logistics.Contacts_RegionId_Null}")
         private Long regionId;
+
         @JsonProperty(value = "address")
-        @NotBlank(message = "联系人的地址不能为空")
+        @NotBlank(message = "{Logistics.Contacts_Address_Null}")
         private String address;
     }
 
-    public ContactsInfo getSender() {
-        return sender;
+    @NoArgsConstructor
+    @Data
+    public static class PackageItemDto {
+        private Long id;
+        private String name;
+        private Integer count;
+        private String unit;
+        private Long weight;
+        private Long amount;
     }
-
-    public void setSender(ContactsInfo sender) {
-        this.sender = sender;
-    }
-
-    public ContactsInfo getDelivery() {
-        return delivery;
-    }
-
-    public void setDelivery(ContactsInfo delivery) {
-        this.delivery = delivery;
-    }
-
-    public Integer getPayMethod() {
-        return payMethod;
-    }
-
-    public void setPayMethod(Integer payMethod) {
-        this.payMethod = payMethod;
-    }
-
-    @JsonProperty(value = "sender")
-    @NotNull(message = "寄件人信息不能为空")
-    private ContactsInfo sender;
-    @JsonProperty(value = "delivery")
-    @NotNull(message = "收件人信息不能为空")
-    private ContactsInfo delivery;
 }

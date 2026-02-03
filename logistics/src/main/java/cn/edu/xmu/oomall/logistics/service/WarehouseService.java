@@ -21,7 +21,7 @@ import java.util.Objects;
 
 /**
  * @author 37220222203558
- * 2024-dsg-116
+ *         2024-dsg-116
  */
 @Service
 @Transactional
@@ -37,12 +37,12 @@ public class WarehouseService {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-获取仓库列表
+     *         2024-dsg116-获取仓库列表
      */
     public List<Warehouse> getWarehouses(Long shopId, Integer page, Integer pageSize) {
         List<Warehouse> warehouseList = warehouseDao.findByShopId(shopId);
         warehouseList = getListByPage(warehouseList, page, pageSize);
-        for (Warehouse warehouse:warehouseList){
+        for (Warehouse warehouse : warehouseList) {
             Region region = regionDao.findById(warehouse.getRegionId());
             warehouse.setRegionName(region.getName());
         }
@@ -51,50 +51,50 @@ public class WarehouseService {
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-新增仓库
+     *         2024-dsg116-新增仓库
      */
-    public Warehouse createWarehouse(Warehouse warehouse, UserToken user) {
+    public Warehouse createWarehouse(Warehouse warehouse) {
         Region region = regionDao.findById(warehouse.getRegionId());
         warehouse.setRegionName(region.getName());
         warehouse.setInvalid(Warehouse.VALID);
-        return warehouseDao.insert(warehouse, user);
+        return warehouseDao.insert(warehouse);
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-修改仓库
+     *         2024-dsg116-修改仓库
      */
-    public void changeWarehouse(Warehouse warehouse, UserToken user) {
+    public void changeWarehouse(Warehouse warehouse) {
         Warehouse checkWarehouse = warehouseDao.findById(warehouse.getShopId(), warehouse.getId());
         checkWarehouse.setName(warehouse.getName());
         checkWarehouse.setAddress(warehouse.getAddress());
         checkWarehouse.setSenderName(warehouse.getSenderName());
         checkWarehouse.setSenderMobile(warehouse.getSenderMobile());
-        warehouseDao.save(checkWarehouse, user);
+        warehouseDao.save(checkWarehouse);
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg116-取消仓库
+     *         2024-dsg116-取消仓库
      */
-    public void deleteWarehouse(Long ShopId, Long id, UserToken user) {
-        Warehouse warehouse = warehouseDao.findById(ShopId,id);
+    public void deleteWarehouse(Long ShopId, Long id) {
+        Warehouse warehouse = warehouseDao.findById(ShopId, id);
         warehouse.setInvalid(Warehouse.INVALID);
         List<Region> regionList = warehouseRegionDao.findByWarehouseId(id);
-        for (Region region:regionList){
+        for (Region region : regionList) {
             warehouseRegionDao.delete(id, region.getId());
         }
         List<Contract> contractList = contractDao.findByWarehouseId(id);
-        for(Contract contract:contractList){
+        for (Contract contract : contractList) {
             contract.setInvalid(Contract.INVALID);
-            contractDao.save(contract, user);
+            contractDao.save(contract);
         }
-        warehouseDao.save(warehouse, user);
+        warehouseDao.save(warehouse);
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-通过仓库id获取仓库配送地区列表
+     *         2024-dsg117-通过仓库id获取仓库配送地区列表
      */
     public List<Region> getWarehouseRegions(Long shopId, Long warehouseId, Integer page, Integer pageSize) {
         warehouseDao.findById(shopId, warehouseId);
@@ -103,9 +103,9 @@ public class WarehouseService {
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-新增仓库配送地区
+     *         2024-dsg117-新增仓库配送地区
      */
-    public WarehouseRegion createWarehouseRegion(Long shopId, WarehouseRegion warehouseRegion, UserToken user) {
+    public WarehouseRegion createWarehouseRegion(Long shopId, WarehouseRegion warehouseRegion) {
         warehouseDao.findById(shopId, warehouseRegion.getWarehouseId());
         regionDao.findById(warehouseRegion.getRegionId());
         List<Region> parentRegions = regionDao.retrieveParentRegionsById(warehouseRegion.getRegionId());
@@ -115,31 +115,32 @@ public class WarehouseService {
         }
         regionIds.add(warehouseRegion.getRegionId());
         warehouseRegionDao.checkWarehouseRegion(warehouseRegion.getWarehouseId(), regionIds);
-        return warehouseRegionDao.insert(warehouseRegion, user);
+        return warehouseRegionDao.insert(warehouseRegion);
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-修改仓库配送地区
+     *         2024-dsg117-修改仓库配送地区
      */
-    public void changeWarehouseRegion(WarehouseRegion warehouseRegion, UserToken user) {
-        if(Objects.isNull(warehouseRegion.getBeginTime()) && Objects.isNull(warehouseRegion.getEndTime())) {
-            throw new IllegalArgumentException("beginTime and endTime are all null!");
+    public void changeWarehouseRegion(WarehouseRegion warehouseRegion) {
+        if (Objects.isNull(warehouseRegion.getBeginTime()) && Objects.isNull(warehouseRegion.getEndTime())) {
+            throw new IllegalArgumentException("${Logistics.Express_BeginEndTime_Null}");
         }
-        WarehouseRegion checkWarehouseRegion = warehouseRegionDao.findByWarehouseIdAndRegionId(warehouseRegion.getWarehouseId(), warehouseRegion.getRegionId());
-        if(Objects.nonNull(warehouseRegion.getBeginTime())) {
+        WarehouseRegion checkWarehouseRegion = warehouseRegionDao
+                .findByWarehouseIdAndRegionId(warehouseRegion.getWarehouseId(), warehouseRegion.getRegionId());
+        if (Objects.nonNull(warehouseRegion.getBeginTime())) {
             checkWarehouseRegion.setBeginTime(warehouseRegion.getBeginTime());
         }
-        if(Objects.nonNull(warehouseRegion.getEndTime())) {
+        if (Objects.nonNull(warehouseRegion.getEndTime())) {
             checkWarehouseRegion.setEndTime(warehouseRegion.getEndTime());
         }
-        String key = warehouseRegionDao.save(checkWarehouseRegion, user);
+        String key = warehouseRegionDao.save(checkWarehouseRegion);
         redisUtil.del(key);
     }
 
     /**
      * @author 37220222203558
-     * 2024-dsg117-删除仓库配送地区
+     *         2024-dsg117-删除仓库配送地区
      */
     public void deleteWarehouseRegion(Long warehouseId, Long regionId) {
         warehouseRegionDao.findByWarehouseIdAndRegionId(warehouseId, regionId);

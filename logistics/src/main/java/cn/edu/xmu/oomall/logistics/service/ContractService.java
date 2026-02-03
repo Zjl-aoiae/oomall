@@ -3,6 +3,7 @@ package cn.edu.xmu.oomall.logistics.service;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.dao.ContractDao;
 import cn.edu.xmu.oomall.logistics.dao.WarehouseDao;
 import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
@@ -16,7 +17,7 @@ import java.util.List;
 
 /**
  * @author fan ninghan
- * 2023-dng3-008
+ *         2023-dng3-008
  */
 @Service
 @Transactional(propagation = Propagation.REQUIRED)
@@ -30,10 +31,10 @@ public class ContractService {
      * 新增商铺的物流合作
      *
      */
-    public Contract addContract(Contract contract, UserToken user){
+    public Contract addContract(Contract contract) {
         contract.setInvalid(Contract.VALID);
-        Contract bo=contractDao.insert(contract,user);
-        bo=contractDao.findById(bo.getShopId(),bo.getId());
+        Contract bo = contractDao.insert(contract);
+        bo = contractDao.findById(bo.getShopId(), bo.getId());
         return bo;
     }
 
@@ -41,37 +42,52 @@ public class ContractService {
      * 暂停或者恢复商铺的物流合作
      *
      */
-    public void resumeAndSuspendContract(Long shopId, Long id, UserToken user, Byte invalid){
-        Contract bo=contractDao.findById(shopId,id);
-        if(bo.getInvalid().equals(invalid))
-            throw new BusinessException(ReturnNo.STATENOTALLOW, String.format(ReturnNo.STATENOTALLOW.getMessage(), "物流合同", id,invalid));
+    public void resumeAndSuspendContract(Long shopId, Long id, Byte invalid) {
+        Contract bo = contractDao.findById(shopId, id);
+        if (bo.getInvalid().equals(invalid)) {
+            return;
+        }
         bo.setInvalid(invalid);
-        contractDao.save(bo,user);
+        contractDao.save(bo);
     }
 
     /**
      * 修改商铺的物流合作
      *
      */
-    public void modifyContract(Long shopId, Long id, UserToken user, Contract contract){
-        Contract bo=contractDao.findById(shopId,id);
-        warehouseDao.findById(shopId,bo.getWarehouseId());
-        contractDao.save(contract, user);
+    public void modifyContract(Long shopId, Long id, Contract contract) {
+        Contract bo = contractDao.findById(shopId, id);
+        warehouseDao.findById(shopId, bo.getWarehouseId());
+        // contract中id等属性未设定，可能导致插入新数据且部分为空出现错误
+        bo.setBeginTime(contract.getBeginTime());
+        bo.setEndTime(contract.getEndTime());
+        bo.setQuota(contract.getQuota());
+        if (contract.getAccount() != null) {
+            bo.setAccount(contract.getAccount());
+        }
+        if (contract.getSecret() != null) {
+            bo.setSecret(contract.getSecret());
+        }
+        if (contract.getPriority() != null) {
+            bo.setPriority(contract.getPriority());
+        }
+        contractDao.save(bo);
     }
 
     /**
      * 取消商铺的物流合作
      *
      */
-    public void deleteContract(Long shopId, Long id, UserToken user){
+    public void deleteContract(Long shopId, Long id) {
         // find原因：检查shopId与shopLogisticsId是否匹配
-        contractDao.findById(shopId,id);
-        contractDao.deleteContract(shopId,id);
+        contractDao.findById(shopId, id);
+        contractDao.deleteContract(shopId, id);
     }
 
     /**
      * 2024-dsg-115
      * 获得仓库物流合同
+     * 
      * @author liboyang
      *
      * @param shopId
@@ -81,7 +97,7 @@ public class ContractService {
      * @return
      */
     public List<Contract> getContractsByWareHouseId(Long shopId, Long warehouseId, Integer page, Integer pageSize) {
-        return contractDao.retrieveByWareHouseId(shopId,warehouseId,page, pageSize);
+        return contractDao.retrieveByWareHouseId(shopId, warehouseId, page, pageSize);
     }
 
 }
