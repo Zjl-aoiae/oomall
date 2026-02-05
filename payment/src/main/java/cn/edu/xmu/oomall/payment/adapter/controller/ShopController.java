@@ -17,9 +17,11 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * 管理人员的接口
@@ -108,7 +110,7 @@ public class ShopController {
     /**
      * 查询退款单
      */
-    @GetMapping("/refunds/{id}")
+    @GetMapping("/refund/{id}")
     @Audit(departName = "shops")
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findRefundById(@PathVariable Long shopId, @PathVariable Long id) {
@@ -158,8 +160,13 @@ public class ShopController {
                                          @RequestParam(required = false) Integer status,
                                          @RequestParam(required = false, defaultValue = "1") Integer page,
                                          @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+
+        ZoneId userZoneId = LocaleContextHolder.getTimeZone().toZoneId();
+
+        Instant beginInstant = (beginTime != null) ? beginTime.atZone(userZoneId).toInstant() : null;
+        Instant endInstant = (endTime != null) ? endTime.atZone(userZoneId).toInstant() : null;
         //删去关于时间的判断 上层会赋值
-        PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
+        PageInfo<SimpleTransVo> payTrans = this.paymentService.retrievePayments(shopId, id, transNo, beginInstant, endInstant, status, page, pageSize);
         return new ReturnObject(payTrans);
     }
 

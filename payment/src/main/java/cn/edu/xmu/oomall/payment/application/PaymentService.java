@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -78,7 +78,7 @@ public class PaymentService {
      * @param pageSize 每页数目
      * @return
      */
-    public PageInfo<SimpleTransVo> retrievePayments(Long shopId, Long channelId, String transNo, LocalDateTime beginTime, LocalDateTime endTime, Integer status, Integer page, Integer pageSize){
+    public PageInfo<SimpleTransVo> retrievePayments(Long shopId, Long channelId, String transNo, Instant beginTime, Instant endTime, Integer status, Integer page, Integer pageSize){
         this.channelRepository.findById(channelId);
         PageInfo<PayTrans> payTrans;
         if (PLATFORM.equals(shopId)){

@@ -107,6 +107,7 @@ public enum ReturnNo implements ErrorNo {
     FREIGHT_LOGISTIC_EXIST(999, "商铺已存在物流(id=%d)");
 
 
+
     private int errNo;
     private String message;
     private int httpStatus = 200;

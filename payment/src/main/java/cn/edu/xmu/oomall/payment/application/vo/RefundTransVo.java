@@ -55,7 +55,11 @@ public class RefundTransVo {
 
     public void setGmtModified(Instant gmtModified) {
 
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }else{
+            this.gmtModified = null;
+        }
     }
 
     public void setSuccessTime(Instant successTime){
