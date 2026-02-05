@@ -4,10 +4,9 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
-import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.ContractPoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.LogisticsPoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.WarehousePoMapper;
+import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractPoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.LogisticsPoMapper;
 import cn.edu.xmu.oomall.logistics.mapper.po.ContractPo;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
 import cn.edu.xmu.oomall.logistics.mapper.po.WarehousePo;
@@ -32,7 +31,7 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.hamcrest.CoreMatchers.is;
-import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -48,7 +47,7 @@ public class ShopControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    public RegionMapper regionMapper;
+    public RegionClient regionClient;
     private static String adminToken;
 
     @SpyBean
@@ -83,7 +82,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1043L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1043L))).thenReturn(ret);
 
         String json = "{\"page\":\"1\", \"pageSize\":\"1\"}";
         mockMvc.perform(MockMvcRequestBuilders.get("/shops/{id}/warehouses", 1L)
@@ -103,7 +102,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(123L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(123L))).thenReturn(ret);
 
         String json = "{\"name\":\"haha\", \"address\":\"haha\", \"regionId\":\"123\", \"senderName\":\"haha\", \"senderMobile\":\"12345678911\"}";
         mockMvc.perform(MockMvcRequestBuilders.post("/shops/{id}/warehouses", 1L)
@@ -143,7 +142,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1L))).thenReturn(ret);
 
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/warehouses/{id}", 1L, 1L)
                         .header("authorization", adminToken)
@@ -537,8 +536,8 @@ public class ShopControllerTest {
         ret1.setErrno(ReturnNo.OK.getErrNo());
         ret1.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(2L))).thenReturn(ret);
-        Mockito.when(regionMapper.retrieveParentRegionsById(Mockito.eq(2L))).thenReturn(ret1);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(2L))).thenReturn(ret);
+        Mockito.when(regionClient.retrieveParentRegionsById(Mockito.eq(2L))).thenReturn(ret1);
 
         String json = "{\"beginTime\":\"2022-12-02T14:20:05\", \"endTime\":\"2023-04-02T14:20:05\"}";
         mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{wid}/regions/{id}", 1L, 1L, 2L)
@@ -616,7 +615,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1L))).thenReturn(ret);
 
         String json = "{\"page\":\"1\", \"pageSize\":\"1\"}";
         mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/warehouses/{wid}/regions", 1L, 1L)

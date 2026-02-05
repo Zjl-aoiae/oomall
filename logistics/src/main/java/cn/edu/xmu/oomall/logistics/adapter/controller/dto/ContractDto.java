@@ -2,7 +2,7 @@ package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
-import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
+import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;

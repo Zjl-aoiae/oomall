@@ -1,5 +1,7 @@
 package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import lombok.NoArgsConstructor;
@@ -13,6 +15,7 @@ import java.time.LocalDateTime;
  */
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@CopyTo({Undeliverable.class})
 public class UndeliverableDto {
     @NotBlank(message = "开始时间不能为空")
     @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)

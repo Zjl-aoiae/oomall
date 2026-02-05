@@ -4,7 +4,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
-import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ public class PlatformControllerTest {
     private RedisUtil redisUtil;
 
     @SpyBean
-    public RegionMapper regionMapper;
+    public RegionClient regionClient;
 
     private static String adminToken, shopToken,customerToken;
 
@@ -65,7 +65,7 @@ public class PlatformControllerTest {
         region.setName("黄图岗社区居委会");
         ret.setData(region);
 
-        doReturn(ret).when(regionMapper).findRegionById(483250L);
+        doReturn(ret).when(regionClient).findRegionById(483250L);
         // 模拟平台管理员请求添加不可送达地区
         mockMvc.perform(MockMvcRequestBuilders.post("/platforms/{shopId}/logistics/{id}/regions/{rid}/undeliverable", 0L, 4L, 483250L)
                         .header("authorization", adminToken)
@@ -87,7 +87,7 @@ public class PlatformControllerTest {
         ret.setErrno(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo());
         ret.setErrmsg("Region not found");
 
-        doReturn(ret).when(regionMapper).findRegionById(9999L);
+        doReturn(ret).when(regionClient).findRegionById(9999L);
         mockMvc.perform(MockMvcRequestBuilders.post("/platforms/{shopId}/logistics/{id}/regions/{rid}/undeliverable", 0L, 3L, 9999L)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)

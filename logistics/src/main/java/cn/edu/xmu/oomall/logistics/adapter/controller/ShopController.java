@@ -9,19 +9,9 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.javaee.core.validation.UpdateGroup;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.ContractDto;
-import cn.edu.xmu.oomall.logistics.adapter.controller.dto.WarehouseDto;
-import cn.edu.xmu.oomall.logistics.adapter.controller.dto.WarehouseRegionDto;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.ContractVo;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.RegionVo;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.WarehouseRegionVo;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.WarehouseVo;
-import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
-import cn.edu.xmu.oomall.logistics.dao.bo.Region;
-import cn.edu.xmu.oomall.logistics.dao.bo.Warehouse;
-import cn.edu.xmu.oomall.logistics.dao.bo.WarehouseRegion;
-import cn.edu.xmu.oomall.logistics.service.ContractService;
-import cn.edu.xmu.oomall.logistics.service.LogisticsService;
-import cn.edu.xmu.oomall.logistics.service.WarehouseService;
+import cn.edu.xmu.oomall.logistics.application.vo.ContractVo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
+import cn.edu.xmu.oomall.logistics.application.ContractService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.validation.annotation.Validated;
@@ -39,8 +29,6 @@ import java.util.List;
 public class ShopController {
 
     private final ContractService contractService;
-    private final WarehouseService warehouseService;
-    private final LogisticsService logisticsService;
 
 
     /**
@@ -78,7 +66,6 @@ public class ShopController {
         Contract contract = CloneFactory.copy(new Contract(), contractDto);
         contract.setShopId(shopId);
         contract.setLogisticsId(lid);
-        contract.setWarehouseId(id);
         contract = this.contractService.addContract(contract, user);
         return new ReturnObject(ReturnNo.CREATED,CloneFactory.copy(new ContractVo(),contract));
     }
@@ -136,135 +123,5 @@ public class ShopController {
                                              @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         contractService.resumeAndSuspendContract(shopId,id,user,Contract.INVALID);
         return new ReturnObject();
-    }
-    /**
-     * @author 37220222203558
-     * 2024-dsg116-商家获得仓库
-     */
-    @GetMapping("/warehouses")
-    @Audit(departName = "shops")
-    public ReturnObject getWarehouses(@PathVariable Long shopId,
-                                      @RequestParam(required = false, defaultValue = "1") Integer page,
-                                      @RequestParam(required = false, defaultValue = "10") Integer pageSize,
-                                      @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        List<Warehouse> warehouseList = warehouseService.getWarehouses(shopId, page, pageSize);
-        List<WarehouseVo> voList = warehouseList.stream()
-                .map(warehouse -> CloneFactory.copy(new WarehouseVo(), warehouse))
-                .collect(java.util.stream.Collectors.toList());
-        return new ReturnObject(voList);
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg116-商家新增仓库
-     */
-    @PostMapping("/warehouses")
-    @Audit(departName = "shops")
-    public ReturnObject createWarehouse(@PathVariable Long shopId,
-                                        @RequestBody WarehouseDto warehouseDto,
-                                        @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        Warehouse warehouse = CloneFactory.copy(new Warehouse(), warehouseDto);
-        warehouse.setShopId(shopId);
-        warehouse.setSenderMobile(warehouseDto.getSenderMobile());
-        warehouse = warehouseService.createWarehouse(warehouse, user);
-        return new ReturnObject(ReturnNo.CREATED, CloneFactory.copy(new WarehouseVo(), warehouse));
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg116-商家修改仓库
-     */
-    @PutMapping("/warehouses/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject changeWarehouse(@PathVariable Long shopId,
-                                        @PathVariable Long id,
-                                        @RequestBody WarehouseDto warehouseDto,
-                                        @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        Warehouse warehouse = CloneFactory.copy(new Warehouse(), warehouseDto);
-        warehouse.setId(id);
-        warehouse.setShopId(shopId);
-        warehouseService.changeWarehouse(warehouse, user);
-        return new ReturnObject(ReturnNo.OK);
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg116-商家删除仓库
-     */
-    @DeleteMapping("/warehouses/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject deleteWarehouse(@PathVariable Long shopId,
-                                        @PathVariable Long id,
-                                        @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        warehouseService.deleteWarehouse(shopId, id, user);
-        return new ReturnObject();
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg117-商户新增仓库配送地区
-     */
-    @PostMapping("/warehouses/{wid}/regions/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject addWareHouseRegion(@PathVariable Long shopId,
-                                           @PathVariable Long wid,
-                                           @PathVariable Long id,
-                                           @Validated(NewGroup.class)@RequestBody WarehouseRegionDto warehouseRegionDto,
-                                           @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        WarehouseRegion warehouseRegion = CloneFactory.copy(new WarehouseRegion(), warehouseRegionDto);
-        warehouseRegion.setWarehouseId(wid);
-        warehouseRegion.setRegionId(id);
-        warehouseRegion = warehouseService.createWarehouseRegion(shopId, warehouseRegion, user);
-        return new ReturnObject(ReturnNo.CREATED, CloneFactory.copy(new WarehouseRegionVo(), warehouseRegion));
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg117-商户修改仓库配送地区
-     */
-    @PutMapping("/warehouses/{wid}/regions/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject changeWareHouseRegion(@PathVariable Long shopId,
-                                              @PathVariable Long wid,
-                                              @PathVariable Long id,
-                                              @Validated(UpdateGroup.class)@RequestBody WarehouseRegionDto warehouseRegionDto,
-                                              @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        WarehouseRegion warehouseRegion = CloneFactory.copy(new WarehouseRegion(), warehouseRegionDto);
-        warehouseRegion.setRegionId(id);
-        warehouseRegion.setWarehouseId(wid);
-        warehouseService.changeWarehouseRegion(warehouseRegion, user);
-        return new ReturnObject();
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg117-商户或管理员取消仓库对某个地区的配送
-     */
-    @DeleteMapping("/warehouses/{wid}/regions/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject delWareHouseRegion(@PathVariable Long shopId,
-                                           @PathVariable Long wid,
-                                           @PathVariable Long id,
-                                           @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        warehouseService.deleteWarehouseRegion(wid, id);
-        return new ReturnObject();
-    }
-
-    /**
-     * @author 37220222203558
-     * 2024-dsg117-商户或管理员查询某个仓库的配送地区
-     */
-    @GetMapping("/warehouses/{id}/regions")
-    @Audit(departName = "shops")
-    public ReturnObject getWareHouseRegion(@PathVariable Long shopId,
-                                           @PathVariable Long id,
-                                           @RequestParam(required = false, defaultValue = "1") Integer page,
-                                           @RequestParam(required = false, defaultValue = "10") Integer pageSize,
-                                           @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
-        List<Region> regionList = warehouseService.getWarehouseRegions(shopId, id, page, pageSize);
-        List<RegionVo> voList = regionList.stream()
-                .map(region -> CloneFactory.copy(new RegionVo(), region))
-                .collect(java.util.stream.Collectors.toList());
-        return new ReturnObject(voList);
     }
 }

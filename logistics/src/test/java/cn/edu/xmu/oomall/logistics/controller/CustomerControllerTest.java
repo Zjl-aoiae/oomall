@@ -4,7 +4,7 @@ import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
-import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -34,7 +34,7 @@ public class CustomerControllerTest {
     private static String adminToken, customerToken;
 
     @MockBean
-    public RegionMapper regionMapper;
+    public RegionClient regionClient;
 
     @MockBean
     private RedisUtil redisUtil;
@@ -104,7 +104,7 @@ public class CustomerControllerTest {
         region.setName("黄图岗社区居委会");
         ret.setData(region);
 
-        when(regionMapper.findRegionById(483250L)).thenReturn(ret);
+        when(regionClient.findRegionById(483250L)).thenReturn(ret);
 
         this.mockMvc.perform(MockMvcRequestBuilders.get("/logistics/{id}/undeliverableregions", 1L)
                         .header("authorization", customerToken)

@@ -63,9 +63,9 @@
     <!-- 日志输出级别 -->
     <logger name="cn.edu.xmu.oomall.logistics" level="DEBUG"/>
     <logger name="cn.edu.xmu.oomall.logistics.controller" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.logistics.service" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.logistics.dao" level="DEBUG"/>
-    <logger name="cn.edu.xmu.oomall.logistics.dao.bo" level="DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.logistics.application" level="DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.logistics.domain" level="DEBUG"/>
+    <logger name="cn.edu.xmu.oomall.logistics.domain.bo" level="DEBUG"/>
     <logger name="cn.edu.xmu.oomall.logistics.mapper" level="INFO"/>
     <logger name="cn.edu.xmu.javaee.core" level="DEBUG"/>
     <logger name="cn.edu.xmu.javaee.core.aop" level="DEBUG"/>

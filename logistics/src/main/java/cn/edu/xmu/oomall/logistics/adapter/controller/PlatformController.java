@@ -7,11 +7,11 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.LogisticsDto;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.UndeliverableDto;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.LogisticsVo;
-import cn.edu.xmu.oomall.logistics.dao.bo.Logistics;
-import cn.edu.xmu.oomall.logistics.dao.bo.Undeliverable;
-import cn.edu.xmu.oomall.logistics.service.LogisticsService;
-import cn.edu.xmu.oomall.logistics.service.UndeliverableService;
+import cn.edu.xmu.oomall.logistics.application.vo.LogisticsVo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Logistics;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
+import cn.edu.xmu.oomall.logistics.application.LogisticsService;
+import cn.edu.xmu.oomall.logistics.application.UndeliverableService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
