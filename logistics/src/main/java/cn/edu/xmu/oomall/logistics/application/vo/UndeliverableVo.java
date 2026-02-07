@@ -1,13 +1,13 @@
 package cn.edu.xmu.oomall.logistics.application.vo;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyFrom;
-import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Region;
 import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * @author fan ninghan
@@ -21,18 +21,18 @@ public class UndeliverableVo {
 
     private Long id;
 
-    private IdNameTypeVo region;
+    private Region region;
 
-    private LocalDateTime beginTime;
+    private Instant beginTime;
 
-    private LocalDateTime endTime;
+    private Instant endTime;
 
-    private IdNameTypeVo creator;
+    private String creator;
 
-    private IdNameTypeVo modifier;
+    private String modifier;
 
-    private LocalDateTime gmtCreate;
+    private Instant gmtCreate;
 
-    private LocalDateTime gmtModified;
+    private Instant gmtModified;
 
 }

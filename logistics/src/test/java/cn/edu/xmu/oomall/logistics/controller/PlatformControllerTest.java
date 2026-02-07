@@ -200,7 +200,7 @@ public class PlatformControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
     }
 
 }

@@ -221,8 +221,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(1L);
         mockContractPo.setWarehouseId(2L);
@@ -249,8 +249,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setWarehouseId(1L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -275,8 +275,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setWarehouseId(99L);
@@ -301,8 +301,8 @@ public class ShopControllerTest {
         Contract mockContract = new Contract();
         mockContract.setId(6L);
         mockContract.setShopId(2L); // 模拟越权的 shopId
-        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContract.setQuota(10);
         mockContract.setWarehouseId(2L);
         mockContract.setLogisticsId(2L);
@@ -351,8 +351,8 @@ public class ShopControllerTest {
         Contract mockContract = new Contract();
         mockContract.setId(6L);
         mockContract.setShopId(2L); // 模拟越权的 shopId
-        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContract.setQuota(10);
         mockContract.setLogisticsId(2L);
         mockContract.setWarehouseId(1L);
@@ -396,8 +396,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -422,8 +422,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -447,8 +447,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setWarehouseId(1L);
@@ -474,8 +474,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -497,8 +497,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setInvalid(Contract.INVALID);
