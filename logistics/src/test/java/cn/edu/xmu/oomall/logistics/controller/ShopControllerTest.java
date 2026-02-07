@@ -3,23 +3,24 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
 import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractPoMapper;
 import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.LogisticsPoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.po.ContractPo;
-import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
-import cn.edu.xmu.oomall.logistics.mapper.po.WarehousePo;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.po.ContractPo;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -34,7 +35,9 @@ import static org.hamcrest.CoreMatchers.is;
 import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,26 +49,24 @@ public class ShopControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     public RegionClient regionClient;
     private static String adminToken;
 
-    @SpyBean
+    @MockitoSpyBean
     ContractPoMapper contractPoMapper;
 
-    @SpyBean
-    WarehousePoMapper warehousePoMapper;
-
-    @SpyBean
+    @MockitoSpyBean
     LogisticsPoMapper logisticsPoMapper;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
     @BeforeAll
     public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
     }
 
     /**
@@ -253,8 +254,6 @@ public class ShopControllerTest {
         mockContractPo.setQuota(10);
         mockContractPo.setWarehouseId(1L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
-        doReturn(mockContractPo).when(contractPoMapper).save(Mockito.any(ContractPo.class));
-        doReturn(Optional.of(new WarehousePo())).when(warehousePoMapper).findById((1L));
         String json = "{\"beginTime\":\"2024-12-05T15:30:00\", \"endTime\":\"2026-12-05T15:30:00\",\"quota\":\"10\"}";
         ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}", 2L, 6L)
                         .header("authorization", adminToken)
