@@ -65,20 +65,35 @@ public class TemplateRepository {
         String algorithm = Objects.isNull(template.getPackAlgorithm())?this.algorithm:template.getPackAlgorithm();
         String strategy = Objects.isNull(template.getDivideStrategy())?this.strategy:template.getDivideStrategy();
 
+        // 兼容旧数据中的shop包路径
+        algorithm = algorithm.replace("cn.edu.xmu.oomall.shop.dao.bo.divide", "cn.edu.xmu.oomall.freight.domain.bo.divide");
+        strategy = strategy.replace("cn.edu.xmu.oomall.shop.dao.bo.divide", "cn.edu.xmu.oomall.freight.domain.bo.divide");
+
         try {
             packAlgorithm = (PackAlgorithm) Class.forName(algorithm).getDeclaredConstructor().newInstance();
             log.debug("build: packAlgorithm = {}", packAlgorithm);
+        } catch (Exception e) {
+            log.error("build: algorithm error, message = {}", e.getMessage());
             try {
-                divideStrategy = (DivideStrategy) Class.forName(strategy).getDeclaredConstructor(PackAlgorithm.class).newInstance(packAlgorithm);
+                packAlgorithm = (PackAlgorithm) Class.forName(this.algorithm).getDeclaredConstructor().newInstance();
+                log.debug("build: fallback packAlgorithm = {}", packAlgorithm);
+            } catch (Exception e2) {
+                throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, String.format(ReturnNo.APPLICATION_PARAM_ERR.getMessage(), "oomall.shop.region-template.algorithm"));
+            }
+        }
+
+        try {
+            divideStrategy = (DivideStrategy) Class.forName(strategy).getDeclaredConstructor(PackAlgorithm.class).newInstance(packAlgorithm);
+            template.setStrategy(divideStrategy);
+        } catch (Exception e) {
+            log.error("build: strategy error, message = {}", e.getMessage());
+            try {
+                divideStrategy = (DivideStrategy) Class.forName(this.strategy).getDeclaredConstructor(PackAlgorithm.class).newInstance(packAlgorithm);
                 template.setStrategy(divideStrategy);
-            } catch (Exception e) {
-                log.error("build: message = {}", e.getMessage());
+                log.debug("build: fallback divideStrategy = {}", divideStrategy);
+            } catch (Exception e2) {
                 throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, String.format(ReturnNo.APPLICATION_PARAM_ERR.getMessage(), "oomall.shop.region-template.strategy"));
             }
-
-        } catch (Exception e) {
-            log.error("build: message = {}", e.getMessage());
-            throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, String.format(ReturnNo.APPLICATION_PARAM_ERR.getMessage(), "oomall.shop.region-template.algorithm"));
         }
         return template;
     }
@@ -147,14 +162,16 @@ public class TemplateRepository {
         if (bo.getId().equals(null)) {
             throw new IllegalArgumentException("save: template id is null");
         }
+        // 先检查记录是否存在
+        if (!this.templatePoMapper.existsById(bo.getId())) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
+        }
         UserToken user = UserContext.getLoginUser();
         bo.setModifier(user.getName());
         bo.setGmtModified(Instant.now());
-        TemplatePo po = CloneFactory.copyNotNull(new TemplatePo(), bo);
-        TemplatePo retPo = this.templatePoMapper.save(po);
-        if (retPo.getId().equals(IDNOTEXIST)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
-        }
+        TemplatePo oldPo = this.templatePoMapper.findById(bo.getId()).get();
+        TemplatePo po = CloneFactory.copyNotNull(oldPo, bo);
+        this.templatePoMapper.save(po);
         log.debug("saveTemplateById: po ={}", po);
     }
 

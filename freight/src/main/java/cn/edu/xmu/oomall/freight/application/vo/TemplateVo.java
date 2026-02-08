@@ -35,10 +35,14 @@ public class TemplateVo {
 
     private LocalDateTime gmtCreate;
     public void setGmtCreate(Instant gmtCreate) {
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtCreate != null) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
     private LocalDateTime gmtModified;
     public void setGmtModified(Instant gmtModified) {
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtModified != null) {
+            this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 }

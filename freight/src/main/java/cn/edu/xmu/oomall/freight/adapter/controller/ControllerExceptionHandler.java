@@ -20,7 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
  * @author Ming Qiu
  **/
 @Slf4j
-@RestControllerAdvice(basePackages = {"cn.edu.xmu.oomall.freight.controller"})
+@RestControllerAdvice(basePackages = {"cn.edu.xmu.oomall.freight.adapter.controller"})
 public class ControllerExceptionHandler {
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     public Object methodArgumentNotValid(MethodArgumentNotValidException exception, HttpServletResponse response){

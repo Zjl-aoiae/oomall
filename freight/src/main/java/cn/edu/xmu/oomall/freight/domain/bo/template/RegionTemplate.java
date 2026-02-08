@@ -85,6 +85,39 @@ public abstract class RegionTemplate implements Cloneable, Serializable {
     @Setter
     protected String objectId;
 
+    /**
+     * 地区id
+     */
+    @Setter
+    protected Long regionId;
+
+    /**
+     * 获取regionId，如果regionId为null，则从regionIds中取第一个值
+     */
+    public Long getRegionId() {
+        if (Objects.isNull(this.regionId)) {
+            List<Long> ids = this.getRegionIds();
+            if (ids != null && !ids.isEmpty()) {
+                this.regionId = ids.get(0);
+            }
+        }
+        return this.regionId;
+    }
+
+    /**
+     * 创建者id
+     */
+    @Getter
+    @Setter
+    protected Long creatorId;
+
+    /**
+     * 创建者名称
+     */
+    @Getter
+    @Setter
+    protected String creatorName;
+
     @Setter
     protected List<Long> regionIds;
 

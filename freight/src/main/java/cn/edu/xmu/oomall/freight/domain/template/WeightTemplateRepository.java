@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Objects;
 import java.util.Optional;
 
-@Repository
+@Repository("weightTemplateDao")
 @RequiredArgsConstructor
 @Slf4j
 public class WeightTemplateRepository implements TemplateRepositoryInf {

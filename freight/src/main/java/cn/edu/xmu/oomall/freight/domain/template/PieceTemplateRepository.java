@@ -15,7 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-@Repository
+@Repository("pieceTemplateDao")
 @RequiredArgsConstructor
 @Slf4j
 public class PieceTemplateRepository implements TemplateRepositoryInf {

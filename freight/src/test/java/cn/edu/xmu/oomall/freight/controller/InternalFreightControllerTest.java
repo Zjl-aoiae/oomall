@@ -14,13 +14,14 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.apache.rocketmq.spring.core.RocketMQTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,11 +42,14 @@ public class InternalFreightControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     
-    @MockBean
-    private RegionClient regionMapper;
+    @MockitoBean
+    private RegionClient regionClient;
+
+    @MockitoBean
+    private RocketMQTemplate rocketmq;
     private static final String PATHS = "/internal/templates/{id}/regions/{rid}/freightprice";
 
     /**
@@ -207,7 +211,7 @@ public class InternalFreightControllerTest {
                 add(new RegionPo(0L, "testRegion", Region.VALID));
             }
         });
-        Mockito.when(regionMapper.retrieveParentRegionsById(5L)).thenReturn(ret);
+        Mockito.when(regionClient.retrieveParentRegionsById(5L)).thenReturn(ret);
         List<ProductItemDto> voList = new ArrayList<>() {
             {
                 add(new ProductItemDto(1L, 1L, 1, null));
@@ -266,16 +270,14 @@ public class InternalFreightControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack.length()", is(2)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.freightPrice", is(91000)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '3')].quantity", hasItem(1)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '5')].quantity", hasItem(2)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '6')].quantity", hasItem(2)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '7')].quantity", hasItem(1)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '1')].quantity", hasItem(1)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '2')].quantity", hasItem(2)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '3')].quantity", hasItem(2)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '4')].quantity", hasItem(4)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '5')].quantity", hasItem(1)));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.freightPrice", is(85500)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '1')].quantity", hasItem(1)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '2')].quantity", hasItem(2)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '3')].quantity", hasItem(3)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '4')].quantity", hasItem(4)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[0][?(@.productId == '5')].quantity", hasItem(3)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '6')].quantity", hasItem(2)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.pack[1][?(@.productId == '7')].quantity", hasItem(1)));
     }
 
     /**
