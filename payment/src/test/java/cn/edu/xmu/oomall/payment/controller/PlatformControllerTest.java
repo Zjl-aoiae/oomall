@@ -15,11 +15,11 @@ import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.test.context.bean.override.mockito.MockitoBean; 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -53,15 +53,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 public class PlatformControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
-    @MockBean
+    @MockitoBean
     private AliPayMapper aliPayMapper;
     @Autowired
     private PayTransPoMapper payTransPoMapper;
     @Autowired
     private RefundTransPoMapper refundTransPoMapper;
-    @MockBean
+    @MockitoBean
     private WePayMapper wePayMapper;
     private static String adminToken;
     private static String shopToken;
