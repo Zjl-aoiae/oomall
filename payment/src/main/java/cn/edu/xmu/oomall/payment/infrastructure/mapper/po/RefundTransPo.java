@@ -36,12 +36,24 @@ public class RefundTransPo {
     @Column(name = "status", nullable = false)
     private Byte status;
 
+    @Column(name = "time_expire")
+    private Instant timeExpire;
+
+    @Column(name = "time_begin")
+    private Instant timeBegin;
+
     @Column(name = "success_time")
     private Instant successTime;
 
     @Size(max = 128)
     @Column(name = "user_received_account", length = 128)
     private String userReceivedAccount;
+
+    @Column(name = "pay_trans_id", columnDefinition = "int UNSIGNED")
+    private Long payTransId;
+
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED")
+    private Long accountId;
 
     @Size(max = 128)
     @Column(name = "creator", length = 128)
@@ -58,10 +70,6 @@ public class RefundTransPo {
 
     @Column(name = "gmt_modified")
     private Instant gmtModified;
-
-    @ColumnDefault("'0'")
-    @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED")
     private Long shopId;

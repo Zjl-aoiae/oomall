@@ -4,8 +4,6 @@ package cn.edu.xmu.oomall.payment.domain.channel;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
-import cn.edu.xmu.oomall.payment.domain.bo.Channel;
-import cn.edu.xmu.oomall.payment.domain.bo.Account;
 import cn.edu.xmu.oomall.payment.domain.bo.*;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.*;
 import cn.edu.xmu.oomall.payment.infrastructure.openfeign.WePayMapper;
@@ -113,7 +111,7 @@ public class WePayAdaptor implements PayAdaptor {
      */
     private PayTrans retrievePayTrans(String query, String ret) {
         GetTransRetObj retObj = JacksonUtil.toObj(ret, GetTransRetObj.class);
-        if (Objects.isNull(retObj)) {
+        if (Objects.isNull(retObj) || Objects.isNull(retObj.getOut_trade_no())) {
             ExceptionRetObj exceptionRetObj = JacksonUtil.toObj(ret, ExceptionRetObj.class);
             log.error("retrievePayTrans：query = {}, code = {}, message = {}", query, exceptionRetObj.getCode(), exceptionRetObj.getMessage());
             throw new BusinessException(PaymentReturnNo.INVOKEAPI_ERROR, String.format(PaymentReturnNo.INVOKEAPI_ERROR.getMessage(), "微信支付查询"));

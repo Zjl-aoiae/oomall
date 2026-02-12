@@ -33,7 +33,7 @@ public class CustomerController {
     private final PaymentService paymentService;
     private final MessageSource messageSource;
 
-    @GetMapping("/refund/states")
+    @GetMapping("/refunds/states")
     public ReturnObject getRefundState() {
         return new ReturnObject(RefundTrans.STATUSNAMES.keySet().stream()
                 .map(key -> StatusVo.builder().code(key)

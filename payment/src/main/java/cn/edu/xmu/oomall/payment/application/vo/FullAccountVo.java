@@ -49,11 +49,11 @@ public class FullAccountVo {
     private String modifier;
 
     public void setGmtCreate(Instant gmtCreate){
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        this.gmtCreate = gmtCreate != null ? gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime() : null;
     }
 
     public void setGmtModified(Instant gmtModified){
-        this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        this.gmtModified = gmtModified != null ? gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime() : null;
     }
 
 

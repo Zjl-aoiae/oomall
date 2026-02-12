@@ -49,6 +49,9 @@ public class PayTransPo {
     @Column(name = "time_begin")
     private Instant timeBegin;
 
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED")
+    private Long accountId;
+
     @Size(max = 128)
     @Column(name = "creator", length = 128)
     private String creator;
@@ -68,15 +71,6 @@ public class PayTransPo {
     @Size(max = 128)
     @Column(name = "prepay_id", length = 128)
     private String prepayId;
-
-    @ColumnDefault("'0'")
-    @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
-
-    @NotNull
-    @ColumnDefault("0")
-    @Column(name = "in_refund", nullable = false)
-    private Byte inRefund;
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
