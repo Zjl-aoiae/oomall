@@ -2,11 +2,16 @@
 package cn.edu.xmu.oomall.payment.application;
 
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.PageInfo;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.payment.application.vo.RefundTransVo;
 import cn.edu.xmu.oomall.payment.application.vo.SimpleRefundVo;
 import cn.edu.xmu.oomall.payment.domain.*;
 import cn.edu.xmu.oomall.payment.domain.bo.*;
+import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
+import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
+import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +38,7 @@ public class RefundService {
 
     private final AccountRepository accountRepository;
     private final PayTransRepostory payTransRepostory;
+    private final PayAdaptorFactory payAdaptorFactory;
     private final RefundTransRepository refundTransRepository;
 
     /**
@@ -93,9 +99,38 @@ public class RefundService {
             refundTrans = this.refundTransRepository.retrieveByChannelIdAndTransNo(channelId, transNo, beginTime, endTime, status, page, pageSize);
         }else {
             List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().map(Account::getId).collect(Collectors.toList());
+            // 如果找不到任何账户，说明 channelId 无效
+            if (accounts.isEmpty()) {
+                throw new BusinessException(PaymentReturnNo.CHANNEL_INVALID, "");
+            }
             refundTrans = this.refundTransRepository.retrieveByAccountIdAndTransNo(accounts, transNo, beginTime, endTime, status, page, pageSize);
         }
         return transferToPageInfoData(refundTrans, (o) -> CloneFactory.copy(new SimpleRefundVo(), o));
     }
 
+    /**
+     * 验证退款数据与支付网关的一致性
+     * 
+     * @param shopId 商铺ID
+     * @param refundId 退款交易ID
+     * @throws BusinessException 当数据不一致时抛出异常，错误码为 ReturnNo.INCONSISTENT_DATA
+     */
+    
+    public void checkRefundConsistency(Long shopId, Long refundId) {
+        RefundTrans trans = this.refundTransRepository.findById(shopId, refundId);
+        
+        trans.setAccountRepository(this.accountRepository);
+        trans.setPayTransRepostory(this.payTransRepostory); 
+        Account account = trans.getAccount();
+        PayTrans payTrans = trans.getPayTrans();
+
+        PayAdaptor payAdaptor = this.payAdaptorFactory.createPayAdaptor(account.getChannel());
+        RefundTrans gatewayTrans = payAdaptor.returnRefund(account, payTrans.getOutNo());
+        
+        if (Objects.isNull(gatewayTrans.getOutNo()) || 
+            !gatewayTrans.getOutNo().equals(trans.getOutNo()) || 
+            !gatewayTrans.getAmount().equals(trans.getAmount())) {
+            throw new BusinessException(ReturnNo.INCONSISTENT_DATA, "");
+        }
+    }
 }

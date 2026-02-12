@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.aop.Audit;
 import cn.edu.xmu.javaee.core.model.*;
 import cn.edu.xmu.oomall.payment.adapter.controller.dto.AccountDto;
 import cn.edu.xmu.oomall.payment.domain.bo.Account;
+import cn.edu.xmu.oomall.payment.domain.bo.RefundTrans;
 import cn.edu.xmu.oomall.payment.application.ChannelService;
 import cn.edu.xmu.oomall.payment.application.PaymentService;
 import cn.edu.xmu.oomall.payment.application.RefundService;
@@ -12,6 +13,7 @@ import cn.edu.xmu.oomall.payment.application.vo.*;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,21 +50,6 @@ public class ShopController {
     }
 
     /**
-     *签约支付渠道
-     */
-    @Audit(departName = "shops")
-    @PostMapping("/channels/{id}/accounts")
-    public ReturnObject createAccounts(@PathVariable("shopId") Long shopId,
-                                       @PathVariable("id") Long id,
-                                       @Validated @RequestBody AccountDto vo){
-        Account newAccount = new Account();
-        newAccount.setSubMchid(vo.getSubMchid());
-        newAccount.setShopId(shopId);
-        SimpleAccountVo account = this.channelService.createAccount(id, newAccount);
-        return new ReturnObject(ReturnNo.CREATED, account);
-    }
-
-    /**
      * 获得商铺支付渠道
      */
     @GetMapping("/accounts/{id}")
@@ -70,17 +57,6 @@ public class ShopController {
                                          @PathVariable("id") Long id){
         FullAccountVo account = this.channelService.findAccountById(shopId, id);
         return new ReturnObject(account);
-    }
-
-    /**
-     *解约店铺的账户
-     */
-    @DeleteMapping("/accounts/{id}")
-    @Audit(departName = "shops")
-    public ReturnObject cancelAccount(@PathVariable("shopId") Long shopId,
-                                       @PathVariable("id") Long id){
-        this.channelService.cancelAccount(shopId, id);
-        return new ReturnObject();
     }
 
     /**
@@ -113,6 +89,9 @@ public class ShopController {
     @Transactional(propagation = Propagation.REQUIRED)
     public ReturnObject findRefundById(@PathVariable Long shopId, @PathVariable Long id) {
         RefundTransVo trans= this.refundService.findRefundById(shopId, id);
+        if (RefundTrans.SUCCESS.equals(trans.getStatus())) {
+            this.refundService.checkRefundConsistency(shopId, id);
+        }
         return new ReturnObject(trans);
     }
 
@@ -133,13 +112,20 @@ public class ShopController {
     public ReturnObject retrieveRefunds(@PathVariable Long shopId,
                                         @PathVariable Long id,
                                         @RequestParam(required = false) String transNo,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant beginTime,
-                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant endTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime beginTime,
+                                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endTime,
                                         @RequestParam(required = false) Integer status,
                                         @RequestParam(required = false,defaultValue = "1") Integer page,
                                         @RequestParam(required = false,defaultValue = "10") Integer pageSize){
 
-        PageInfo<SimpleRefundVo> trans = this.refundService.retrieveRefunds(shopId, id, transNo, beginTime, endTime, status, page, pageSize);
+        Instant beginInstant = beginTime == null ? null
+            : beginTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant();
+        Instant endInstant = endTime == null ? null
+            : endTime.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toInstant();
+
+        PageInfo<SimpleRefundVo> trans = this.refundService.retrieveRefunds(
+            shopId, id, transNo, beginInstant, endInstant, status, page, pageSize
+        );
         return new ReturnObject(trans);
     }
 

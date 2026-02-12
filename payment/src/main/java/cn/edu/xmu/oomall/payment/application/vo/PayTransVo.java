@@ -60,26 +60,26 @@ public class PayTransVo {
 
     public void setSuccessTime(Instant successTime)
     {
-        this.successTime = LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId());
+        this.successTime = successTime != null ? LocalDateTime.ofInstant(successTime, LocaleContextHolder.getTimeZone().toZoneId()) : null;
     }
 
     public void setTimeBegin(Instant timeBegin) {
-        this.timeBegin = LocalDateTime.ofInstant(timeBegin, LocaleContextHolder.getTimeZone().toZoneId());
+        this.timeBegin = timeBegin != null ? LocalDateTime.ofInstant(timeBegin, LocaleContextHolder.getTimeZone().toZoneId()) : null;
     }
 
     public void setTimeExpire(Instant timeExpire) {
 
-        this.timeExpire = LocalDateTime.ofInstant(timeExpire, LocaleContextHolder.getTimeZone().toZoneId());
+        this.timeExpire = timeExpire != null ? LocalDateTime.ofInstant(timeExpire, LocaleContextHolder.getTimeZone().toZoneId()) : null;
     }
 
     public void setGmtCreate(Instant gmtCreate) {
-
-        this.gmtCreate = LocalDateTime.ofInstant(gmtCreate, LocaleContextHolder.getTimeZone().toZoneId());
+    
+        this.gmtCreate = gmtCreate != null ? gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime() : null;
     }
 
     public void setGmtModified(Instant gmtModified) {
 
-        this.gmtModified = LocalDateTime.ofInstant(gmtModified, LocaleContextHolder.getTimeZone().toZoneId());
+        this.gmtModified = gmtModified != null ? gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime() : null;
     }
 
     public void setChannel(Channel channel) {

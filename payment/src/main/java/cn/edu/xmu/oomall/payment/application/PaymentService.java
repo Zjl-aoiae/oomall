@@ -14,6 +14,8 @@ import cn.edu.xmu.oomall.payment.domain.PayTransRepostory;
 import cn.edu.xmu.oomall.payment.domain.AccountRepository;
 import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
 import cn.edu.xmu.oomall.payment.domain.bo.Account;
+import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptor;
+import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
 import cn.edu.xmu.oomall.payment.domain.channel.vo.PostPayTransAdaptorVo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -49,6 +52,7 @@ public class PaymentService {
     private final AccountRepository accountRepository;
     private final PayTransRepostory payTransRepostory;
     private final ChannelRepository channelRepository;
+    private final PayAdaptorFactory payAdaptorFactory; 
 
     /**
      * 创建一个支付交易
@@ -86,7 +90,7 @@ public class PaymentService {
         } else {
             List<Long> accounts = this.accountRepository.retrieveByChannelId(channelId, 1, MAX_RETURN).stream().filter(account -> account.getShopId().equals(shopId)).map(Account::getId).collect(Collectors.toList());
             if(accounts.isEmpty()){
-                String[] args = new String[]{"${channel.name}", channelId.toString()};
+                String[] args = new String[]{"${Channel.name}", channelId.toString()};
                 throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(args));
             }
             payTrans = this.payTransRepostory.retrieveByAccountId(accounts, transNo, status, beginTime, endTime, page, pageSize);
@@ -120,6 +124,15 @@ public class PaymentService {
      */
     public PayTransVo findPayment(Long shopId, Long id){
         PayTrans trans = this.payTransRepostory.findById(shopId, id);
+        // 对账
+        if (PayTrans.SUCCESS.equals(trans.getStatus())) {
+            Account account = this.accountRepository.findById(trans.getShopId(), trans.getAccountId());
+                PayAdaptor adaptor = this.payAdaptorFactory.createPayAdaptor(trans.getChannel());
+            PayTrans remoteTrans = adaptor.returnOrderByOutNo(account, trans.getOutNo());
+            if (remoteTrans != null && !Objects.equals(trans.getAmount(), remoteTrans.getAmount())) {
+                trans.setStatus(PayTrans.WRONG);
+            }
+        }
         return CloneFactory.copy(new PayTransVo(), trans);
     }
 

@@ -130,10 +130,10 @@ public class RefundTransRepository{
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), endTime));
             }
             list.add(criteriaBuilder.in(root.get("accountId")).value(ids));
             Predicate[] predicates = list.toArray(new Predicate[0]);
@@ -166,10 +166,10 @@ public class RefundTransRepository{
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
             if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), beginTime));
             }
             if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), endTime));
             }
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);

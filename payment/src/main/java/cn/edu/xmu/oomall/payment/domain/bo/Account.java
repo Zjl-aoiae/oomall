@@ -221,6 +221,7 @@ public class Account implements Serializable {
             throw new BusinessException(ReturnNo.STATENOTALLOW, JacksonUtil.toJson(args));
         }
         Account newAccount = new Account();
+        newAccount.setChannelRepository(this.channelRepository);
         newAccount.setStatus(status);
         newAccount.setId(id);
         newAccount.setChannelId(this.channelId);
