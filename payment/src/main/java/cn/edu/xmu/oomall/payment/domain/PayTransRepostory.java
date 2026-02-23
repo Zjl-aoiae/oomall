@@ -173,7 +173,7 @@ public class PayTransRepostory {
         PayTransPo po = CloneFactory.copyNotNull(oldPo, obj);
 
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user != null ? user.getName() : "system");
+        po.setModifier(user.getName());
         po.setGmtModified(Instant.now());
 
         this.payTransPoMapper.save(po);
@@ -189,7 +189,7 @@ public class PayTransRepostory {
         log.debug("insert: po = {}", po);
         po.setId(null);
         UserToken user = UserContext.getLoginUser();
-        po.setCreator(user != null ? user.getName() : "system");
+        po.setCreator(user.getName());
         po.setGmtCreate(Instant.now());
         this.payTransPoMapper.save(po);
         trans.setId(po.getId());
@@ -206,9 +206,12 @@ public class PayTransRepostory {
     /**
      * @author shitijian
      */
+    /**
+     * @author shitijian
+     */
     private void validateObj(Long shopId, PayTransPo po){
         if (!PLATFORM.equals(shopId) && !shopId.equals(po.getShopId())){
-            String[] args = new String[]{"支付交易", po.getId().toString(), shopId.toString()};
+            String[] args = new String[]{"${PayTrans.name}", po.getId().toString(), shopId.toString()};
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
     }

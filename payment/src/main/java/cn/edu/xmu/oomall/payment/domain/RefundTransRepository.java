@@ -191,7 +191,7 @@ public class RefundTransRepository{
 
         RefundTransPo po = CloneFactory.copyNotNull(oldPo, obj);
         UserToken user = UserContext.getLoginUser();
-        po.setModifier(user != null ? user.getName() : "system");
+        po.setModifier(user.getName());
         po.setGmtModified(Instant.now());
         this.refundTransPoMapper.save(po);
     }
@@ -204,7 +204,7 @@ public class RefundTransRepository{
         RefundTransPo po = CloneFactory.copyNotNull(new RefundTransPo(), trans);
         po.setId(null);
         UserToken user = UserContext.getLoginUser();
-        po.setCreator(user != null ? user.getName() : "system");
+        po.setCreator(user.getName());
         po.setGmtCreate(Instant.now());
         this.refundTransPoMapper.save(po);
         trans.setId(po.getId());

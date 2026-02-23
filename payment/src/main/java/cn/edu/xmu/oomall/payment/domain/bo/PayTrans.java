@@ -21,6 +21,7 @@ import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.*;
 
 import static cn.edu.xmu.javaee.core.model.Constants.MAX_RETURN;
@@ -264,9 +265,24 @@ public class PayTrans extends Transaction{
     @JsonIgnore
     private PageInfo<RefundTrans> refundTransList;
 
+    /**
+     * @author shitijian
+     */
     public PageInfo<RefundTrans> getRefundTransList() throws BusinessException {
         if (Objects.isNull(this.refundTransList) && Objects.nonNull(this.refundTransRepository)){
             this.refundTransList = this.refundTransRepository.retrieveByPayTransId(this.id, 1, MAX_RETURN);
+        }
+        // 确保返回值不为null，且content不为null
+        if (this.refundTransList == null) {
+            this.refundTransList = PageInfo.<RefundTrans>builder().empty(true).build();
+        } else if (this.refundTransList.getContent() == null) {
+            this.refundTransList = PageInfo.<RefundTrans>builder()
+                    .empty(this.refundTransList.getEmpty() != null ? this.refundTransList.getEmpty() : true)
+                    .number(this.refundTransList.getNumber())
+                    .size(this.refundTransList.getSize())
+                    .totalPages(this.refundTransList.getTotalPages())
+                    .content(new ArrayList<>())
+                    .build();
         }
         return this.refundTransList;
     }
@@ -283,9 +299,6 @@ public class PayTrans extends Transaction{
      */
     public Long getRefundAmount(){
         PageInfo<RefundTrans> refundTransList = this.getRefundTransList();
-        if (refundTransList == null || refundTransList.getContent() == null) {
-            return 0L;
-        }
         return refundTransList.getContent().stream()
             .filter(trans -> RefundTrans.FAIL != trans.getStatus())
             .map(RefundTrans::getAmount)
