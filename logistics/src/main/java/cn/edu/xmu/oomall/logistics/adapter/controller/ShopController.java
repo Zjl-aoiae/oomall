@@ -9,6 +9,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
 import cn.edu.xmu.javaee.core.validation.UpdateGroup;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.ContractDto;
+import cn.edu.xmu.oomall.logistics.application.vo.ContractDetailVo;
 import cn.edu.xmu.oomall.logistics.application.vo.ContractVo;
 import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
 import cn.edu.xmu.oomall.logistics.application.ContractService;
@@ -18,6 +19,9 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
+
+import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 
 /**
  *
@@ -50,6 +54,18 @@ public class ShopController {
                 .map(bo -> CloneFactory.copy(new ContractVo(),bo))
                 .collect(java.util.stream.Collectors.toList());
         return new ReturnObject(new PageDto<>(contractVos, page, pageSize));
+    }
+
+    /**
+     * 获得月结合同详情
+     */
+    @GetMapping("/contracts/{id}")
+    @Audit(departName = "shops")
+    public ReturnObject getContractDetail(@PathVariable Long shopId,
+                                          @PathVariable Long id,
+                                          @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
+        ContractDetailVo detail = this.contractService.getContractDetail(shopId, id);
+        return new ReturnObject(detail);
     }
 
     /**
@@ -122,6 +138,34 @@ public class ShopController {
                                              @PathVariable Long id,
                                              @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user){
         contractService.resumeAndSuspendContract(shopId,id,user,Contract.INVALID);
+        return new ReturnObject();
+    }
+
+    /**
+     * 商户新增合同配送地区
+     */
+    @PostMapping("/contracts/{wid}/regions/{id}")
+    @Audit(departName = "shops")
+    public ReturnObject addContractRegion(@PathVariable Long shopId,
+                                          @PathVariable Long wid,
+                                          @PathVariable Long id,
+                                          @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+        contractService.addContractRegion(shopId, wid, id, user);
+        return new ReturnObject();
+    }
+
+    /**
+     * 商户或管理员取消合同中某个地区的配送
+     */
+    @DeleteMapping("/contracts/{wid}/regions/{id}")
+    @Audit(departName = "shops")
+    public ReturnObject deleteContractRegion(@PathVariable Long shopId,
+                                             @PathVariable Long wid,
+                                             @PathVariable Long id,
+                                             @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user) {
+        // 平台管理员可跨店铺操作，其余用户按shopId进行资源域控制
+        Long scopeShopId = Objects.equals(PLATFORM, shopId) ? PLATFORM : shopId;
+        contractService.deleteContractRegion(scopeShopId, wid, id, user);
         return new ReturnObject();
     }
 }
