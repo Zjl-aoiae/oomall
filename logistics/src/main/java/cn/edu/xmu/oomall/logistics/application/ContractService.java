@@ -90,6 +90,7 @@ public class ContractService {
 
     /**
      * 商户新增合同配送地区
+     * @author shitijian
      */
     public void addContractRegion(Long shopId, Long contractId, Long regionId, UserToken user) {
         // 检查合同存在且资源域可访问
@@ -105,6 +106,7 @@ public class ContractService {
 
     /**
      * 商户或管理员取消合同中某个地区的配送
+     * @author shitijian
      */
     public void deleteContractRegion(Long shopId, Long contractId, Long regionId, UserToken user) {
         // 删除前做存在性和资源域检查；管理员使用PLATFORM可跨店铺删除
@@ -114,6 +116,7 @@ public class ContractService {
 
     /**
      * 获得月结合同详情
+     * @author shitijian
      */
     public ContractDetailVo getContractDetail(Long shopId, Long contractId) {
         Contract contract = contractRepository.findById(shopId, contractId);

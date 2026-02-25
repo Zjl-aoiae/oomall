@@ -10,6 +10,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * 合同-地区关联关系仓储
+ * @author shitijian
+ */
 @Repository
 @RequiredArgsConstructor
 public class ContractRegionRepository {
@@ -20,6 +24,10 @@ public class ContractRegionRepository {
         return this.contractRegionRelPoMapper.existsByContractIdAndRegionId(contractId, regionId);
     }
 
+    /**
+     * 新增合同地区关联
+     * @author shitijian
+     */
     public void insert(Long contractId, Long regionId, UserToken user) {
         ContractRegionRelPo po = new ContractRegionRelPo();
         po.setContractId(contractId);
@@ -27,6 +35,10 @@ public class ContractRegionRepository {
         this.contractRegionRelPoMapper.save(po);
     }
 
+    /**
+     * 删除合同地区关联
+     * @author shitijian
+     */
     public void deleteByContractIdAndRegionId(Long contractId, Long regionId) {
         ContractRegionRelPo po = this.contractRegionRelPoMapper.findByContractIdAndRegionId(contractId, regionId);
         if (po != null) {
@@ -36,6 +48,10 @@ public class ContractRegionRepository {
         }
     }
 
+    /**
+     * 查询合同关联的所有地区id
+     * @author shitijian
+     */
     public List<Long> findRegionIdsByContractId(Long contractId) {
         return this.contractRegionRelPoMapper.findAllByContractId(contractId).stream()
                 .map(ContractRegionRelPo::getRegionId)

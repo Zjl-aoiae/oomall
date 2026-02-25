@@ -214,6 +214,9 @@ public class ShopControllerTest {
         resultActions.andDo(print());
     }
 
+    /**
+     * @author shitijian
+     */
     @Test
     public void testGetContractDetail() throws Exception {
         ContractPo mockContractPo = new ContractPo();
@@ -656,6 +659,9 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isOk());
     }
 
+    /**
+     * @author shitijian
+     */
     @Test
     public void testAddContractRegion() throws Exception {
         ContractPo mockContractPo = new ContractPo();
@@ -680,6 +686,9 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
     }
 
+    /**
+     * @author shitijian
+     */
     @Test
     public void testAddContractRegionDuplicate() throws Exception {
         ContractPo mockContractPo = new ContractPo();
@@ -704,6 +713,9 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST.getErrNo()));
     }
 
+    /**
+     * @author shitijian
+     */
     @Test
     public void testDeleteContractRegionByShop() throws Exception {
         ContractPo mockContractPo = new ContractPo();
@@ -723,6 +735,9 @@ public class ShopControllerTest {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
     }
 
+    /**
+     * @author shitijian
+     */
     @Test
     public void testDeleteContractRegionByPlatform() throws Exception {
         ContractPo mockContractPo = new ContractPo();

@@ -58,6 +58,7 @@ public class ShopController {
 
     /**
      * 获得月结合同详情
+     * @author shitijian
      */
     @GetMapping("/contracts/{id}")
     @Audit(departName = "shops")
@@ -143,6 +144,7 @@ public class ShopController {
 
     /**
      * 商户新增合同配送地区
+     * @author shitijian
      */
     @PostMapping("/contracts/{wid}/regions/{id}")
     @Audit(departName = "shops")
@@ -156,6 +158,7 @@ public class ShopController {
 
     /**
      * 商户或管理员取消合同中某个地区的配送
+     * @author shitijian
      */
     @DeleteMapping("/contracts/{wid}/regions/{id}")
     @Audit(departName = "shops")

@@ -6,6 +6,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * 合同-地区关联关系Mapper
+ * @author shitijian
+ */
 @Repository
 public interface ContractRegionRelPoMapper extends JpaRepository<ContractRegionRelPo, Long> {
     boolean existsByContractIdAndRegionId(Long contractId, Long regionId);

@@ -9,6 +9,10 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * 合同-地区关联关系PO
+ * @author shitijian
+ */
 @Getter
 @Setter
 @Entity
