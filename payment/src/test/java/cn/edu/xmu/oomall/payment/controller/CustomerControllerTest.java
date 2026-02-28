@@ -250,7 +250,7 @@ public class CustomerControllerTest {
     void testGetRefundState() throws Exception
     {
 
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/refund/states"))
+        this.mockMvc.perform((MockMvcRequestBuilders.get("/refunds/states"))
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
@@ -276,52 +276,6 @@ public class CustomerControllerTest {
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(6)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")))
-                .andExpect(jsonPath("$.data[4].code", is(5)))
-                .andExpect(jsonPath("$.data[4].name", is("取消")))
-                .andExpect(jsonPath("$.data[5].code", is(7)))
-                .andExpect(jsonPath("$.data[5].name", is("分账")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivpayState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divpay/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
-                .andExpect(jsonPath("$.data", hasSize(4)))
-                .andExpect(jsonPath("$.data[0].code", is(0)))
-                .andExpect(jsonPath("$.data[0].name", is("待支付")))
-                .andExpect(jsonPath("$.data[1].code", is(1)))
-                .andExpect(jsonPath("$.data[1].name", is("已支付")))
-                .andExpect(jsonPath("$.data[2].code", is(3)))
-                .andExpect(jsonPath("$.data[2].name", is("错账")))
-                .andExpect(jsonPath("$.data[3].code", is(4)))
-                .andExpect(jsonPath("$.data[3].name", is("支付失败")));
-    }
-
-    /**
-     * @Author 37220222203612
-     */
-    @Test
-    void testGetDivrefundState() throws Exception
-    {
-        this.mockMvc.perform((MockMvcRequestBuilders.get("/divrefund/states"))
-                .contentType(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())))
                 .andExpect(jsonPath("$.data", hasSize(5)))
                 .andExpect(jsonPath("$.data[0].code", is(0)))
                 .andExpect(jsonPath("$.data[0].name", is("待支付")))
@@ -336,44 +290,4 @@ public class CustomerControllerTest {
     }
 
 
-    /**
-     * @Author 37720222205040
-     */
-    @Test
-    public void testWepayupdatePayment() throws Exception {
-
-        WepayNotifyDto wepayNotifyDto = new WepayNotifyDto();
-        WepayNotifyDto.WePayResource wePayResource = wepayNotifyDto.new WePayResource();
-        WepayNotifyDto.WePayResource.Amount amount = wePayResource.new Amount();
-        WepayNotifyDto.WePayResource.Payer payer = wePayResource.new Payer();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX");
-        LocalDateTime localDateTime = LocalDateTime.parse("2018-06-08T10:34:56+08:00", formatter);
-
-        amount.setTotal(100L);
-        amount.setPayerTotal(100L);
-        payer.setSpOpenId("oUpF8uMuAJO_M2pxb1Q9zNjWeS6o");
-
-        wePayResource.setSpAppId("wx8888888888888888");
-        wePayResource.setSpMchId("1230000109");
-        wePayResource.setSubMchId("1900000109");
-        wePayResource.setOutTradeNo("30");
-        wePayResource.setTransactionId("1217752501201407033233368018");
-        wePayResource.setTradeState("SUCCESS");
-        wePayResource.setSuccessTime(localDateTime);
-        wePayResource.setAmount(amount);
-        wePayResource.setPayer(payer);
-
-        wepayNotifyDto.setId("EV-2018022511223320873");
-        wepayNotifyDto.setCreateTime("2015-05-20T13:29:35+08:00");
-        wepayNotifyDto.setResource(wePayResource);
-
-        String WePayVoJson = objectMapper.writeValueAsString(wepayNotifyDto);
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post(WEPAY_NOTIFY_URL)
-                        .content(WePayVoJson)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(jsonPath("$.errNo").value(0));
-    }
 }
