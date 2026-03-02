@@ -17,6 +17,7 @@ import cn.edu.xmu.oomall.payment.infrastructure.mapper.po.AccountPo;
 import cn.edu.xmu.oomall.payment.model.PaymentReturnNo;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -137,6 +138,7 @@ public class Account implements Serializable {
      * 状态
      */
     @Setter
+    @JsonProperty(access = JsonProperty.Access.READ_WRITE)
     private Byte status;
 
     /**
@@ -237,14 +239,20 @@ public class Account implements Serializable {
      * @return 支付渠道返回值
      * modified by ych
      * task-2023-dgn1-004
+     * @author shitijian
      */
     public PostPayTransAdaptorVo createPayment(PayTrans payTrans){
-        if (this.status.equals(INVALID)) {
+        if (INVALID.equals(this.getStatus())) {
             String[] args = new String[]{this.getChannel().getName()};
             throw new BusinessException(PaymentReturnNo.CHANNEL_INVALID, JacksonUtil.toJson(args));
         }
         payTrans.setShopId(this.shopId);
         payTrans.setStatus(NEW);
+        payTrans.setAccountId(this.id);
+        payTrans.setAccountRepository(this.accountRepository);
+        if (payTrans.getDivAmount() == null) {
+            payTrans.setDivAmount(0L);
+        }
         PayTrans newObj = this.payTransRepostory.insert(payTrans);
         log.debug("createPayment: payAdaptor = {}, newObj = {}", payAdaptor, newObj);
 

@@ -7,7 +7,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import jakarta.validation.constraints.NotNull;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Data
@@ -64,10 +63,13 @@ public class WepayNotifyDto {
         private String tradeState;
 
 
+        /**
+         * @author shitijian
+         */
         @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
         @JsonProperty(value = "success_time")
         @NotNull
-        private Instant successTime;
+        private LocalDateTime successTime;
 
         @JsonProperty(value = "amount")
         @NotNull

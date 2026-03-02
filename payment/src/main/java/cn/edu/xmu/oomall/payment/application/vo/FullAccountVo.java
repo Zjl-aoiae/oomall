@@ -48,10 +48,18 @@ public class FullAccountVo {
     @Setter
     private String modifier;
 
+    /**
+     * @author shitijian
+     */
     public void setGmtCreate(Instant gmtCreate){
-        this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        if (gmtCreate != null) {
+            this.gmtCreate = gmtCreate.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }
     }
 
+    /**
+     * @author shitijian
+     */
     public void setGmtModified(Instant gmtModified){
         if (gmtModified != null) {
             this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();

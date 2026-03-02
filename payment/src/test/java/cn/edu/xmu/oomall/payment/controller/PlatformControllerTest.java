@@ -1,6 +1,5 @@
 package cn.edu.xmu.oomall.payment.controller;
 
-import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
@@ -34,7 +33,6 @@ import java.util.Optional;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -155,9 +153,6 @@ public class PlatformControllerTest {
      */
     @Test
     public void testRetrievePaymentsWhenUserIsShop() throws Exception {
-
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_RETRIEVE_PAYMENT+"?beginTime=2022-11-05T12:30:45", 1, 501)
                         .header("authorization", shopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -173,9 +168,6 @@ public class PlatformControllerTest {
      */
     @Test
     public void testRetrievePayments1() throws Exception {
-
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_RETRIEVE_PAYMENT+"?beginTime=2022-11-05T12:30:45", 0, 500)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -189,9 +181,6 @@ public class PlatformControllerTest {
      */
     @Test
     public void testRetrievePayments2() throws Exception {
-
-        Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
-
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_RETRIEVE_PAYMENT+"?beginTime=2022-11-05T12:30:45", 2, 501)
                         .header("authorization", shop2Token)
                         .contentType(MediaType.APPLICATION_JSON_VALUE))
@@ -345,7 +334,7 @@ public class PlatformControllerTest {
 //
     /**
      * 02  查询退款单
-     * 快乐路径-管理员-查询列表
+     * 快乐路径-管理员 查询列表
      */
     @Test
     void testRetrieveRefundsGivenManagerTokenWithoutTranNo() throws Exception {
@@ -368,7 +357,7 @@ public class PlatformControllerTest {
 
     /**
      * 02  查询退款单
-     * 快乐路径-管理员-查询指定退款单
+     * 快乐路径-管理员 查询指定退款单
      */
     @Test
     void testRetrieveRefundsGivenManagerTokenWithTranNo() throws Exception {
@@ -503,13 +492,11 @@ public class PlatformControllerTest {
     /**
      * 04 获取已经完成的退款单
      * 快乐路径
-     * 修正用例,为mock的AliPayMapper添加返回值
+     * 修复用例,为mock的AliPayMapper添加返回值
      * @Author 37220222203851
      */
     @Test
     void testGetRefundGivenStatusSuccess() throws Exception {
-        when(redisUtil.set(eq("SC501"), any(), eq(3600))).thenReturn(true);
-        when(redisUtil.set(eq("SC502"), any(), eq(3600))).thenReturn(true);
         when(aliPayMapper.getRefund(any(), any())).thenReturn("{\"trade_no\":\"134\",\"out_trade_no\":\"3518\",\"out_request_no\":\"3518\",\"total_amount\":216312,\"refund_amount\":216310,\"refund_status\":\"REFUND_SUCCESS\",\"refund_royaltys\":[{\"refund_amount\":216310,\"result_code\":\"SUCCESS\"}]}");
         this.mockMvc.perform(MockMvcRequestBuilders.get(ADMIN_REFUNDS_ID, 0, 1761)
                         .header("authorization",  adminToken)
@@ -1006,7 +993,7 @@ public class PlatformControllerTest {
     }
 
     /**
-    *查询退款,无误
+    *查询退款 无误
     *@Author 37220222203851
     */
     @Test

@@ -76,10 +76,12 @@ public class PayTransRepostory {
      * @return
      * @throws RuntimeException
      * @throws BusinessException 无此对象
+     * @author shitijian
      */
     public PayTrans findById(Long shopId, Long id) throws RuntimeException{
 
         PayTransPo po = this.findPo(id);
+        this.validateObj(shopId, po);
         return build(po);
     }
 
@@ -158,6 +160,9 @@ public class PayTransRepostory {
     }
 
 
+    /**
+     * @author shitijian
+     */
     public void update(PayTrans obj) {
         Assert.notNull(obj, "update: PayTrans obj should not be null");
         Assert.notNull(obj.getId(),"update: PayTrans obj id should not be null");
@@ -171,6 +176,9 @@ public class PayTransRepostory {
         this.payTransPoMapper.save(po);
     }
 
+    /**
+     * @author shitijian
+     */
     public PayTrans insert(PayTrans trans) {
         Assert.notNull(trans, "update: PayTrans obj should not be null");
         log.debug("insert: obj = {}", trans);
@@ -192,9 +200,15 @@ public class PayTransRepostory {
         });
     }
 
+    /**
+     * @author shitijian
+     */
+    /**
+     * @author shitijian
+     */
     private void validateObj(Long shopId, PayTransPo po){
         if (!PLATFORM.equals(shopId) && !shopId.equals(po.getShopId())){
-            String[] args = new String[]{"${PayTrans.name}", po.getId().toString(),shopId.toString()};
+            String[] args = new String[]{"${PayTrans.name}", po.getId().toString(), shopId.toString()};
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
     }
