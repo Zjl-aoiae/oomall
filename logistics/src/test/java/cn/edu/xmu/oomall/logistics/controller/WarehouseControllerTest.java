@@ -2,6 +2,8 @@ package cn.edu.xmu.oomall.logistics.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -9,12 +11,16 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 import static org.hamcrest.CoreMatchers.is;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
@@ -28,13 +34,14 @@ public class WarehouseControllerTest {
 
     private static String adminToken;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
     @BeforeAll
     public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
     }
 
      // 测试说明：

@@ -60,8 +60,11 @@ public class RefundTransVo {
      * @author shitijian
      */
     public void setGmtModified(Instant gmtModified) {
+
         if (gmtModified != null) {
             this.gmtModified = gmtModified.atZone(LocaleContextHolder.getTimeZone().toZoneId()).toLocalDateTime();
+        }else{
+            this.gmtModified = null;
         }
     }
 

@@ -237,4 +237,18 @@ public class AccountRepository {
             throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
     }
+
+
+    /**
+     * 查找某个渠道下的所有账户 (不分页)
+     * 用于内部逻辑，例如退款查询过滤
+     */
+    public List<Account> findByChannelId(Long channelId) {
+        Pageable maxPage = PageRequest.of(0, MAX_RETURN);
+
+        return this.accountPoMapper.findByChannelId(channelId, maxPage)
+                .stream()
+                .map(po -> this.build(po, Optional.empty()))
+                .collect(Collectors.toList());
+    }
 }

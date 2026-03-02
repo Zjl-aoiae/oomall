@@ -14,8 +14,8 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -41,11 +41,11 @@ public class InternalFreightControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
     
-    @MockBean
-    private RegionClient regionMapper;
+    @MockitoBean
+    private RegionClient regionClient;
     private static final String PATHS = "/internal/templates/{id}/regions/{rid}/freightprice";
 
     /**
@@ -207,7 +207,7 @@ public class InternalFreightControllerTest {
                 add(new RegionPo(0L, "testRegion", Region.VALID));
             }
         });
-        Mockito.when(regionMapper.retrieveParentRegionsById(5L)).thenReturn(ret);
+        Mockito.when(regionClient.retrieveParentRegionsById(5L)).thenReturn(ret);
         List<ProductItemDto> voList = new ArrayList<>() {
             {
                 add(new ProductItemDto(1L, 1L, 1, null));

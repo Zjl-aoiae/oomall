@@ -7,6 +7,9 @@ management:
     env:
       show-values: always
 spring:
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
   profiles:
     active: dev
   cloud:
@@ -66,8 +69,8 @@ oomall:
       timeout: 3600
     region-template:
       timeout: 3600
-      strategy: cn.edu.xmu.oomall.freight.repository.bo.divide.MaxDivideStrategy
-      algorithm: cn.edu.xmu.oomall.freight.repository.bo.divide.SimpleAlgorithm
+      strategy: cn.edu.xmu.oomall.freight.domain.bo.divide.MaxDivideStrategy
+      algorithm: cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm
     del-template-topic:
       # "1s 5s 10s 30s 1m 2m 3m 4m 5m 6m 7m 8m 9m 10m 20m 30m 1h 2h"
       delay-level: 3

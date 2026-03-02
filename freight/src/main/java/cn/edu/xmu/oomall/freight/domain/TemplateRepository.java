@@ -7,6 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.UserContext;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.DivideStrategy;
 import cn.edu.xmu.oomall.freight.domain.bo.divide.PackAlgorithm;
@@ -73,12 +74,12 @@ public class TemplateRepository {
                 template.setStrategy(divideStrategy);
             } catch (Exception e) {
                 log.error("build: message = {}", e.getMessage());
-                throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, String.format(ReturnNo.APPLICATION_PARAM_ERR.getMessage(), "oomall.shop.region-template.strategy"));
+                throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, JacksonUtil.toJson(new String[]{"oomall.shop.region-template.strategy"}));
             }
 
         } catch (Exception e) {
             log.error("build: message = {}", e.getMessage());
-            throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, String.format(ReturnNo.APPLICATION_PARAM_ERR.getMessage(), "oomall.shop.region-template.algorithm"));
+            throw new BusinessException(ReturnNo.APPLICATION_PARAM_ERR, JacksonUtil.toJson(new String[]{"oomall.shop.region-template.algorithm"}));
         }
         return template;
     }
@@ -130,7 +131,13 @@ public class TemplateRepository {
         String key = String.format(KEY, id);
         Template template = (Template) redisUtil.get(key);
         if (Objects.isNull(template)) {
-            return this.templatePoMapper.findById(id).map(po -> this.build(po, Optional.ofNullable(key)));
+            //数据库内容为dao，未改为repository
+            Optional<Template> ret=this.templatePoMapper.findById(id).map(po -> this.build(po, Optional.ofNullable(key)));
+            ret.ifPresent(o -> {
+                if(o.getTemplateBean().contains("weight"))o.setTemplateBean(Template.WEIGHT);
+                else if(o.getTemplateBean().contains("piece"))o.setTemplateBean(Template.PIECE);
+            });
+            return ret;
         }else{
             return Optional.of(this.build(template));
         }
@@ -151,10 +158,10 @@ public class TemplateRepository {
         bo.setModifier(user.getName());
         bo.setGmtModified(Instant.now());
         TemplatePo po = CloneFactory.copyNotNull(new TemplatePo(), bo);
-        TemplatePo retPo = this.templatePoMapper.save(po);
-        if (retPo.getId().equals(IDNOTEXIST)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", bo.getId()));
+        if (po.getId().equals(IDNOTEXIST)) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(new String[]{"${FreightTemplate.name}",bo.getId().toString()}));
         }
+        this.templatePoMapper.save(po);
         log.debug("saveTemplateById: po ={}", po);
     }
 

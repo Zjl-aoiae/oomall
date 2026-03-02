@@ -1,0 +1,96 @@
+package cn.edu.xmu.oomall.logistics.domain;
+
+import cn.edu.xmu.javaee.core.exception.BusinessException;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.UserContext;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
+import cn.edu.xmu.oomall.logistics.domain.openfeign.RegionRepository;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.UndeliverablePoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.po.UndeliverablePo;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+@Repository
+@Slf4j
+@RequiredArgsConstructor
+public class UndeliverableRepository {
+
+    private final RegionRepository regionRepository;
+
+    private final LogisticsRepository logisticsRepository;
+
+    private final UndeliverablePoMapper undeliverablePoMapper;
+
+    /**
+     * 2024-dsg-112
+     *
+     * @author Hao Chen
+     * 创建满血不可达地区bo对象
+     */
+    public Undeliverable build(Undeliverable undeliverable) {
+        undeliverable.setRegionRepository(this.regionRepository);
+        undeliverable.setLogisticsRepository(this.logisticsRepository);
+        return undeliverable;
+    }
+
+    /**
+     * 2024-dsg-112
+     *
+     * @author Hao Chen
+     * 新增不可达地区
+     */
+    public void insert(Undeliverable undeliverable, UserToken user1) {
+        // 调用regionDao的getRegionById方法，从而触发对regionId的校验
+        undeliverable.getRegion();
+        UserToken user = UserContext.getLoginUser();
+        undeliverable.setCreator(user.getName());
+        undeliverable.setGmtCreate(Instant.now());
+        UndeliverablePo po = CloneFactory.copyNotNull(new UndeliverablePo(), undeliverable);
+        po.setId(null);
+        log.debug("insert undeliverablePo = {}", po);
+        this.undeliverablePoMapper.save(po);
+        undeliverable.setId(po.getId());
+    }
+
+    /**
+     * 2024-dsg-112
+     *
+     * @author Hao Chen
+     * 删除不可达地区
+     */
+    public void delete(Long regionId, Long logisticsId, UserToken user) {
+        UndeliverablePo po = undeliverablePoMapper.findByRegionIdAndLogisticsId(regionId, logisticsId);
+        if (Objects.isNull(po)) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
+        }
+        this.undeliverablePoMapper.deleteById(po.getId());
+    }
+
+    /**
+     * 2024-dsg-112
+     *
+     * @author Hao Chen
+     * 获取不可达地区
+     */
+    public List<Undeliverable> retrieveByLogisticsId(Long logisticsId, Integer page, Integer pageSize) {
+        Pageable pageable = PageRequest.of(page - 1, pageSize);
+        return this.undeliverablePoMapper.findAllByLogisticsId(logisticsId, pageable).stream()
+                .map(po -> {
+                    Undeliverable bo = CloneFactory.copy(new Undeliverable(), po);
+                    bo = build(bo);
+                    return bo;
+                })
+                .collect(Collectors.toList());
+    }
+}

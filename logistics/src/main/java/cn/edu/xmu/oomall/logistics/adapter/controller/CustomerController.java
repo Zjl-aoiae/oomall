@@ -6,14 +6,14 @@ import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.model.PageDto;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.ExpressVo;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.UndeliverableVo;
-import cn.edu.xmu.oomall.logistics.dao.bo.Express;
-import cn.edu.xmu.oomall.logistics.dao.bo.Logistics;
-import cn.edu.xmu.oomall.logistics.dao.bo.Undeliverable;
-import cn.edu.xmu.oomall.logistics.service.ExpressService;
-import cn.edu.xmu.oomall.logistics.service.LogisticsService;
-import cn.edu.xmu.oomall.logistics.service.UndeliverableService;
+import cn.edu.xmu.oomall.logistics.application.vo.ExpressVo;
+import cn.edu.xmu.oomall.logistics.application.vo.UndeliverableVo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Express;
+import cn.edu.xmu.oomall.logistics.domain.bo.Logistics;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
+import cn.edu.xmu.oomall.logistics.application.ExpressService;
+import cn.edu.xmu.oomall.logistics.application.LogisticsService;
+import cn.edu.xmu.oomall.logistics.application.UndeliverableService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,7 +69,7 @@ public class CustomerController {
                                                @RequestParam(required = false, defaultValue = "10") Integer pageSize){
         List<Undeliverable> undeliverableRegions = undeliverableService.retrieveUndeliverableRegion(id, page, pageSize);
         List<UndeliverableVo> undeliverableVos = undeliverableRegions.stream()
-                .map(bo -> CloneFactory.copy(new UndeliverableVo(bo), bo))
+                .map(bo -> CloneFactory.copy(new UndeliverableVo(), bo))
                 .collect(java.util.stream.Collectors.toList());
         return new ReturnObject(new PageDto<>(undeliverableVos, page, pageSize));
     }

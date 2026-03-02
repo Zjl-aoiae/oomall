@@ -22,6 +22,13 @@ public class RefundTransPo {
     @Column(name = "id", columnDefinition = "int UNSIGNED not null")
     private Long id;
 
+    //新增accountId;
+    @Column(name = "account_id", length = 128)
+    private Long accountId;
+    //新增payTransId
+    @Column(name = "pay_trans_id", length = 128)
+    private Long payTransId;
+
     @Size(max = 128)
     @Column(name = "out_no", length = 128)
     private String outNo;
@@ -69,6 +76,7 @@ public class RefundTransPo {
 
     @Column(name = "gmt_modified")
     private Instant gmtModified;
+
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED")
     private Long shopId;

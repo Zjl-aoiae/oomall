@@ -1,11 +1,13 @@
 package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
+import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * @author fan ninghan
@@ -13,28 +15,29 @@ import java.time.LocalDateTime;
  */
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@CopyTo({Undeliverable.class})
 public class UndeliverableDto {
     @NotBlank(message = "开始时间不能为空")
     @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime beginTime;
+    private Instant beginTime;
 
     @NotBlank(message = "结束时间不能为空")
     @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
-    private LocalDateTime endTime;
+    private Instant endTime;
 
-    public LocalDateTime getBeginTime() {
+    public Instant getBeginTime() {
         return beginTime;
     }
 
-    public void setBeginTime(LocalDateTime beginTime) {
+    public void setBeginTime(Instant beginTime) {
         this.beginTime = beginTime;
     }
 
-    public LocalDateTime getEndTime() {
+    public Instant getEndTime() {
         return endTime;
     }
 
-    public void setEndTime(LocalDateTime endTime) {
+    public void setEndTime(Instant endTime) {
         this.endTime = endTime;
     }
 }

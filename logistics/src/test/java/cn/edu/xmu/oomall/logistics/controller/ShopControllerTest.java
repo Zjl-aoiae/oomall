@@ -3,24 +3,25 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
-import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.ContractPoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.LogisticsPoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.jpa.WarehousePoMapper;
-import cn.edu.xmu.oomall.logistics.mapper.po.ContractPo;
-import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
-import cn.edu.xmu.oomall.logistics.mapper.po.WarehousePo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractPoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractRegionRelPoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.LogisticsPoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.po.ContractPo;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -32,10 +33,12 @@ import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.hamcrest.CoreMatchers.is;
-import cn.edu.xmu.oomall.logistics.mapper.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
 
 import java.io.Serializable;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,26 +50,24 @@ public class ShopControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
-    public RegionMapper regionMapper;
+    @MockitoBean
+    public RegionClient regionClient;
     private static String adminToken;
 
-    @SpyBean
+    @MockitoSpyBean
     ContractPoMapper contractPoMapper;
 
-    @SpyBean
-    WarehousePoMapper warehousePoMapper;
-
-    @SpyBean
+    @MockitoSpyBean
     LogisticsPoMapper logisticsPoMapper;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
     @BeforeAll
     public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
     }
 
     /**
@@ -83,7 +84,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1043L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1043L))).thenReturn(ret);
 
         String json = "{\"page\":\"1\", \"pageSize\":\"1\"}";
         mockMvc.perform(MockMvcRequestBuilders.get("/shops/{id}/warehouses", 1L)
@@ -103,7 +104,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(123L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(123L))).thenReturn(ret);
 
         String json = "{\"name\":\"haha\", \"address\":\"haha\", \"regionId\":\"123\", \"senderName\":\"haha\", \"senderMobile\":\"12345678911\"}";
         mockMvc.perform(MockMvcRequestBuilders.post("/shops/{id}/warehouses", 1L)
@@ -143,7 +144,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1L))).thenReturn(ret);
 
         this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/warehouses/{id}", 1L, 1L)
                         .header("authorization", adminToken)
@@ -211,6 +212,60 @@ public class ShopControllerTest {
         resultActions.andDo(print());
     }
 
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testGetContractDetail() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(2L);
+        mockContractPo.setLogisticsId(1L);
+        mockContractPo.setAccount("ACC-001");
+        mockContractPo.setInvalid((byte) 0);
+        mockContractPo.setPriority(1);
+        mockContractPo.setQuota(10);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+
+        ContractRegionRelPo rel1 = new ContractRegionRelPo();
+        rel1.setId(200L);
+        rel1.setContractId(6L);
+        rel1.setRegionId(1L);
+        ContractRegionRelPo rel2 = new ContractRegionRelPo();
+        rel2.setId(201L);
+        rel2.setContractId(6L);
+        rel2.setRegionId(2L);
+        doReturn(List.of(rel1, rel2)).when(contractRegionRelPoMapper).findAllByContractId(6L);
+
+        InternalReturnObject<RegionPo> ret1 = new InternalReturnObject<>();
+        RegionPo r1 = new RegionPo();
+        r1.setId(1L);
+        r1.setName("北京市");
+        ret1.setData(r1);
+        ret1.setErrno(ReturnNo.OK.getErrNo());
+        ret1.setErrmsg(ReturnNo.OK.getMessage());
+
+        InternalReturnObject<RegionPo> ret2 = new InternalReturnObject<>();
+        RegionPo r2 = new RegionPo();
+        r2.setId(2L);
+        r2.setName("上海市");
+        ret2.setData(r2);
+        ret2.setErrno(ReturnNo.OK.getErrNo());
+        ret2.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(1L)).thenReturn(ret1);
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret2);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/contracts/{id}", 2L, 6L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.id").value(6))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.logistics.id").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.regions[0].id").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.regions[1].id").value(2));
+    }
+
 
 
     @Test
@@ -221,8 +276,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(1L);
         mockContractPo.setWarehouseId(2L);
@@ -249,13 +304,11 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setWarehouseId(1L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
-        doReturn(mockContractPo).when(contractPoMapper).save(Mockito.any(ContractPo.class));
-        doReturn(Optional.of(new WarehousePo())).when(warehousePoMapper).findById((1L));
         String json = "{\"beginTime\":\"2024-12-05T15:30:00\", \"endTime\":\"2026-12-05T15:30:00\",\"quota\":\"10\"}";
         ResultActions resultActions = this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/contracts/{id}", 2L, 6L)
                         .header("authorization", adminToken)
@@ -277,8 +330,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setWarehouseId(99L);
@@ -303,8 +356,8 @@ public class ShopControllerTest {
         Contract mockContract = new Contract();
         mockContract.setId(6L);
         mockContract.setShopId(2L); // 模拟越权的 shopId
-        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContract.setQuota(10);
         mockContract.setWarehouseId(2L);
         mockContract.setLogisticsId(2L);
@@ -353,8 +406,8 @@ public class ShopControllerTest {
         Contract mockContract = new Contract();
         mockContract.setId(6L);
         mockContract.setShopId(2L); // 模拟越权的 shopId
-        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+        mockContract.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+        mockContract.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContract.setQuota(10);
         mockContract.setLogisticsId(2L);
         mockContract.setWarehouseId(1L);
@@ -398,8 +451,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -424,8 +477,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -449,8 +502,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setWarehouseId(1L);
@@ -476,8 +529,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById((6L));
@@ -499,8 +552,8 @@ public class ShopControllerTest {
         ContractPo mockContractPo = new ContractPo();
         mockContractPo.setId(6L);
         mockContractPo.setShopId(2L);
-        mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30));
-        mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30));
+mockContractPo.setBeginTime(LocalDateTime.of(2024, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
+mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.time.ZoneOffset.UTC));
         mockContractPo.setQuota(10);
         mockContractPo.setLogisticsId(2L);
         mockContractPo.setInvalid(Contract.INVALID);
@@ -537,8 +590,8 @@ public class ShopControllerTest {
         ret1.setErrno(ReturnNo.OK.getErrNo());
         ret1.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(2L))).thenReturn(ret);
-        Mockito.when(regionMapper.retrieveParentRegionsById(Mockito.eq(2L))).thenReturn(ret1);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(2L))).thenReturn(ret);
+        Mockito.when(regionClient.retrieveParentRegionsById(Mockito.eq(2L))).thenReturn(ret1);
 
         String json = "{\"beginTime\":\"2022-12-02T14:20:05\", \"endTime\":\"2023-04-02T14:20:05\"}";
         mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/warehouses/{wid}/regions/{id}", 1L, 1L, 2L)
@@ -603,6 +656,104 @@ public class ShopControllerTest {
     }
 
     /**
+     * @author shitijian
+     */
+    @Test
+    public void testAddContractRegion() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        when(contractRegionRelPoMapper.existsByContractIdAndRegionId(6L, 2L)).thenReturn(false);
+
+        InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
+        RegionPo regionPo = new RegionPo();
+        regionPo.setId(2L);
+        regionPo.setName("直辖区");
+        ret.setData(regionPo);
+        ret.setErrno(ReturnNo.OK.getErrNo());
+        ret.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testAddContractRegionDuplicate() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        when(contractRegionRelPoMapper.existsByContractIdAndRegionId(6L, 2L)).thenReturn(true);
+
+        InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
+        RegionPo regionPo = new RegionPo();
+        regionPo.setId(2L);
+        regionPo.setName("直辖区");
+        ret.setData(regionPo);
+        ret.setErrno(ReturnNo.OK.getErrNo());
+        ret.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testDeleteContractRegionByShop() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        ContractRegionRelPo relPo = new ContractRegionRelPo();
+        relPo.setId(100L);
+        relPo.setContractId(6L);
+        relPo.setRegionId(2L);
+        doReturn(relPo).when(contractRegionRelPoMapper).findByContractIdAndRegionId(6L, 2L);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testDeleteContractRegionByPlatform() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(2L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        ContractRegionRelPo relPo = new ContractRegionRelPo();
+        relPo.setId(101L);
+        relPo.setContractId(6L);
+        relPo.setRegionId(2L);
+        doReturn(relPo).when(contractRegionRelPoMapper).findByContractIdAndRegionId(6L, 2L);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/contracts/{wid}/regions/{id}", 0L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    /**
      * @author 37220222203558
      * 2024-dsg117-通过仓库id获取仓库配送地区列表
      */
@@ -616,7 +767,7 @@ public class ShopControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(1L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(1L))).thenReturn(ret);
 
         String json = "{\"page\":\"1\", \"pageSize\":\"1\"}";
         mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/warehouses/{wid}/regions", 1L, 1L)

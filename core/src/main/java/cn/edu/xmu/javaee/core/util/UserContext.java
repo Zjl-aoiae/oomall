@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.ToString;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 public class UserContext {
 
@@ -15,6 +16,9 @@ public class UserContext {
     }
 
     public static UserToken getLoginUser(){
-        return userTokenThreadLocal.get();
+
+        UserToken user = userTokenThreadLocal.get();
+        return Objects.isNull(user)?user:UserToken.builder().
+                id(null).name(null).departId(null).userLevel(null).expireTime(null).build();
     }
 }

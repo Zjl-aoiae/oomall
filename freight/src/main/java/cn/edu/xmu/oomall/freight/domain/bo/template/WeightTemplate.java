@@ -24,13 +24,19 @@ public class WeightTemplate extends RegionTemplate implements Serializable {
     /**
      * 首重
      */
+    @Getter
+    @Setter
     private Integer firstWeight;
 
     /**
      * 首重以下均为此费用
      */
+    @Getter
+    @Setter
     private Long firstWeightPrice;
 
+    @Getter
+    @Setter
     private List<WeightThresholdPo> thresholds;
 
     @Override

@@ -7,6 +7,7 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.javaee.core.util.UserContext;
+import cn.edu.xmu.oomall.payment.domain.bo.Account;
 import cn.edu.xmu.oomall.payment.domain.bo.PayTrans;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.payment.domain.channel.PayAdaptorFactory;
@@ -24,11 +25,11 @@ import org.springframework.stereotype.Repository;
 import org.springframework.util.Assert;
 
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import static cn.edu.xmu.javaee.core.model.Constants.PLATFORM;
 import static cn.edu.xmu.javaee.core.util.Common.transferToPageInfo;
@@ -89,14 +90,14 @@ public class PayTransRepostory {
      * @param accountIds account id list
      * @param transNo 渠道交易号
      * @param status 状态
-     * @param beginTime 交易起时间
-     * @param endTime 交易止时间
+     * @param timeBegin 交易起时间
+     * @param timeExpire 交易止时间
      * @param page 页
      * @param pageSize 每页数目
      * @return
      * @throws RuntimeException
      */
-    public PageInfo<PayTrans> retrieveByAccountId(List<Long> accountIds, String transNo, Integer status, LocalDateTime beginTime, LocalDateTime endTime, Integer page, Integer pageSize){
+    public PageInfo<PayTrans> retrieveByAccountId(List<Long> accountIds, String transNo, Integer status, Instant timeBegin, Instant timeExpire, Integer page, Integer pageSize){
 
         Specification<PayTransPo> spec = ((root, query, criteriaBuilder) ->{
             List<Predicate> list = new ArrayList<>();
@@ -106,11 +107,14 @@ public class PayTransRepostory {
             if (Objects.nonNull(status)) {
                 list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
             }
-            if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
+            if (Objects.nonNull(timeBegin)) {
+                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("timeBegin"), timeBegin));
             }
-            if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
+            if (Objects.nonNull(timeExpire)) {
+                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("timeExpire"), timeExpire));
+            }
+            if (accountIds != null && !accountIds.isEmpty()) {
+                list.add(root.get("accountId").in(accountIds));
             }
             Predicate[] predicates = list.toArray(new Predicate[0]);
             return  criteriaBuilder.and(predicates);
@@ -120,27 +124,20 @@ public class PayTransRepostory {
         return transferToPageInfo(ret, (PayTransPo po)-> this.build(po));
     }
 
-    public PageInfo<PayTrans> retrieveByChannelId(Long channelId, String transNo, Integer status, LocalDateTime beginTime, LocalDateTime endTime, Integer page, Integer pageSize) throws RuntimeException{
-        Specification<PayTransPo> spec = ((root, query, criteriaBuilder) ->{
-            List<Predicate> list = new ArrayList<>();
-            if (Objects.nonNull(transNo)) {
-                list.add(criteriaBuilder.equal(root.get("transNo"), transNo));
-            }
-            if (Objects.nonNull(status)) {
-                list.add(criteriaBuilder.equal(root.get("status"), status.byteValue()));
-            }
-            if (Objects.nonNull(beginTime)) {
-                list.add(criteriaBuilder.greaterThanOrEqualTo(root.get("beginTime"), beginTime));
-            }
-            if (Objects.nonNull(endTime)) {
-                list.add(criteriaBuilder.lessThanOrEqualTo(root.get("endTime"), endTime));
-            }
-            Predicate[] predicates = list.toArray(new Predicate[0]);
-            return  criteriaBuilder.and(predicates);
-        });
-        Pageable pageable = PageRequest.of(page -1 , pageSize);
-        Page<PayTransPo> ret = this.payTransPoMapper.findAll(spec, pageable);
-        return transferToPageInfo(ret, (PayTransPo po)-> this.build(po));
+    public PageInfo<PayTrans> retrieveByChannelId(Long channelId, String transNo, Integer status, Instant timeBegin, Instant timeExpire, Integer page, Integer pageSize) throws RuntimeException {
+
+        // 1. 获取该渠道下的所有账户 ID
+        List<Account> accounts = this.accountRepository.findByChannelId(channelId); //
+
+        if (accounts == null || accounts.isEmpty()) {
+            return PageInfo.<PayTrans>builder().content(new ArrayList<>()).build();
+        }
+        List<Long> accountIds = accounts.stream()
+                .map(Account::getId)
+                .collect(Collectors.toList()); //
+
+        // 2. 直接调用已有的 retrieveByAccountId 方法
+        return this.retrieveByAccountId(accountIds, transNo, status, timeBegin, timeExpire, page, pageSize); //
     }
 
     public Optional<PayTrans> findByOutNo(String outNo){
@@ -150,15 +147,15 @@ public class PayTransRepostory {
 
     /**
      * 查询支付成功的交易
-     * @param endTime successTime在endTime之前的
+     * @param timeExpire successTime在timeExpire之前的
      * @param accountId 支付渠道
      * @param page 页
      * @param pageSize 每页数目
      * @return
      */
-    public PageInfo<PayTrans> retrieveSuccessPayTransBySuccessTimeBefore(Long accountId, Instant endTime, Integer page, Integer pageSize){
+    public PageInfo<PayTrans> retrieveSuccessPayTransBySuccessTimeBefore(Long accountId, Instant timeExpire, Integer page, Integer pageSize){
         Pageable pageable = PageRequest.of(page -1 , pageSize);
-        Page<PayTransPo> ret = this.payTransPoMapper.findByAccountIdAndStatusAndSuccessTimeBefore(accountId,PayTrans.SUCCESS, endTime, pageable);
+        Page<PayTransPo> ret = this.payTransPoMapper.findByAccountIdAndStatusAndSuccessTimeBefore(accountId,PayTrans.SUCCESS, timeExpire, pageable);
         return transferToPageInfo(ret, (PayTransPo po)-> this.build(po));
     }
 

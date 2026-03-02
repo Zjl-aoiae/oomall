@@ -190,7 +190,7 @@ public class Account implements Serializable {
     @JsonIgnore
     public Byte getStatus() {
         Channel channel = this.getChannel();
-        if (Channel.VALID.equals(channel.getStatus())) {
+        if (Objects.nonNull(channel) && Channel.VALID.equals(channel.getStatus())) {
             return this.status;
         }else{
             //支付渠道无效

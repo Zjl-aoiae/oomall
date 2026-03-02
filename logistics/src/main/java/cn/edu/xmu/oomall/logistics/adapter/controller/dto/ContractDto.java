@@ -2,13 +2,13 @@ package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.javaee.core.validation.NewGroup;
-import cn.edu.xmu.oomall.logistics.dao.bo.Contract;
+import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @NoArgsConstructor
 @Data
@@ -18,10 +18,10 @@ public class ContractDto {
     private String secret;
     @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
     @NotNull(message = "开始时间不能为空")
-    private LocalDateTime beginTime;
+    private Instant beginTime;
     @DateTimeFormat(iso=DateTimeFormat.ISO.DATE_TIME)
     @NotNull(message = "结束时间不能为空")
-    private LocalDateTime endTime;
+    private Instant endTime;
     @NotNull(message = "配送优先级不能为空",groups=NewGroup.class)
     private Integer priority;
     @NotNull(message = "每月配额不能为空")

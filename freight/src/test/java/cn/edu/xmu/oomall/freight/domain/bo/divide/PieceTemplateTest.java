@@ -13,10 +13,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,7 +33,7 @@ public class PieceTemplateTest {
     @Autowired
     RegionTemplateRepository regionTemplateRepository;
 
-    @MockBean
+    @MockitoBean
     RedisUtil redisUtil;
 
     /**
@@ -55,14 +56,13 @@ public class PieceTemplateTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setFirstItems(1);
                 setFirstPrice(10L);
                 setAdditionalItems(3);
                 setAdditionalPrice(15L);
                 setUpperLimit(5);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(23L);
             }
         };

@@ -1,7 +1,7 @@
 package cn.edu.xmu.oomall.logistics.adapter.controller.dto;
 
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
-import cn.edu.xmu.oomall.logistics.dao.bo.Logistics;
+import cn.edu.xmu.oomall.logistics.domain.bo.Logistics;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;

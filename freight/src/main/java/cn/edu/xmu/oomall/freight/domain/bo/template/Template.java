@@ -44,11 +44,11 @@ public class Template implements Serializable, Cloneable {
 
     @ToString.Exclude
     @JsonIgnore
-    public static final String PIECE = "pieceTemplateDao";
+    public static final String PIECE = "pieceTemplateRepository";
 
     @ToString.Exclude
     @JsonIgnore
-    public static final String WEIGHT = "weightTemplateDao";
+    public static final String WEIGHT = "weightTemplateRepository";
 
     @ToString.Exclude
     @JsonIgnore

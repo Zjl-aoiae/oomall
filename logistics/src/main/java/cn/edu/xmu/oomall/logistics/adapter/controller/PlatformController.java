@@ -7,11 +7,11 @@ import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.LogisticsDto;
 import cn.edu.xmu.oomall.logistics.adapter.controller.dto.UndeliverableDto;
-import cn.edu.xmu.oomall.logistics.adapter.controller.vo.LogisticsVo;
-import cn.edu.xmu.oomall.logistics.dao.bo.Logistics;
-import cn.edu.xmu.oomall.logistics.dao.bo.Undeliverable;
-import cn.edu.xmu.oomall.logistics.service.LogisticsService;
-import cn.edu.xmu.oomall.logistics.service.UndeliverableService;
+import cn.edu.xmu.oomall.logistics.application.vo.LogisticsVo;
+import cn.edu.xmu.oomall.logistics.domain.bo.Logistics;
+import cn.edu.xmu.oomall.logistics.domain.bo.Undeliverable;
+import cn.edu.xmu.oomall.logistics.application.LogisticsService;
+import cn.edu.xmu.oomall.logistics.application.UndeliverableService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -73,7 +73,7 @@ public class PlatformController {
         if (Objects.equals(PLATFORM, shopId)) {
             logistics = logisticsService.createLogistics(CloneFactory.copy(new Logistics(), logisticsDto), user);
         } else {
-            return new ReturnObject(ReturnNo.AUTH_NO_RIGHT, ReturnNo.AUTH_NO_RIGHT.getMessage());
+            return new ReturnObject(ReturnNo.RESOURCE_ID_OUTSCOPE, ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage());
         }
         return new ReturnObject(ReturnNo.CREATED, CloneFactory.copy(new LogisticsVo(), logistics));
     }
