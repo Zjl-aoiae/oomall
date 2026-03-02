@@ -8,6 +8,7 @@ import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.domain.bo.Contract;
 import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractPoMapper;
+import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.ContractRegionRelPoMapper;
 import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.LogisticsPoMapper;
 import cn.edu.xmu.oomall.logistics.infrastructure.mapper.jpa.po.ContractPo;
 import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.po.RegionPo;
@@ -209,6 +210,60 @@ public class ShopControllerTest {
         // display:
         resultActions.andReturn().getResponse().setCharacterEncoding("UTF-8");
         resultActions.andDo(print());
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testGetContractDetail() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(2L);
+        mockContractPo.setLogisticsId(1L);
+        mockContractPo.setAccount("ACC-001");
+        mockContractPo.setInvalid((byte) 0);
+        mockContractPo.setPriority(1);
+        mockContractPo.setQuota(10);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+
+        ContractRegionRelPo rel1 = new ContractRegionRelPo();
+        rel1.setId(200L);
+        rel1.setContractId(6L);
+        rel1.setRegionId(1L);
+        ContractRegionRelPo rel2 = new ContractRegionRelPo();
+        rel2.setId(201L);
+        rel2.setContractId(6L);
+        rel2.setRegionId(2L);
+        doReturn(List.of(rel1, rel2)).when(contractRegionRelPoMapper).findAllByContractId(6L);
+
+        InternalReturnObject<RegionPo> ret1 = new InternalReturnObject<>();
+        RegionPo r1 = new RegionPo();
+        r1.setId(1L);
+        r1.setName("北京市");
+        ret1.setData(r1);
+        ret1.setErrno(ReturnNo.OK.getErrNo());
+        ret1.setErrmsg(ReturnNo.OK.getMessage());
+
+        InternalReturnObject<RegionPo> ret2 = new InternalReturnObject<>();
+        RegionPo r2 = new RegionPo();
+        r2.setId(2L);
+        r2.setName("上海市");
+        ret2.setData(r2);
+        ret2.setErrno(ReturnNo.OK.getErrNo());
+        ret2.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(1L)).thenReturn(ret1);
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret2);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/contracts/{id}", 2L, 6L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.id").value(6))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.logistics.id").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.regions[0].id").value(1))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.data.regions[1].id").value(2));
     }
 
 
@@ -598,6 +653,104 @@ mockContractPo.setEndTime(LocalDateTime.of(2026, 12, 5, 15, 30).toInstant(java.t
                         .header("authorization", adminToken)
                         .contentType("application/json;charset=UTF-8"))
                 .andExpect(MockMvcResultMatchers.status().isOk());
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testAddContractRegion() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        when(contractRegionRelPoMapper.existsByContractIdAndRegionId(6L, 2L)).thenReturn(false);
+
+        InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
+        RegionPo regionPo = new RegionPo();
+        regionPo.setId(2L);
+        regionPo.setName("直辖区");
+        ret.setData(regionPo);
+        ret.setErrno(ReturnNo.OK.getErrNo());
+        ret.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testAddContractRegionDuplicate() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        when(contractRegionRelPoMapper.existsByContractIdAndRegionId(6L, 2L)).thenReturn(true);
+
+        InternalReturnObject<RegionPo> ret = new InternalReturnObject<>();
+        RegionPo regionPo = new RegionPo();
+        regionPo.setId(2L);
+        regionPo.setName("直辖区");
+        ret.setData(regionPo);
+        ret.setErrno(ReturnNo.OK.getErrNo());
+        ret.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(regionClient.findRegionById(2L)).thenReturn(ret);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().is4xxClientError())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.FREIGHT_WAREHOUSEREGION_EXIST.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testDeleteContractRegionByShop() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(1L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        ContractRegionRelPo relPo = new ContractRegionRelPo();
+        relPo.setId(100L);
+        relPo.setContractId(6L);
+        relPo.setRegionId(2L);
+        doReturn(relPo).when(contractRegionRelPoMapper).findByContractIdAndRegionId(6L, 2L);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/contracts/{wid}/regions/{id}", 1L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
+    }
+
+    /**
+     * @author shitijian
+     */
+    @Test
+    public void testDeleteContractRegionByPlatform() throws Exception {
+        ContractPo mockContractPo = new ContractPo();
+        mockContractPo.setId(6L);
+        mockContractPo.setShopId(2L);
+        doReturn(Optional.of(mockContractPo)).when(contractPoMapper).findById(6L);
+        ContractRegionRelPo relPo = new ContractRegionRelPo();
+        relPo.setId(101L);
+        relPo.setContractId(6L);
+        relPo.setRegionId(2L);
+        doReturn(relPo).when(contractRegionRelPoMapper).findByContractIdAndRegionId(6L, 2L);
+
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/contracts/{wid}/regions/{id}", 0L, 6L, 2L)
+                        .header("authorization", adminToken)
+                        .contentType("application/json;charset=UTF-8"))
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.OK.getErrNo()));
     }
 
     /**
