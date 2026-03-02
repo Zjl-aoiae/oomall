@@ -12,10 +12,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -42,7 +43,7 @@ public class OptimalDivideStrategyTest {
     @Autowired
     RegionTemplateRepository regionTemplateRepository;
 
-    @MockBean
+    @MockitoBean
     RedisUtil redisUtil;
 
     /**
@@ -76,10 +77,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
                 setFirstWeight(1);
                 setFirstWeightPrice(100L);
@@ -92,7 +92,6 @@ public class OptimalDivideStrategyTest {
                 });
             }
         };
-
         regionTemplateRepository.build(weightTemplate);
         Mockito.when(redisUtil.get(Mockito.anyString())).thenReturn(null);
         Mockito.when(redisUtil.set(Mockito.anyString(), Mockito.any(), Mockito.anyLong())).thenReturn(true);
@@ -141,10 +140,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
                 setFirstWeight(10);
                 setFirstWeightPrice(1000L);
@@ -204,10 +202,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(10);
@@ -269,10 +266,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(20);
@@ -333,10 +329,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(1);
@@ -393,10 +388,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(20);
@@ -448,10 +442,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(1);
@@ -518,10 +511,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(100);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(21L);
 
                 setFirstWeight(1);
@@ -577,10 +569,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(3);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(19L);
 
                 setFirstItems(1);
@@ -628,10 +619,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(3);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(19L);
                 setFirstItems(1);
                 setFirstPrice(10L);
@@ -681,10 +671,9 @@ public class OptimalDivideStrategyTest {
             {
                 setId(1L);
                 setUnit(1);
-                setRegionId(112L);
+                setRegionIds(Collections.singletonList(112L));
                 setUpperLimit(12);
-                setCreatorId(1L);
-                setCreatorName("admin");
+                setCreator("admin");
                 setTemplateId(19L);
                 setFirstItems(1);
                 setFirstPrice(10L);
