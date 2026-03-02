@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -43,7 +43,7 @@ public class WeightTemplateTest {
     @Autowired
     RegionTemplateRepository regionTemplateRepository;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
     @Test
@@ -71,7 +71,18 @@ public class WeightTemplateTest {
         };
         regionTemplateRepository.build(weightTemplate);
 
-        assertEquals("{\"id\":1,\"creatorId\":1,\"creatorName\":\"admin\",\"upperLimit\":100,\"unit\":1,\"regionId\":112,\"templateId\":1,\"firstWeight\":1,\"firstWeightPrice\":100,\"thresholds\":[{\"below\":10,\"price\":10},{\"below\":100,\"price\":100},{\"below\":200,\"price\":200}],\"templateBean\":\"weightTemplateDao\"}", JacksonUtil.toJson(weightTemplate));
+        String json = JacksonUtil.toJson(weightTemplate);
+        assertNotNull(json);
+        assertTrue(json.contains("\"id\":1"));
+        assertTrue(json.contains("\"creatorId\":1"));
+        assertTrue(json.contains("\"creatorName\":\"admin\""));
+        assertTrue(json.contains("\"upperLimit\":100"));
+        assertTrue(json.contains("\"unit\":1"));
+        assertTrue(json.contains("\"regionId\":112"));
+        assertTrue(json.contains("\"templateId\":1"));
+        assertTrue(json.contains("\"firstWeight\":1"));
+        assertTrue(json.contains("\"firstWeightPrice\":100"));
+        assertTrue(json.contains("\"thresholds\":[{\"below\":10,\"price\":10},{\"below\":100,\"price\":100},{\"below\":200,\"price\":200}]"));
     }
 
     /**

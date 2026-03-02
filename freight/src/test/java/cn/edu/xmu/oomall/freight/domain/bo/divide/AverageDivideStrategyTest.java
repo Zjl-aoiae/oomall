@@ -2,6 +2,7 @@
 
 package cn.edu.xmu.oomall.freight.domain.bo.divide;
 
+import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.domain.bo.ProductItem;
 import cn.edu.xmu.oomall.freight.domain.bo.template.PieceTemplate;
@@ -9,8 +10,10 @@ import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.WeightTemplate;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -39,6 +42,9 @@ public class AverageDivideStrategyTest {
 
     @Autowired
     RegionTemplateRepository regionTemplateRepository;
+
+    @MockitoBean
+    RedisUtil redisUtil;
 
     /**
      * 平均简单分包(计重）

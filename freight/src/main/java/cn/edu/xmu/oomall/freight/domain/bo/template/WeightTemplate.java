@@ -19,6 +19,7 @@ import java.util.List;
 @CopyFrom({WeightTemplatePo.class, RegionTemplatePo.class})
 @CopyNotNullTo({WeightTemplatePo.class, RegionTemplatePo.class})
 @Slf4j
+@Data
 public class WeightTemplate extends RegionTemplate implements Serializable {
 
     /**

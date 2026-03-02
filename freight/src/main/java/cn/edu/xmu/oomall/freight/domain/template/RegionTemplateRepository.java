@@ -5,6 +5,7 @@ import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
+import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
@@ -126,7 +127,9 @@ public class RegionTemplateRepository {
                         String regionTemplateKey = String.format(KEY, regionTemplatePo.getId());
                         return this.build(template, regionTemplatePo, Optional.of(regionTemplateKey));
                     }).orElse(null);
-            this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            if (regionTemplate != null) {
+                this.redisUtil.set(key, regionTemplate.getId(), timeout);
+            }
         } else {
             String regionTemplateKey = String.format(KEY, regionTemplateId);
             RegionTemplate redisObj = (RegionTemplate) this.redisUtil.get(regionTemplateKey);
@@ -189,7 +192,8 @@ public class RegionTemplateRepository {
         repository.update(bo);
 
         if (Objects.nonNull(bo.getRegionIds())) {
-            this.templateRegionPoMapper.deleteAllByRegionTemplateId(template.getId());
+            this.templateRegionPoMapper.deleteAllByRegionTemplateId(bo.getId());
+            this.templateRegionPoMapper.flush();
             this.insertRegionIds(bo);
         }
         return key;
@@ -290,7 +294,7 @@ public class RegionTemplateRepository {
                 this.templateRegionPoMapper.save(regionPo);
             }
         } catch (DuplicateKeyException exception) {
-            throw new BusinessException(ReturnNo.FREIGHT_REGIONEXIST, String.format(ReturnNo.FREIGHT_REGIONEXIST.getMessage()));
+            throw new BusinessException(FreightReturnNo.FREIGHT_REGIONEXIST, String.format(FreightReturnNo.FREIGHT_REGIONEXIST.getMessage()));
         }
     }
 

@@ -1,7 +1,9 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.domain;
 
+import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
@@ -31,11 +33,17 @@ public class RegionRepository {
 
     public Region findById(Long id) {
         InternalReturnObject<RegionPo> ret = this.regionClient.findRegionById(id);
+        if (ret.getErrno() != 0 || ret.getData() == null) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", id));
+        }
         return this.build(ret.getData());
     }
 
     public List<Region> retrieveParentRegionsById(Long regionId) {
         InternalReturnObject<List<RegionPo>> ret = this.regionClient.retrieveParentRegionsById(regionId);
+        if (ret.getErrno() != 0 || ret.getData() == null) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区", regionId));
+        }
         return ret.getData().stream().map(po -> this.build(po)).collect(Collectors.toList());
     }
 
