@@ -6,6 +6,7 @@ import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.application.vo.FreightPriceVo;
 import cn.edu.xmu.oomall.freight.application.vo.ProductItemVo;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
@@ -14,6 +15,7 @@ import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
+import cn.edu.xmu.oomall.freight.model.FreightReturnNo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -47,10 +49,12 @@ public class RegionTemplateService {
      * @param bo
      */
     public void updateRegionTemplate(Long shopId, RegionTemplate bo, List<Long> regionIds, Class clazz){
-
-        Template template= this.templateReuseService.findTemplateById(shopId, bo.getTemplateId());
+        RegionTemplate regionTemplate = regionTemplateRepository.findById(bo.getId())
+                .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
+                        JacksonUtil.toJson(new String[]{"${RegionTemplate.name}",bo.getId().toString()})));
+        Template template= this.templateReuseService.findTemplateById(shopId, regionTemplate.getTemplateId());
         if (!template.gotType().getClass().equals(clazz)){
-            throw new BusinessException(ReturnNo.FREIGHT_TEMPLATENOTMATCH);
+            throw new BusinessException(FreightReturnNo.FREIGHT_TEMPLATENOTMATCH);
         }
 
         List<Long> ids = getValidRegionId(regionIds);
@@ -69,6 +73,9 @@ public class RegionTemplateService {
         List<Long> ids = getValidRegionId(regionIds);
         regionTemplate.setRegionIds(ids);
         Template template = this.templateReuseService.findTemplateById(shopId, regionTemplate.getTemplateId());
+        if (!template.gotType().getClass().equals(clazz)){
+            throw new BusinessException(FreightReturnNo.FREIGHT_TEMPLATENOTMATCH);
+        }
         this.regionTemplateRepository.insert(template, regionTemplate);
     }
 
@@ -77,12 +84,12 @@ public class RegionTemplateService {
      * @param shopId 商铺id
      * @param rid  地区模板id
      */
-    public void deleteRegionTemplate(Long shopId,Long rid){
-        RegionTemplate regionTemplate = this.regionTemplateRepository.findById(rid)
+    public void deleteRegionTemplate(Long shopId,Long id){
+        RegionTemplate regionTemplate = this.regionTemplateRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,
-                        String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "地区模板",rid)));
+                        JacksonUtil.toJson(new String[]{"${RegionTemplate.name}",id.toString()})));
         log.debug("deleteRegionTemplate-regionTemplate:{}",regionTemplate);
-        this.regionTemplateRepository.delete(regionTemplate.getTemplate(), rid);
+        this.regionTemplateRepository.delete(regionTemplate.getTemplate(), id);
     }
 
     /**
@@ -101,7 +108,6 @@ public class RegionTemplateService {
      * 克隆模板时，其关联的运费模板也需要克隆
      * @param id
      * @param shopId
-     * @param user
      */
     public IdNameTypeVo cloneTemplate(Long id, Long shopId) {
 
@@ -170,7 +176,8 @@ public class RegionTemplateService {
             log.debug("findByTemplateIdAndRegionId: regionTemplate={}", bo);
             return bo;
         } else {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST);
+            String [] args=new String[]{"${RegionTemplate.name}",templateId.toString(),regionId.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST,JacksonUtil.toJson(args));
         }
     }
     /**

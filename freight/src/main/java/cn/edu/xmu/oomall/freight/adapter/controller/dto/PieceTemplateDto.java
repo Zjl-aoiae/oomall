@@ -17,10 +17,10 @@ import java.util.List;
 @CopyTo({PieceTemplate.class, RegionTemplate.class})
 public class PieceTemplateDto{
 
-    @Min(value = 1, message = "计量单位至少为1")
+    @Min(value = 1, message = "Freight.Unit")
     private Integer unit;
 
-    @Min(value = 1, message = "数量上限至少为1")
+    @Min(value = 1, message = "Freight.upperLimit")
     private Integer upperLimit;
 
     private Integer firstItem;
