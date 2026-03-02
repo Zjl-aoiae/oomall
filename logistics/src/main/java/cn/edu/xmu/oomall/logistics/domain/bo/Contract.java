@@ -70,6 +70,10 @@ public class Contract implements Serializable {
     @Setter
     private Long logisticsId;
 
+    @Getter
+    @Setter
+    private Long warehouseId;
+
     @JsonIgnore
     @ToString.Exclude
     @Setter
@@ -77,6 +81,7 @@ public class Contract implements Serializable {
 
     @JsonIgnore
     @ToString.Exclude
+    @Setter
     private Logistics logistics;
 
     public Logistics getLogistics(){
