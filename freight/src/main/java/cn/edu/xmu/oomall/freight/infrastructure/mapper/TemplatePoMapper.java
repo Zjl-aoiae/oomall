@@ -12,4 +12,12 @@ public interface TemplatePoMapper extends JpaRepository<TemplatePo, Long>{
     List<TemplatePo> findByShopId(Long shopId, Pageable pageable);
 
     List<TemplatePo> findByNameAndShopId(String name, Long shopId, Pageable pageable);
+    
+    /**
+     * 查找店铺下所有默认模板（用于取消默认）
+     * @param shopId 店铺ID
+     * @param defaultModel 默认标志（1为默认）
+     * @return 默认模板列表
+     */
+    List<TemplatePo> findByShopIdAndDefaultModel(Long shopId, Byte defaultModel);
 }

@@ -6,14 +6,14 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.model.ReturnObject;
 import cn.edu.xmu.javaee.core.model.IdNameTypeVo;
 import cn.edu.xmu.javaee.core.model.PageDto;
-import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.WeightTemplateDto;
-import cn.edu.xmu.oomall.freight.application.TemplateReuseService;
+import cn.edu.xmu.oomall.freight.application.vo.PieceTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.SimpleTemplateVo;
 import cn.edu.xmu.oomall.freight.application.vo.TemplateVo;
+import cn.edu.xmu.oomall.freight.application.vo.WeightTemplateVo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.*;
 import cn.edu.xmu.oomall.freight.application.RegionTemplateService;
 import cn.edu.xmu.oomall.freight.application.TemplateService;
@@ -23,7 +23,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping(value = "/shops/{shopId}", produces = "application/json;charset=UTF-8")
@@ -40,8 +39,7 @@ public class ShopTemplateController {
     @PostMapping("/templates")
     public ReturnObject createTemplate(
             @PathVariable("shopId") Long shopId,
-            @Validated @RequestBody TemplateDto dto
-    ) {
+            @Validated @RequestBody TemplateDto dto) {
         Template template = CloneFactory.copy(new Template(), dto);
         if (dto.getType().equals(TemplateDto.WEIGHT)) {
             template.setTemplateBean(Template.WEIGHT);
@@ -62,8 +60,7 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @RequestParam(required = false, defaultValue = "") String name,
             @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize
-    ) {
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
         List<SimpleTemplateVo> templates = this.templateService.retrieveTemplateByName(shopId, name, page, pageSize);
         return new ReturnObject(new PageDto<>(templates, page, pageSize));
     }
@@ -75,12 +72,9 @@ public class ShopTemplateController {
     @PostMapping("/templates/{id}/clone")
     public ReturnObject cloneTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id
-    ) {
+            @PathVariable("id") Long id) {
         IdNameTypeVo vo = regionTemplateService.cloneTemplate(id, shopId);
-
         return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage(), vo);
-
     }
 
     /**
@@ -90,8 +84,7 @@ public class ShopTemplateController {
     @GetMapping("/templates/{id}")
     public ReturnObject findTemplateById(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id
-    ) {
+            @PathVariable("id") Long id) {
 
         TemplateVo vo = this.templateService.findTemplateById(shopId, id);
         return new ReturnObject(vo);
@@ -105,8 +98,7 @@ public class ShopTemplateController {
     public ReturnObject updateTemplateById(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody TemplateDto dto
-    ) {
+            @Validated @RequestBody TemplateDto dto) {
         Template template = CloneFactory.copy(new Template(), dto);
         template.setId(id);
         this.templateService.updateTemplateById(shopId, template);
@@ -119,10 +111,8 @@ public class ShopTemplateController {
     @Audit(departName = "shops")
     @DeleteMapping("/templates/{id}")
     public ReturnObject deleteTemplate(
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user,
             @PathVariable("shopId") Long shopId,
-            @PathVariable("id") Long id
-    ) {
+            @PathVariable("id") Long id) {
         this.templateService.deleteTemplate(shopId, id);
         return new ReturnObject(ReturnNo.OK);
     }
@@ -135,12 +125,11 @@ public class ShopTemplateController {
     public ReturnObject createWeightTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody WeightTemplateDto dto
-    ) {
+            @Validated @RequestBody WeightTemplateDto dto) {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
-        return new ReturnObject(ReturnNo.CREATED);
+        return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage());
     }
 
     /**
@@ -151,13 +140,11 @@ public class ShopTemplateController {
     public ReturnObject createPieceTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody PieceTemplateDto dto,
-            @cn.edu.xmu.javaee.core.aop.LoginUser UserToken user
-    ) {
+            @Validated @RequestBody PieceTemplateDto dto) {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
         bo.setTemplateId(id);
         this.regionTemplateService.insertRegionTemplate(shopId, bo, dto.getRegionIds(), Piece.class);
-        return new ReturnObject(ReturnNo.CREATED);
+        return new ReturnObject(ReturnNo.CREATED, ReturnNo.CREATED.getMessage());
     }
 
     /**
@@ -168,11 +155,9 @@ public class ShopTemplateController {
     public ReturnObject updateWeightTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody WeightTemplateDto dto
-    ) {
+            @Validated @RequestBody WeightTemplateDto dto) {
         WeightTemplate bo = CloneFactory.copy(new WeightTemplate(), dto);
-        bo.setId(id);
-        this.regionTemplateService.updateRegionTemplate(shopId, bo, dto.getRegionIds(), Weight.class);
+        this.regionTemplateService.updateRegionTemplateById(shopId, id, bo, dto.getRegionIds(), Weight.class);
         return new ReturnObject();
     }
 
@@ -183,12 +168,10 @@ public class ShopTemplateController {
     @DeleteMapping("/regiontemplates/{rid}")
     public ReturnObject deleteRegionTemplate(
             @PathVariable("shopId") Long shopId,
-            @PathVariable("rid") Long rid
-    ) {
+            @PathVariable("rid") Long rid) {
         regionTemplateService.deleteRegionTemplate(shopId, rid);
         return new ReturnObject(ReturnNo.OK);
     }
-
 
     /**
      * 管理员修改件数模板
@@ -198,16 +181,14 @@ public class ShopTemplateController {
     public ReturnObject updatePieceTemplate(
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
-            @Validated @RequestBody PieceTemplateDto dto
-    ) {
+            @Validated @RequestBody PieceTemplateDto dto) {
         PieceTemplate bo = CloneFactory.copy(new PieceTemplate(), dto);
-        bo.setId(id);
-        this.regionTemplateService.updateRegionTemplate(shopId, bo,dto.getRegionIds(), Piece.class);
+        this.regionTemplateService.updateRegionTemplateById(shopId, id, bo, dto.getRegionIds(), Piece.class);
         return new ReturnObject();
     }
 
     /**
-     * 店家或管理员查询运费模板明细
+     * 店家或管理员查询件数模板明细
      */
     @Audit(departName = "shops")
     @GetMapping("/piecetemplates/{id}")
@@ -215,18 +196,13 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
             @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize
-    ) {
-        /*
-         * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
-         * 使用泛型自动映射
-         * */
-        List<RegionTemplate> ret = this.regionTemplateService.retrieveRegionTemplateById(shopId, id, page, pageSize);
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+        List<PieceTemplateVo> ret = this.regionTemplateService.retrievePieceTemplateById(shopId, id, page, pageSize);
         return new ReturnObject(new PageDto<>(ret, page, pageSize));
     }
 
     /**
-     * 店家或管理员查询运费模板明细
+     * 店家或管理员查询重量模板明细
      */
     @Audit(departName = "shops")
     @GetMapping("/weighttemplates/{id}")
@@ -234,14 +210,23 @@ public class ShopTemplateController {
             @PathVariable("shopId") Long shopId,
             @PathVariable("id") Long id,
             @RequestParam(required = false, defaultValue = "1") Integer page,
-            @RequestParam(required = false, defaultValue = "10") Integer pageSize
-    ) {
-        /*
-         * RegionTemplateVo是PieceTemplateVo和WeightTemplateVo的父类
-         * 使用泛型自动映射
-         * */
-        List<RegionTemplate> ret = this.regionTemplateService.retrieveRegionTemplateById(shopId, id, page, pageSize);
+            @RequestParam(required = false, defaultValue = "10") Integer pageSize) {
+        List<WeightTemplateVo> ret = this.regionTemplateService.retrieveWeightTemplateById(shopId, id, page, pageSize);
         return new ReturnObject(new PageDto<>(ret, page, pageSize));
+    }
+
+    /**
+     * 克隆地区模板配置 - 将源地区的计费规则应用到目标地区
+     */
+    @Audit(departName = "shops")
+    @PostMapping("/templates/{id}/regions/{sid}/clone/regions/{rid}")
+    public ReturnObject cloneRegionTemplateConfig(
+            @PathVariable("shopId") Long shopId,
+            @PathVariable("id") Long id,
+            @PathVariable("sid") Long sid,
+            @PathVariable("rid") Long rid) {
+        this.regionTemplateService.cloneRegionTemplateConfig(shopId, id, sid, rid);
+        return new ReturnObject(ReturnNo.OK);
     }
 
 }

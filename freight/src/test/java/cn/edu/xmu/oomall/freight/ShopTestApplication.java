@@ -23,6 +23,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
         })
 @SpringBootConfiguration
 @EnableAutoConfiguration
+@EnableJpaRepositories(basePackages = "cn.edu.xmu.oomall.freight.infrastructure.mapper")
 @EnableMongoRepositories(basePackages = "cn.edu.xmu.oomall.freight.infrastructure.mapper")
 @EnableFeignClients
 @EnableDiscoveryClient

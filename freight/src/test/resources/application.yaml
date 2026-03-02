@@ -1,0 +1,102 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+
+spring:
+  messages:
+    basename: messages,i18n
+    encoding: UTF-8
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    nacos:
+      discovery:
+        enabled: false
+      config:
+        enabled: false
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+      host: 113.44.160.117
+      port: 6379
+      database: 0
+      password: 123456
+      timeout: 5000ms # 建议加上超时
+
+    mongodb:
+      # 【关键修复】MongoConfig.java 强制要求读取以下三个属性，必须补全：
+      database: oomall
+      username: demouser
+      password: '123456'
+      # URI 可以保留，Spring Boot 自动配置会用，但你的 MongoConfig 会覆盖它
+      uri: mongodb://demouser:123456@mongo1:27017,mongo2:27017,mongo3:27017/oomall?authSource=oomall&replicaSet=rs0
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://124.70.108.214:3306/freight?serverTimezone=Asia/Shanghai
+    username: demouser
+    password: 20251010
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      initial-size: 3
+      min-idle: 3
+      max-active: 100
+      max-wait: 60000
+      validation-query: select 1
+
+  jackson:
+    time-zone: GMT+8
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+# RocketMQ 配置
+rocketmq:
+  name-server: localhost:9876
+  producer:
+    group: freight-test-group
+    send-message-timeout: 30000
+
+# 【必须保留】MongoConfig.java 依赖这段自定义配置
+replicaset:
+  mongodb:
+    replica-set: rs0
+    read-preference: primary
+    # 注意：即便这里配了 IP，连接成功后 Mongo 依然会返回主机名 (mongo1, mongo2...)
+    # 所以 Hosts 文件必须配置映射，否则会报 UnknownHostException
+    hosts: 113.44.160.117:27017,124.70.98.122:27017,119.3.237.132:27017
+
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 100
+
+oomall:
+  core:
+    page-size:
+      max: 1000
+      default: 10
+  freight:
+    shop:
+      timeout: 3600
+    region-template:
+      timeout: 3600
+      strategy: cn.edu.xmu.oomall.freight.domain.bo.divide.MaxDivideStrategy
+      algorithm: cn.edu.xmu.oomall.freight.domain.bo.divide.SimpleAlgorithm
+    del-template-topic:
+      delay-level: 3
+      timeout: 10
+
+logging:
+  level:
+    cn.edu.xmu.javaee.core: debug
+    cn.edu.xmu.oomall.freight: debug

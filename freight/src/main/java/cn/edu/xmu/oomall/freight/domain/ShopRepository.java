@@ -19,7 +19,7 @@ public class ShopRepository {
 
     public Shop findById(Long id) {
         InternalReturnObject<ShopPo> obj = this.shopClient.findById(id);
-        ShopPo po = obj.getData();
-        return CloneFactory.copy(new Shop(), po);
+        ShopPo shopPo = obj.getData();
+        return CloneFactory.copy(new Shop(), shopPo);
     }
 }

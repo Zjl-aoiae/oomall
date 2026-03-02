@@ -8,9 +8,12 @@ import cn.edu.xmu.oomall.freight.domain.bo.template.PieceTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.WeightTemplate;
 import cn.edu.xmu.oomall.freight.domain.template.RegionTemplateRepository;
+import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.mockito.Mockito;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -26,8 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest(classes = ShopTestApplication.class)
 public class MaxDivideStrategyTest {
 
-    @Autowired
+    @Resource
     RegionTemplateRepository regionTemplateRepository;
+
+    @MockitoBean
+    RedisUtil redisUtil;
 
     /**
      * 最大简单分包(计重）

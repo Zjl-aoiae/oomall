@@ -1,12 +1,12 @@
 package cn.edu.xmu.oomall.freight.adapter.controller.dto;
 
-
 import cn.edu.xmu.javaee.core.clonefactory.CopyTo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.PieceTemplate;
 import cn.edu.xmu.oomall.freight.domain.bo.template.RegionTemplate;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.Min;
 import lombok.*;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
@@ -14,9 +14,8 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @NoArgsConstructor
 @Data
-@CopyTo({PieceTemplate.class, RegionTemplate.class})
-public class PieceTemplateDto{
-
+@CopyTo({ PieceTemplate.class, RegionTemplate.class })
+public class PieceTemplateDto {
     @Min(value = 1, message = "计量单位至少为1")
     private Integer unit;
 

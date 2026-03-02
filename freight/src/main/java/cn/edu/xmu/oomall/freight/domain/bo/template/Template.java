@@ -136,6 +136,21 @@ public class Template implements Serializable, Cloneable {
     @Getter
     protected String packAlgorithm;
 
+    /**
+     * RegionTemplateRepository 依赖注入
+     */
+    @Setter
+    @JsonIgnore
+    @ToString.Exclude
+    private RegionTemplateRepository regionTemplateRepository;
+
+    /**
+     * RegionRepository 依赖注入
+     */
+    @Setter
+    @JsonIgnore
+    @ToString.Exclude
+    private RegionRepository regionRepository;
 
     public TemplateType gotType() {
         assert this.templateBean != null;

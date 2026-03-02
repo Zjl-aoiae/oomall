@@ -14,6 +14,9 @@ import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 
+@Getter
+@Setter
+@NoArgsConstructor
 @ToString(callSuper = true)
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @CopyFrom({WeightTemplatePo.class, RegionTemplatePo.class})
@@ -21,14 +24,7 @@ import java.util.List;
 @Slf4j
 public class WeightTemplate extends RegionTemplate implements Serializable {
 
-    /**
-     * 首重
-     */
     private Integer firstWeight;
-
-    /**
-     * 首重以下均为此费用
-     */
     private Long firstWeightPrice;
 
     private List<WeightThresholdPo> thresholds;

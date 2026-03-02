@@ -6,28 +6,28 @@ import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.domain.RegionRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest(classes = ShopTestApplication.class)
 @Slf4j
 public class RegionDaoTest {
 
-    @Autowired
+    @Resource
     private RegionRepository regionRepository;
 
-    @SpyBean
-    private RegionMapper regionMapper; // 模拟 RegionMapper
+    @MockitoBean
+    private RegionClient regionClient; // Mock RegionClient (OpenFeign接口)
 
     @Test
     public void testFindByIdSuccess() {
@@ -36,7 +36,7 @@ public class RegionDaoTest {
         mockReturnObject.setErrno(ReturnNo.OK.getErrNo()); // 设置成功的 errno
         mockReturnObject.setData(mockRegionPo); // 设置返回的数据
 
-        doReturn(mockReturnObject).when(regionMapper).findRegionById(5L);
+        when(regionClient.findRegionById(5L)).thenReturn(mockReturnObject);
 
         Region region = regionRepository.findById(5L);
 
@@ -52,7 +52,7 @@ public class RegionDaoTest {
         mockReturnObject.setErrno(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()); // 设置失败的 errno
         mockReturnObject.setErrmsg("Region not found");
 
-        doReturn(mockReturnObject).when(regionMapper).findRegionById(99999999L);
+        when(regionClient.findRegionById(99999999L)).thenReturn(mockReturnObject);
 
         // 确保测试环境中没有 ID 为 9999 的记录
         BusinessException exception = assertThrows(BusinessException.class, () -> {
@@ -71,7 +71,7 @@ public class RegionDaoTest {
         mockReturnObject.setErrno(ReturnNo.OK.getErrNo()); // 设置成功的 errno
         mockReturnObject.setData(mockRegionPoList); // 设置返回的数据
 
-        doReturn(mockReturnObject).when(regionMapper).retrieveParentRegionsById(5L);
+        when(regionClient.retrieveParentRegionsById(5L)).thenReturn(mockReturnObject);
 
         List<Region> regions = regionRepository.retrieveParentRegionsById(5L);
 
@@ -87,7 +87,7 @@ public class RegionDaoTest {
         mockReturnObject.setErrno(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo()); // 设置失败的 errno
         mockReturnObject.setErrmsg("Parent regions not found");
 
-        doReturn(mockReturnObject).when(regionMapper).retrieveParentRegionsById(99999999L);
+        when(regionClient.retrieveParentRegionsById(99999999L)).thenReturn(mockReturnObject);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> {
             regionRepository.retrieveParentRegionsById(99999999L);
