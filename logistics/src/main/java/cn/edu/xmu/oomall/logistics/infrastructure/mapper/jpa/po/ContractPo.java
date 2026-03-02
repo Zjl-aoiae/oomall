@@ -75,6 +75,9 @@ public class ContractPo {
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
 
+    @Column(name = "warehouse_id", columnDefinition = "int UNSIGNED")
+    private Long warehouseId;
+
     @Column(name = "contract_region_id", columnDefinition = "int UNSIGNED")
     private Long contractRegionId;
 

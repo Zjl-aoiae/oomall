@@ -2,8 +2,10 @@ package cn.edu.xmu.oomall.freight.application;
 
 import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.domain.TemplateRepository;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
+import com.alibaba.druid.support.logging.JakartaCommonsLoggingImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,9 +27,10 @@ public class TemplateReuseService {
      * @param id
      */
     public Template findTemplateById(Long shopId, Long id){
-        Template template = this.templateRepository.findById(shopId, id).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, String.format(ReturnNo.RESOURCE_ID_NOTEXIST.getMessage(), "运费模板", id)));
+        Template template = this.templateRepository.findById(shopId, id).orElseThrow(()->new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(new String[]{"${FreightTemplate.name}",id.toString()})));
         if (!template.getShopId().equals(shopId) && !shopId.equals(PLATFORM)) {
-            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, String.format(ReturnNo.RESOURCE_ID_OUTSCOPE.getMessage(), "模板", template.getId(), shopId));
+            String [] args=new String[]{"${Template.name}",template.getId().toString(),shopId.toString()};
+            throw new BusinessException(ReturnNo.RESOURCE_ID_OUTSCOPE, JacksonUtil.toJson(args));
         }
         return template;
     }

@@ -1,8 +1,11 @@
 //School of Informatics Xiamen University, GPL-3.0 license
 package cn.edu.xmu.oomall.freight.domain;
 
+import cn.edu.xmu.javaee.core.exception.BusinessException;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
+import cn.edu.xmu.javaee.core.model.ReturnNo;
 import cn.edu.xmu.javaee.core.util.CloneFactory;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.domain.bo.Region;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
@@ -14,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Repository
@@ -31,11 +35,17 @@ public class RegionRepository {
 
     public Region findById(Long id) {
         InternalReturnObject<RegionPo> ret = this.regionClient.findRegionById(id);
+        if(Objects.isNull(ret.getData())) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(new String[]{"${Region.name}",id.toString()}));
+        }
         return this.build(ret.getData());
     }
 
     public List<Region> retrieveParentRegionsById(Long regionId) {
         InternalReturnObject<List<RegionPo>> ret = this.regionClient.retrieveParentRegionsById(regionId);
+        if(Objects.isNull(ret.getData())) {
+            throw new BusinessException(ReturnNo.RESOURCE_ID_NOTEXIST, JacksonUtil.toJson(new String[]{"${Region.name}",regionId.toString()}));
+        }
         return ret.getData().stream().map(po -> this.build(po)).collect(Collectors.toList());
     }
 

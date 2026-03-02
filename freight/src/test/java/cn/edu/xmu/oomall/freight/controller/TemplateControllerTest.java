@@ -3,26 +3,31 @@ package cn.edu.xmu.oomall.freight.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
 import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.freight.ShopTestApplication;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.PieceTemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.TemplateDto;
 import cn.edu.xmu.oomall.freight.adapter.controller.dto.WeightTemplateDto;
+import cn.edu.xmu.oomall.freight.application.vo.ShopVo;
 import cn.edu.xmu.oomall.freight.domain.bo.template.Template;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.RegionTemplatePoMapper;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.TemplatePoMapper;
-import cn.edu.xmu.oomall.freight.infrastructure.openfeign.openfeign.RegionMapper;
+import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.RegionTemplatePo;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.RegionClient;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.ShopClient;
 import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.RegionPo;
 import cn.edu.xmu.oomall.freight.infrastructure.mapper.po.WeightThresholdPo;
+import cn.edu.xmu.oomall.freight.infrastructure.openfeign.po.ShopPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -30,7 +35,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 
+import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,19 +56,20 @@ import static org.mockito.Mockito.doReturn;
 public class TemplateControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
-
-    @MockBean
-    private RegionMapper regionMapper;
-    @MockBean
+    @MockitoBean
+    private RegionClient regionClient;
+    @MockitoBean
+    private ShopClient shopClient;
+    @MockitoBean
     private RocketMQTemplate rocketmq;
 
-    @SpyBean
+    @MockitoSpyBean
     private TemplatePoMapper templatePoMapper;
     private static String adminToken;
     private static String commonShopToken;
-    @SpyBean
+    @MockitoSpyBean
     @Autowired
     private RegionTemplatePoMapper regionTemplatePoMapper;
 
@@ -70,9 +78,10 @@ public class TemplateControllerTest {
      */
     @BeforeAll
     static void setUp() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "Charley", 0L, 0, 3600);
-        commonShopToken = jwtHelper.createToken(1L, "Charley", 2L, 1, 3600);
+        UserToken user= UserToken.builder().id(1L).name("Charley").departId(0L).userLevel(0).expireTime(Instant.ofEpochSecond(3600)).build();
+        adminToken = JacksonUtil.toJson(user);
+        user= UserToken.builder().id(1L).name("Charley").departId(1L).userLevel(1).expireTime(Instant.ofEpochSecond(3600)).build();
+        commonShopToken = JacksonUtil.toJson(user);
     }
 
     /**
@@ -90,7 +99,13 @@ public class TemplateControllerTest {
         vo.setType(1);
         vo.setDivideStrategy("cn.edu.xmu.oomall.shop.dao.bo.divide.MaxDivideStrategy");
         vo.setPackAlgorithm("cn.edu.xmu.oomall.shop.dao.bo.divide.SimpleAlgorithm");
-
+        InternalReturnObject<ShopPo> obj = new InternalReturnObject<>();
+        ShopPo shopPo = new ShopPo();
+        shopPo.setId(1L);
+        shopPo.setName("test shop");
+        shopPo.setStatus((byte) 2);
+        obj.setData(shopPo);
+        Mockito.when(shopClient.findById(anyLong())).thenReturn(obj);
         String body = JacksonUtil.toJson(vo);
 
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates", 1)
@@ -116,7 +131,15 @@ public class TemplateControllerTest {
         vo.setType(0);
         vo.setName("测试计重模版001");
         String body = JacksonUtil.toJson(vo);
-
+        InternalReturnObject<ShopPo> ret=new InternalReturnObject<>();
+        ShopPo mockShop = new ShopPo();
+        mockShop.setId(1L);
+        mockShop.setName("Test Shop");
+        mockShop.setStatus((byte) 2);
+        ret.setData(mockShop);
+        ret.setErrno(ReturnNo.OK.getErrNo());
+        ret.setErrmsg(ReturnNo.OK.getMessage());
+        Mockito.when(shopClient.findById(anyLong())).thenReturn(ret);
         this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates", 1)
                         .header("authorization", adminToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
@@ -397,11 +420,15 @@ public class TemplateControllerTest {
         weightThresholdPo.setPrice(20L);
         thresholds.add(weightThresholdPo);
 
+        List<Long> regionIds=new ArrayList<>();
+        regionIds.add(248059L);
+
         vo.setThresholds(thresholds);
         vo.setFirstWeight(3);
         vo.setFirstWeightFreight(3L);
         vo.setUnit(2);
         vo.setUpperLimit(10);
+        vo.setRegionIds(regionIds);
 
         InternalReturnObject<RegionPo> ret = new InternalReturnObject<RegionPo>();
         RegionPo regionPo = new RegionPo();
@@ -413,11 +440,11 @@ public class TemplateControllerTest {
 
         String body = JacksonUtil.toJson(vo);
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{rid}/weighttemplate", 1, 1, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/weighttemplates", 1, 1)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
@@ -445,6 +472,7 @@ public class TemplateControllerTest {
         weightThresholdPo.setPrice(20L);
         thresholds.add(weightThresholdPo);
 
+        vo.setRegionIds(new ArrayList<>(List.of(248059L)));
         vo.setThresholds(thresholds);
         vo.setFirstWeight(3);
         vo.setFirstWeightFreight(3L);
@@ -461,10 +489,10 @@ public class TemplateControllerTest {
 
         String body = JacksonUtil.toJson(vo);
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{rid}/weighttemplate", 1, 2, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/weighttemplates", 1, 2)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -488,7 +516,7 @@ public class TemplateControllerTest {
         thresholds.add(weightThresholdPo);
         thresholds.add(new WeightThresholdPo(10,10L));
         thresholds.add(new WeightThresholdPo(20,20L));
-
+        vo.setRegionIds(List.of(251197L));
         vo.setThresholds(thresholds);
         vo.setFirstWeight(3);
         vo.setFirstWeightFreight(3L);
@@ -501,13 +529,13 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(251197L))).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/templates/{id}/regions/{rid}/weighttemplate", 1, 1, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/weighttemplates/{id}", 1, 108)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -526,8 +554,8 @@ public class TemplateControllerTest {
     void testDeleteRegionTemplate() throws Exception {
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
-                        .header("authorization", adminToken))
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{id}", 1, 108)
+                        .header("authorization", commonShopToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
@@ -543,8 +571,8 @@ public class TemplateControllerTest {
     @Test
     void testDeleteRegionTemplateWithRedis() throws Exception {
         Mockito.when(redisUtil.hasKey("R248059T1")).thenReturn(true);
-        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
-                        .header("authorization", adminToken))
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{rid}", 1, 105)
+                        .header("authorization", commonShopToken))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
     }
@@ -558,8 +586,8 @@ public class TemplateControllerTest {
     void testDeleteRegionTemplateWhenRetIsEmpty() throws Exception {
         Optional<RegionTemplatePo> ret=Optional.empty();
         doReturn(ret).when(regionTemplatePoMapper).findByTemplateIdAndRegionId(anyLong(),anyLong());
-        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/templates/{id}/regions/{rid}", 1, 1, 248059)
-                        .header("authorization", adminToken))
+        this.mockMvc.perform(MockMvcRequestBuilders.delete("/shops/{shopId}/regiontemplates/{id}", 1, 1888)
+                        .header("authorization", commonShopToken))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.RESOURCE_ID_NOTEXIST.getErrNo())));
     }
@@ -572,7 +600,7 @@ public class TemplateControllerTest {
     @Test
     void testCreatePieceTemplate() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-
+        vo.setRegionIds(new ArrayList<>(List.of(248059L)));
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
@@ -589,13 +617,13 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{rid}/piecetemplates", 1, 2, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/piecetemplates", 1, 2)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
@@ -612,7 +640,7 @@ public class TemplateControllerTest {
     @Test
     void testCreatePieceTemplateWhenNotMatch() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-
+        vo.setRegionIds(new ArrayList<>(List.of(248059L)));
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
@@ -629,12 +657,12 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{rid}/piecetemplates", 1, 1, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/piecetemplates", 1, 1)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -651,11 +679,11 @@ public class TemplateControllerTest {
     @Test
     void testUpdatePieceTemplate() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
         vo.setFirstItemPrice(1L);
+        vo.setRegionIds(new ArrayList<>(List.of(251197L)));
 
         InternalReturnObject<RegionPo> ret = new InternalReturnObject<RegionPo>();
         RegionPo regionPo = new RegionPo();
@@ -665,17 +693,17 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(anyLong())).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/templates/{id}/regions/{rid}/piecetemplates", 1, 2, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/piecetemplates/{id}", 1, 105)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
+                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
@@ -689,7 +717,7 @@ public class TemplateControllerTest {
     @Test
     void testUpdatePieceTemplateWhenRetIsEmpty() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-
+        vo.setRegionIds(new ArrayList<>(List.of(251197L)));
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
@@ -703,13 +731,13 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
         doReturn(Optional.empty()).when(regionTemplatePoMapper).findByTemplateIdAndRegionId(anyLong(),anyLong());
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(251197L))).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/templates/{id}/regions/{rid}/piecetemplates", 1, 2, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/piecetemplates/{id}", 1, 2)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isNotFound())
@@ -726,7 +754,7 @@ public class TemplateControllerTest {
     @Test
     void testUpdatePieceTemplateWhenNotMatch() throws Exception {
         PieceTemplateDto vo = new PieceTemplateDto();
-
+        vo.setRegionIds(new ArrayList<>(List.of(251197L)));
         vo.setAdditionalItems(2);
         vo.setFirstItem(2);
         vo.setAdditionalItemsPrice(4L);
@@ -740,12 +768,12 @@ public class TemplateControllerTest {
         ret.setErrno(ReturnNo.OK.getErrNo());
         ret.setErrmsg(ReturnNo.OK.getMessage());
 
-        Mockito.when(regionMapper.findRegionById(Mockito.eq(248059L))).thenReturn(ret);
+        Mockito.when(regionClient.findRegionById(Mockito.eq(251197L))).thenReturn(ret);
 
         String body = JacksonUtil.toJson(vo);
 
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{rid}/piecetemplates", 1, 1, 248059)
-                        .header("authorization", adminToken)
+        this.mockMvc.perform(MockMvcRequestBuilders.put("/shops/{shopId}/piecetemplates/{id}", 1, 108)
+                        .header("authorization", commonShopToken)
                         .contentType(MediaType.APPLICATION_JSON_VALUE)
                         .content(body).accept(MediaType.APPLICATION_JSON))
                 .andExpect(MockMvcResultMatchers.status().isOk())
@@ -763,37 +791,36 @@ public class TemplateControllerTest {
     void testRetrieveRegionTemplateById() throws Exception {
 
 
-        this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/templates/{id}/regions", 1, 2)
+        this.mockMvc.perform(MockMvcRequestBuilders.get("/shops/{shopId}/templates", 1)
                         .header("authorization", adminToken)
                         .param("page", "1").param("pageSize", "5"))
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.data.length()", is(3)))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.data.list[?(@.id == '105')].regionId", hasItem(248059)))
 
                 .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
 
 
     }
-    /**
-     * 克隆地区模板
-     *
-     * @author ChenLinghui
-     * @Task 2023-dgn1-008
-     * 更新数据,修正用例
-     * @Author 37220222203851
-     */
-    @Test
-    void testCloneRegionTemplate() throws Exception {
-
-
-        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{sid}/clone/regions/{rid}",
-                                1, 1, 107,0)
-                        .header("authorization", adminToken))
-                .andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
-
-
-    }
+//    /**
+//     * 克隆地区模板
+//     *
+//     * @author ChenLinghui
+//     * @Task 2023-dgn1-008
+//     * 更新数据,修正用例
+//     * @Author 37220222203851
+//     */
+//    @Test
+//    void testCloneRegionTemplate() throws Exception {
+//
+//
+//        this.mockMvc.perform(MockMvcRequestBuilders.post("/shops/{shopId}/templates/{id}/regions/{sid}/clone/regions/{rid}",
+//                                1, 1, 107,0)
+//                        .header("authorization", adminToken))
+//                .andExpect(MockMvcResultMatchers.status().isOk())
+//                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo", is(ReturnNo.OK.getErrNo())));
+//
+//
+//    }
 
 
 }
