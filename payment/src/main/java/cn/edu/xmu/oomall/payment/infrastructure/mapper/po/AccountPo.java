@@ -19,6 +19,10 @@ public class AccountPo {
     @Column(name = "id", columnDefinition = "int UNSIGNED not null")
     private Long id;
 
+    //补充channelId
+    @Column(name = "channel_id", columnDefinition = "int UNSIGNED not null")
+    private Long channelId;
+
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
 

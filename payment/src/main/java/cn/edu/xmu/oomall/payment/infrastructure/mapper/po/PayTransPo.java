@@ -19,6 +19,10 @@ public class PayTransPo {
     @Column(name = "id", columnDefinition = "int UNSIGNED not null")
     private Long id;
 
+    //补充account_id
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED not null")
+    private Long accountId;
+
     @Size(max = 128)
     @Column(name = "out_no", length = 128)
     private String outNo;
@@ -69,14 +73,6 @@ public class PayTransPo {
     @Column(name = "prepay_id", length = 128)
     private String prepayId;
 
-    @ColumnDefault("'0'")
-    @Column(name = "div_amount", columnDefinition = "int UNSIGNED not null")
-    private Long divAmount;
-
-    @NotNull
-    @ColumnDefault("0")
-    @Column(name = "in_refund", nullable = false)
-    private Byte inRefund;
 
     @Column(name = "shop_id", columnDefinition = "int UNSIGNED not null")
     private Long shopId;
