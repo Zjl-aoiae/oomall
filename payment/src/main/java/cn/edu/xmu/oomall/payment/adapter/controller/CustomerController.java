@@ -33,7 +33,7 @@ public class CustomerController {
     private final PaymentService paymentService;
     private final MessageSource messageSource;
 
-    @GetMapping("/refund/states")
+    @GetMapping("/refunds/states")
     public ReturnObject getRefundState() {
         return new ReturnObject(RefundTrans.STATUSNAMES.keySet().stream()
                 .map(key -> StatusVo.builder().code(key)
@@ -49,7 +49,7 @@ public class CustomerController {
                 .collect(Collectors.toList()));
     }
 
-    @GetMapping("/channel/states")
+    @GetMapping("/channels/states")
     public  ReturnObject getChannelState(){
         return new ReturnObject(Channel.STATUSNAMES.keySet().stream()
                 .map(key -> StatusVo.builder().code(key)

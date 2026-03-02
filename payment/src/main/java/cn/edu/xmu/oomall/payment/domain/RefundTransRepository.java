@@ -182,6 +182,9 @@ public class RefundTransRepository{
     }
 
 
+    /**
+     * @author shitijian
+     */
     public void update(RefundTrans obj) {
         Assert.notNull(obj, "update: RefundTrans obj should not be null");
         Assert.notNull(obj.getId(),"update: RefundTrans obj id should not be null");
@@ -194,6 +197,9 @@ public class RefundTransRepository{
         this.refundTransPoMapper.save(po);
     }
 
+    /**
+     * @author shitijian
+     */
     public RefundTrans insert(RefundTrans trans) {
         Assert.notNull(trans, "update: RefundTrans obj should not be null");
         RefundTransPo po = CloneFactory.copyNotNull(new RefundTransPo(), trans);

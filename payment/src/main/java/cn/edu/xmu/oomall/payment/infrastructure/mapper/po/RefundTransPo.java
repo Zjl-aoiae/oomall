@@ -9,6 +9,9 @@ import org.hibernate.annotations.ColumnDefault;
 
 import java.time.Instant;
 
+/**
+ * @author shitijian
+ */
 @Getter
 @Setter
 @Entity
@@ -49,6 +52,14 @@ public class RefundTransPo {
     @Size(max = 128)
     @Column(name = "user_received_account", length = 128)
     private String userReceivedAccount;
+
+    @NotNull
+    @Column(name = "pay_trans_id", columnDefinition = "int UNSIGNED not null")
+    private Long payTransId;
+
+    @NotNull
+    @Column(name = "account_id", columnDefinition = "int UNSIGNED not null")
+    private Long accountId;
 
     @Size(max = 128)
     @Column(name = "creator", length = 128)
