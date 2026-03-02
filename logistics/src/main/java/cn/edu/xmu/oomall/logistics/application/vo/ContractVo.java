@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.Instant;
+
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Data
@@ -17,14 +19,14 @@ public class ContractVo {
     private IdNameTypeVo logistics;
     private Byte invalid;
     private String account;
-    private java.time.LocalDateTime beginTime;
-    private java.time.LocalDateTime endTime;
+    private Instant beginTime;
+    private Instant endTime;
     private Integer priority;
     private Integer quota;
-    private java.time.LocalDateTime gmtCreate;
-    private java.time.LocalDateTime gmtModified;
-    private IdNameTypeVo creator;
-    private IdNameTypeVo modifier;
+    private Instant gmtCreate;
+    private Instant gmtModified;
+    private String creator;
+    private String modifier;
     public void setLogistics(Logistics logistics)
     {
         this.logistics= IdNameTypeVo.builder().name(logistics.getName()).build();

@@ -2,6 +2,8 @@ package cn.edu.xmu.oomall.logistics.controller;
 
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.domain.bo.Express;
 import cn.edu.xmu.oomall.logistics.domain.logistics.JTAdaptor;
@@ -14,13 +16,16 @@ import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -32,13 +37,13 @@ import static org.hamcrest.CoreMatchers.is;
 public class ExpressControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
-    @MockBean
+    @MockitoBean
     private ZTOAdaptor ztoAdaptor;
-    @MockBean
+    @MockitoBean
     private SFAdaptor sfAdaptor;
-    @MockBean
+    @MockitoBean
     private JTAdaptor jtAdaptor;
     private static String adminToken;
     private static String shop1Token;
@@ -53,10 +58,13 @@ public class ExpressControllerTest {
 
     @BeforeAll
     static void setUp() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "13088admin", 0L, 1, 3600);
-        shop1Token = jwtHelper.createToken(1L, "shop1", 1L, 1, 3600);
-        shop2Token = jwtHelper.createToken(1L, "shop1", 2L, 1, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("13088admin").departId(0L).userLevel(1).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        UserToken shop1User = UserToken.builder().id(1L).name("shop1").departId(1L).userLevel(1).expireTime(expire).build();
+        shop1Token = JacksonUtil.toJson(shop1User);
+        UserToken shop2User = UserToken.builder().id(1L).name("shop1").departId(2L).userLevel(1).expireTime(expire).build();
+        shop2Token = JacksonUtil.toJson(shop2User);
     }
 
     /**

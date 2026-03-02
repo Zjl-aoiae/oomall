@@ -3,23 +3,28 @@ package cn.edu.xmu.oomall.logistics.controller;
 import cn.edu.xmu.javaee.core.mapper.RedisUtil;
 import cn.edu.xmu.javaee.core.model.InternalReturnObject;
 import cn.edu.xmu.javaee.core.model.ReturnNo;
+import cn.edu.xmu.javaee.core.model.UserToken;
+import cn.edu.xmu.javaee.core.util.JacksonUtil;
 import cn.edu.xmu.oomall.logistics.LogisticsApplication;
 import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.RegionClient;
-import cn.edu.xmu.oomall.logistics.mapper.po.RegionPo;
+import cn.edu.xmu.oomall.logistics.infrastructure.openfeign.po.RegionPo;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.mockito.Mockito.doReturn;
@@ -32,10 +37,10 @@ public class PlatformControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private RedisUtil redisUtil;
 
-    @SpyBean
+    @MockitoSpyBean
     public RegionClient regionClient;
 
     private static String adminToken, shopToken,customerToken;
@@ -44,10 +49,13 @@ public class PlatformControllerTest {
 
     @BeforeAll
     public static void setup() {
-        JwtHelper jwtHelper = new JwtHelper();
-        adminToken = jwtHelper.createToken(1L, "admin", 0L, 0, 3600);
-        shopToken = jwtHelper.createToken(1L, "shopUser", 1L, 1, 3600);
-        customerToken = jwtHelper.createToken(1L, "customer", 2L, 2, 3600);
+        Instant expire = Instant.now().plus(3600, ChronoUnit.SECONDS);
+        UserToken adminUser = UserToken.builder().id(1L).name("admin").departId(0L).userLevel(0).expireTime(expire).build();
+        adminToken = JacksonUtil.toJson(adminUser);
+        UserToken shopUser = UserToken.builder().id(1L).name("shopUser").departId(1L).userLevel(1).expireTime(expire).build();
+        shopToken = JacksonUtil.toJson(shopUser);
+        UserToken customerUser = UserToken.builder().id(1L).name("customer").departId(2L).userLevel(2).expireTime(expire).build();
+        customerToken = JacksonUtil.toJson(customerUser);
     }
 
     /**
@@ -192,7 +200,7 @@ public class PlatformControllerTest {
                         .contentType("application/json;charset=UTF-8")
                         .content(body))
                 .andExpect(MockMvcResultMatchers.status().isForbidden())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.AUTH_NO_RIGHT.getErrNo()));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.errNo").value(ReturnNo.RESOURCE_ID_OUTSCOPE.getErrNo()));
     }
 
 }
